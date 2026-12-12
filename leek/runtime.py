@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from itertools import groupby
 from pathlib import Path
 
-from . import agents, harness, market, news, technical
+from . import agents, flow, harness, market, news, technical
 from .model import (
     ASSETS,
     DAY,
@@ -75,9 +75,37 @@ def collect(persons, accounts, s, now):
     return votes
 
 
+def latest_model(account, symbol, behavior):
+    vote = account.get("last_model", {}).get(symbol, account["last"].get(symbol, {}))
+    if (
+        vote.get("engine") == "deepseek"
+        and vote.get("behavior", "classic") == behavior
+        and vote.get("cycle") == account["cycles"]
+    ):
+        return vote
+    return {}
+
+
+def live_flow(persons, accounts, s, behavior, now, ret5, stale):
+    # A quota fallback cannot replace a still fresh model observation.
+    candidates = []
+    for person in persons:
+        pid = person["id"]
+        if pid not in accounts:
+            continue
+        a = accounts[pid]
+        v = latest_model(a, s, behavior)
+        if v:
+            candidates.append(dict(v, id=pid))
+        elif s in a["last"]:
+            candidates.append(dict(a["last"][s], id=pid, engine="excluded"))
+    return flow.measure(candidates, ret5, now, window=DAY, stale=stale)
+
+
 def reviewed_key(signal, votes):
     return agents.fingerprint(
         [
+            "ledger-v2",
             signal["direction"],
             signal["phase"],
             sorted((v["id"], v["action"], v["bias"], v["ts"]) for v in votes),
@@ -187,6 +215,35 @@ class Storage:
         return self.get("requests:" + datetime.fromtimestamp(now, timezone.utc).date().isoformat(), 0)
 
 
+def experiment_at(folder):
+    for path in (Path(folder) / "experiment" / "report.json", ROOT / "docs/experiment.json"):
+        if path.is_file():
+            study = json.loads(path.read_text(encoding="utf8"))
+            ticket = path.parent / "tickets.json"
+            if ticket.is_file():
+                extra = json.loads(ticket.read_text(encoding="utf8"))
+
+                def key(r):
+                    return r["symbol"], r["id"], r["ts"], r["ret5"], r.get("inputHash")
+
+                answers = {key(r): r["ticket"] for r in extra["rows"]}
+                cases = {r["symbol"]: r for r in extra["cases"]}
+                # Only pair the exploratory run with matching decision snapshots.
+                if (
+                    len(answers) == len(study["rows"]) == len(extra["rows"])
+                    and all(r.get("inputHash") and key(r) in answers for r in study["rows"])
+                    and all(c["symbol"] in cases for c in study["cases"])
+                ):
+                    study["total"]["ticket"] = extra["total"]
+                    for case in study["cases"]:
+                        case["ticket"] = cases[case["symbol"]]
+                    for row in study["rows"]:
+                        row["ticket"] = answers[key(row)]
+            flow.fixed_cohort(study)
+            return study
+    return None
+
+
 def report_at(folder):
     for path in (Path(folder) / "report.json", ROOT / "docs/replay.json"):
         if path.is_file():
@@ -195,8 +252,10 @@ def report_at(folder):
 
 
 class Runtime:
-    def __init__(self, folder, limit=48):
+    def __init__(self, folder, limit=48, behavior="intent", focus=None):
         self.store = Storage(folder)
+        self.behavior = behavior
+        self.focus = focus
         self.limit = limit if harness.available() else 0
         self.persons = people()
         self.accounts = self.store.get("accounts", {})
@@ -210,17 +269,28 @@ class Runtime:
         self.last_note = ""
         self.last_signal = {}
         self.ai_backoff = 0
+        self.call_status = "disabled"
         self.render()
 
-    def call(self, fn, *args):
+    def call(self, fn, *args, **kwargs):
         now = int(time.time())
-        if self.ai_backoff > now or not self.limit or not self.store.claim(now, self.limit):
+        if self.ai_backoff > now:
+            self.call_status = "backoff"
+            return None
+        if not self.limit or not self.store.claim(now, self.limit):
+            self.call_status = "quota" if self.limit else "disabled"
             return None
         try:
-            result = fn(*args, ask=harness.ask)
+            result = fn(*args, ask=harness.ask, **kwargs)
+            self.call_status = "ok"
             self.last_note = ""
             return result
+        except harness.ExplicitRefusal:
+            self.call_status = "refusal"
+            self.last_note = "检测到模型拒答，当前任务改用规则并排除出反向观察"
+            return None
         except (ValueError, RuntimeError, KeyError, TypeError, OSError):
+            self.call_status = "error"
             self.ai_backoff = now + 180
             self.last_note = "模型暂未返回有效结果，使用规则模拟"
             return None
@@ -332,16 +402,35 @@ class Runtime:
                 return age + min(2, abs(tape[s][-1]["ret1"] or 0) * 25) + noise(s, p["id"], a["visits"])
 
             s = max(active, key=priority)
+            # First pass on a research symbol each day, without changing anyone's own cadence.
+            if (
+                self.focus in active
+                and self.limit
+                and self.ai_backoff <= now
+                and self.store.used(now) < self.limit
+            ):
+                previous = latest_model(a, self.focus, self.behavior)
+                if not previous or now - previous["ts"] >= DAY:
+                    s = self.focus
             k = ASSETS[s][2]
             links = valid_items(items, k, now, s)
             decision = self.call(
-                agents.trader, p, a, s, prices, tape[s], links, self.sectors[k]["brief"]
+                agents.trader,
+                p,
+                a,
+                s,
+                prices,
+                tape[s],
+                links,
+                self.sectors[k]["brief"],
+                variant={"classic": False, "intent": True, "order": "order"}[self.behavior],
             )
             if decision is None:
                 decision = fallback(p, a, prices, s, tape[s][-1], now, links)
                 engine = "rules"
             else:
                 engine = "deepseek"
+            decision.update(behavior=self.behavior, modelStatus=self.call_status)
             execute(p, a, prices, s, decision, now, engine)
             self.store.put("accounts", self.accounts)
             self.render()
@@ -362,7 +451,7 @@ class Runtime:
             if signal["direction"] == "wait" and not any(v["engine"] == "deepseek" for v in votes):
                 continue
             review = self.call(
-                agents.review, signal, votes, rows[-1], self.sectors[ASSETS[s][2]]["brief"]
+                agents.review, signal, votes, rows[-1], self.sectors[ASSETS[s][2]]["brief"], live=True
             )
             if review:
                 self.reviews[s] = {"key": key, "signal": review}
@@ -396,9 +485,12 @@ class Runtime:
                         if field in approved
                     }
                 )
+            signal["flow"] = live_flow(
+                self.persons, self.accounts, s, self.behavior, now, last.get("ret5"), stale
+            )
             if stale:
                 signal.update(direction="wait", reason="行情未同步或缓存失效，暂停方向判断。")
-            ident = (signal["direction"], signal["phase"], signal["judge"])
+            ident = (signal["direction"], signal["phase"], signal["judge"], signal["flow"]["watch"])
             if votes and ident != self.last_signal.get(s):
                 self.store.log(s, signal)
                 self.last_signal[s] = ident
@@ -440,6 +532,9 @@ class Runtime:
             news=public_items(items, now),
             sectors=[self.sectors.get(k, agents.sector(k, [], now)) for k in SECTORS],
             report=report_at(self.store.directory),
+            experiment=experiment_at(self.store.directory),
+            behavior=self.behavior,
+            focus=self.focus,
         )
         self.snapshot = state
 

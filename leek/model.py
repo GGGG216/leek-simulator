@@ -52,6 +52,7 @@ def new_account(p, now, cycles=0):
         lots={},
         history=[],
         last={},
+        last_model={},
         started=now,
         cycles=cycles,
         next=now,
@@ -116,6 +117,8 @@ def execute(p, a, prices, s, decision, ts, engine="rules", schedule=True):
     qty = old["qty"]
     other = sum(abs(x["qty"] * prices.get(k, x["entry"])) for k, x in a["lots"].items() if k != s)
     remaining = max(0.0, p["risk"] * equity - other)
+    before = qty * price / equity
+    room = max(0.0, remaining / equity - abs(before))
     desired = min(remaining, max(-remaining, target * equity))
     # Reserve fees against the post-trade exposure cap.
     headroom = max(0.0, remaining - p["risk"] * FEE * abs(desired - qty * price) / (1 - p["risk"] * FEE))
@@ -142,6 +145,23 @@ def execute(p, a, prices, s, decision, ts, engine="rules", schedule=True):
         price=price,
         weight=weight(a, prices, s),
         turnover=abs(trade),
+        before=before,
+        target=target,
+        headroom=room,
+        delta=trade / equity,
+        longDelta=(max(0.0, new) - max(0.0, qty)) * price / equity,
+        constraint=(
+            "仓位上限"
+            if abs(target - new * price / equity) > 1e-9 and abs(target * equity) > headroom + 1e-8
+            else "最小调仓幅度"
+            if abs(trade) < 1e-6 and abs(target - before) > 1e-9
+            else None
+        ),
+        **{
+            k: decision[k]
+            for k in ("wish", "brake", "order", "size", "behavior", "modelStatus")
+            if k in decision
+        },
         mood=decision["mood"],
         bias=decision["bias"],
         text=decision["text"],
@@ -151,6 +171,8 @@ def execute(p, a, prices, s, decision, ts, engine="rules", schedule=True):
     )
     a["history"] = [event] + a["history"][:39]
     a["last"][s] = event
+    if engine == "deepseek":
+        a.setdefault("last_model", {})[s] = event
     a["updated"] = ts
     a["mood"] = decision["mood"]
     if schedule:
@@ -234,7 +256,7 @@ def fallback(p, a, prices, s, x, ts, articles):
     return dict(target=target, bias=bias, mood=mood, text=phrase, plan=plan)
 
 
-def judge(votes, x, ts):
+def judge(votes, x, ts, *, legacy=False):
     """Price regime AND distinct crowd responses. No symbol, calendar or future returns."""
     latest = {}
     for v in votes:
@@ -292,7 +314,12 @@ def judge(votes, x, ts):
         k = len(supporters)
         styles = len({v["archetype"] for v in supporters})
         # For a chase or dip-buy crowd require evidence from risk taking, too.
-        risk_on = sum(v["action"] == "buy" or v["weight"] > 0.02 for v in supporters)
+        # Replays retain the recorded v0.1 convention. Live signals require a
+        # measured increase in long exposure, not short covering or a residual lot.
+        if legacy:
+            risk_on = sum(v["action"] == "buy" or v["weight"] > 0.02 for v in supporters)
+        else:
+            risk_on = sum(v.get("longDelta", 0) >= 0.002 - 1e-12 for v in supporters)
         confirmed = (
             n >= 8 and k >= max(3, math.ceil(n * 0.30)) and styles >= 2 and (i >= 2 or risk_on >= 2)
         )

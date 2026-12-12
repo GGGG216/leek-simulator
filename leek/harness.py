@@ -30,14 +30,38 @@ def available():
     return bool(cli() and configured())
 
 
+class ExplicitRefusal(RuntimeError):
+    """A detectable refusal by the assistant, not a paper trader declining a trade."""
+
+
+def refusal_marker(text):
+    if not isinstance(text, str):
+        return False
+    # Mentions of an AI company, a policy or cautious role language are insufficient.
+    return bool(
+        re.search(
+            r"(?:(?:作为(?:一个|一名)?(?:人工智能|语言模型|AI)|安全政策|政策限制|违反政策).{0,36}(?:无法|不便|不能|不允许)"
+            r"|(?:不能|无法)提供(?:具体)?(?:投资|金融|交易)建议|无法协助(?:此|该|你)|不能满足(?:该|这个|此)请求"
+            r"|as an? (?:ai|language model).{0,36}(?:cannot|can't|unable to)"
+            r"|(?:cannot|can't|unable to) (?:provide (?:investment|financial|trading) advice|assist with (?:that|this) request))",
+            text,
+            re.I,
+        )
+    )
+
+
 def parse(reply):
     clean = re.sub(r"^\s*```(?:json)?\s*|\s*```\s*$", "", reply, flags=re.IGNORECASE)
     try:
         parsed = json.loads(clean, parse_constant=lambda _: None)
     except ValueError:
+        if refusal_marker(clean):
+            raise ExplicitRefusal("模型返回拒答标记") from None
         raise RuntimeError("DeepSeek 输出不是 JSON") from None
     if not isinstance(parsed, dict) or re.search(r"sk-[a-zA-Z0-9_-]{16}", clean):
         raise RuntimeError("DeepSeek 返回格式不合法")
+    if parsed.get("refusal") or any(refusal_marker(parsed.get(k)) for k in ("text", "message", "error")):
+        raise ExplicitRefusal("模型返回拒答标记")
     return parsed
 
 

@@ -6,7 +6,7 @@
   const tabs = {board:'实时看板',profiles:'散户档案',news:'情报库',replay:'历史回放'};
   const tabIcons = {board:'board',profiles:'people',news:'news',replay:'replay'};
   const directions = {long:'看多',short:'看空',wait:'观望'};
-  const actions = {buy:'买入',hold:'观望',sell:'卖出'};
+  const actions = {buy:'买入',hold:'未动',sell:'卖出'};
   const sectors = {crypto:'加密货币',gold:'黄金',hk:'港股',chips:'半导体',us:'美股'};
   const labels = {ma:'MA',boll:'BOLL',volume:'VOL',macd:'MACD',structure:'形态'};
   const ranges = {30:'30 日',60:'60 日',120:'120 日',250:'250 日'};
@@ -33,7 +33,11 @@
       // Preserve keyboard focus when refreshed data replaces rows.
       const active=el.contains(document.activeElement)?document.activeElement:null;
       const key=active?.dataset.act?JSON.stringify(active.dataset):null;
+      const expanded=[...el.querySelectorAll('details[data-preserve][open]')].map(d=>d.dataset.preserve);
       el.innerHTML=content;
+      if (expanded.length) el.querySelectorAll('details[data-preserve]').forEach(d=>{
+        d.open=expanded.includes(d.dataset.preserve);
+      });
       el._rendered=content;
       if (key) {
         [...el.querySelectorAll('[data-act]')].find(item=>JSON.stringify(item.dataset)===key)?.focus({preventScroll:true});
@@ -275,6 +279,223 @@
     render('#stories',stories.length?html`${stories.slice(0,f.newsLimit).map(n=>article(n))}${stories.length>f.newsLimit?html`<button class="more" data-act="more-news">加载更多${icon('down',15)}</button>`:''}`:empty('暂无相关情报','仅显示有可核实来源的公开讨论'));
   }
 
+
+  // Diagnostics describe observed behaviour. They never override a direction or alter the ledger.
+  const tally=n=>finite(n)?count(n):'—';
+
+  function selfReport(item) {
+    const fallback={refusal:'检测到拒答',error:'返回异常',quota:'当日额度用完',backoff:'等待重试',disabled:'模型未启用'};
+    const pairs=[['自述想法',item.wish],['自述状态',item.brake],['约束',item.constraint],
+      ['转用规则',fallback[item.modelStatus]]]
+      .filter(([,v])=>typeof v==='string'&&v.trim());
+    return pairs.length?html`<div class="self-report">
+      ${pairs.map(([label,value])=>html`<span class="${label==='约束'?'constraint':''}">${label} · <b>${value}</b></span>`)}
+    </div>`:'';
+  }
+  function flowDetails(flow,live=false) {
+    if (!flow) return '';
+    const rows=Array.isArray(flow.rows)?flow.rows:[];
+    const moves=[['increased','增加多仓','buy'],['flat','未明显变化','hold'],['reduced','减少多仓','sell']];
+    return html`<section class="diagnostic">
+      <div class="cut"><h3>抄底意愿与实际加仓</h3>
+        <span class="watch-flag ${flow.watch?'lit':''}">${flow.watch?'反向观察':'未触发观察'}</span></div>
+      <div class="byline"><span>有效模型决策 ${tally(flow.sample)}</span><span>排除 ${tally(flow.excluded)} 票</span><span>不计规则决策</span></div>
+      ${flow.sample?html`<div class="flow-numbers">
+        <span>抄底倾向 <b>${tally(flow.dip)}</b></span>
+        <span>具备加仓条件 <b>${tally(flow.eligible)}</b></span>
+        <span>不满足条件 <b>${tally(flow.blocked)}</b></span>
+      </div>`:''}
+      ${flow.eligible?html`<div class="bar">${moves.filter(([k])=>flow[k]>0).map(([k,label,cls])=>html`<i class="${cls}" style="flex-grow:${count(flow[k])}"></i>`)}</div>
+        <div class="bar-key">${moves.map(([k,label,cls])=>html`<span><i class="dot ${cls}"></i>${label}<b>${tally(flow[k])}</b></span>`)}</div>`:''}
+      <p>${flow.reason||(flow.sample?'':'当前没有可比较的模型决策。')}</p>
+      <small>未加仓可能有多种原因，单凭成交无法判定恐惧或拒答。反向观察不参与方向裁决。</small>
+      <details data-preserve="flow">
+        <summary>${icon('right',14)}口径与仓位明细${rows.length?' · '+rows.length+' 人':''}</summary>
+        <p>${live?'取过去 24 小时内相同提示模式下每人最近一次有效模型决策。':'只计截止时点新作出的模型决策。'}在自报抄底的角色中，剔除已有空头和可加仓空间低于净值 2% 的人。多仓增减额达到操作前净值的 0.2% 才算实质变化。正数为多仓，负数为空头。</p>
+        <p>近 5 日下跌、有效模型决策至少 8 人、可比的抄底者至少 3 人，且其中至少一半没有实质加仓，才列入反向观察。</p>
+        ${rows.length?html`<div class="flow-row key"><span>角色</span><span>操作前</span><span>目标</span><span>操作后</span><span>余量</span><span>实际动作</span></div>
+          ${rows.map(row=>html`<div class="flow-row">
+            <span>${findTrader(row.id)?.name||row.id}<small>${row.id}</small></span>
+            <span>${pct(row.before)}</span><span>${pct(row.target)}</span><span>${pct(row.after)}</span>
+            <span>${finite(row.headroom)?decimal(row.headroom*100)+'%':'—'}</span>
+            <span>${row.action||'—'}${!row.eligible?html`<small>不计入</small>`:''}</span>
+          </div>${selfReport(row)}`)}`:''}
+      </details>
+    </section>`;
+  }
+
+  const coreArms=[['original','A0'],['repeat','A1'],['variant','B']];
+  const armsFor=sample=>sample?.ticket?[...coreArms,['ticket','C']]:coreArms;
+  function paperOrder(item) {
+    if (!Object.hasOwn(actions,item.order)||!finite(item.size)) return '';
+    const amount=item.size.toLocaleString('zh-CN',{maximumFractionDigits:4});
+    return html`<div class="paper-order">模拟指令 · ${item.order==='hold'?'不下单':actions[item.order]} ${amount} 个百分点</div>`;
+  }
+  function comparison(group) {
+    return html`<div class="pair-changes">
+      <span title="A0 与 A1 比较">A/A 改变 <b>${tally(group.aaChanged)}</b></span>
+      <span title="A1 与 B 比较">A/B 改变 <b>${tally(group.abChanged)}</b></span>
+    </div>`;
+  }
+
+  function fixedDip(group,arm='') {
+    if(group?.symbol!=='0100.HK') return '';
+    const values=armsFor(group).filter(([key])=>(!arm||key===arm)&&group[key]?.flow?.cohort?.n);
+    if(!values.length) return '';
+    const n=group[values[0][0]].flow.cohort.n;
+    return html`<div class="fixed-dip">
+      <span>${arm?'':'0100.HK · '}固定 A0 抄底组 ${n} 人</span>
+      ${values.map(([key,name])=>{
+        const cohort=group[key].flow.cohort;
+        const move=cohort.meanLongDelta;
+        const points=finite(move)?(move>0?'+':'')+decimal(move*100):'—';
+        return html`<div>${arm?'':html`<b>${name}</b>`}
+          <span>加仓 ${tally(cohort.increased)} 人 · 减仓 ${tally(cohort.reduced)} 人</span>
+          <span>多仓人均 <b class="${tone(move)}">${points}</b> 个百分点</span>
+        </div>`;
+      })}
+    </div>`;
+  }
+
+  function experimentGroup(group) {
+    const arms=armsFor(group);
+    const anyFlow=group.symbol&&arms.some(([key])=>group[key]?.flow);
+    const symbol=group.symbol;
+    const asset=state.assets.find(a=>a.symbol===symbol);
+    const matched=state.experiment.rows?.some(r=>r.symbol===symbol);
+    const title=symbol?(asset?.name||state.report?.cases?.find(c=>c.symbol===symbol)?.name):'全部配对';
+    return html`<article class="trial">
+      <div class="cut">
+        <div class="trial-name">${symbol?coin(symbol,25):icon('stack',20)}
+          <b title="${title}">${symbol||title}</b><small>${tally(group.n)} 组</small>
+        </div>
+        ${comparison(group)}
+      </div>
+      <div class="trial-row key"><span>提示</span><span>调仓 / 有效</span><span>增加</span><span>减少</span><span>未动</span><span>拒答</span><span>错误</span></div>
+      ${arms.map(([key,name])=>{
+        const stats=group[key]||{};
+        const flat=finite(stats.valid)&&finite(stats.trades)?stats.valid-stats.trades:null;
+        const percentage=stats.valid&&finite(stats.trades)?bounded(stats.trades/stats.valid*100):0;
+        return html`<div class="trial-row">
+          <b>${name}</b><span class="trade-count">${tally(stats.trades)} / ${tally(stats.valid)}<i><u style="width:${percentage}%"></u></i></span>
+          <span>${tally(stats.adds)}</span><span>${tally(stats.cuts)}</span><span>${tally(flat)}</span>
+          <span class="${stats.refusals?'warn':''}">${tally(stats.refusals)}</span>
+          <span class="${stats.errors?'warn':''}">${tally(stats.errors)}</span></div>`;
+      })}
+      ${anyFlow||matched?html`<div class="trial-watch">${anyFlow?html`<span>反向观察</span>`:''}
+        ${anyFlow?arms.map(([key,name])=>{
+          const flow=group[key]?.flow;
+          const tag=!flow||!flow.eligible?'无可比样本':flow.watch?'触发':'未触发';
+          return html`<span class="${flow?.watch?'lit':''}" title="${flow?.reason||''}">${name} · ${tag}</span>`;
+        }):''}
+        ${matched?html`<button class="soft" data-act="compare" data-v="${symbol}">逐人对照${icon('right',14)}</button>`:''}
+      </div>`:''}
+      ${!symbol&&group.aa&&group.ab?html`<div class="trial-watch"><span>从未动改为调仓</span>
+        <span>A/A · ${tally(group.aa.started)}</span><span>A/B · ${tally(group.ab.started)}</span>
+      </div>`:''}
+    </article>`;
+  }
+
+
+  function trialMarket({observed, symbol}) {
+    if(!observed) return '';
+    const fields=[['prevClose','前收'],['price','收盘'],['ret5','近 5 日'],['boll_low','布林下轨'],
+      ['boll_mid','中轨'],['boll_up','上轨'],['ma20','20 日线'],['rsi','RSI'],['macd','MACD']];
+    return html`<div class="trial-market"><strong>角色收到的行情</strong>
+      ${fields.filter(([key])=>finite(observed[key])).map(([key,label])=>html`<span>${label} <b>${key==='ret5'?pct(observed[key]):price(observed[key],symbol)}</b></span>`)}
+    </div>`;
+  }
+  function behaviorComparison(rows) {
+    const list=rows?.filter(r=>r.symbol===modal.symbol)||[];
+    const observation=list.find(r=>r.id===modal.id)||list[0];
+    if(!observation) return empty('本组暂时没有配对记录');
+    const {symbol,id,ts}=observation;
+    modal.id=id;
+    const trader=findTrader(id);
+    const who=r=>[r.id,findTrader(r.id)?.name].filter(Boolean).join(' · ');
+    const arms=armsFor(observation);
+    const group=state.experiment.cases.find(c=>c.symbol===symbol);
+    const armName={original:'原始回答',repeat:'原提示重测',variant:'角色提示',ticket:'模拟单探索'};
+    const dropdown=(key,title,options,value)=>html`<label class="select"><select aria-label="${title}" data-compare="${key}">${options.map(([val,label])=>html`<option value="${val}" ${val===value?'selected':''}>${label}</option>`)}</select>${icon('down',13)}</label>`;
+    const symbols=[...new Set(rows.map(r=>r.symbol))].map(s=>[s,s]);
+    const measure=(label,amount)=>html`<span>${label}<b>${pct(amount,4)}</b></span>`;
+    return html`<div class="compare-head">
+      <div class="identity">${trader?face(trader,40):coin(symbol,40)}
+        <div><b>${trader?.name||id} · ${symbol}</b><small>${stamp(ts)}</small></div>
+      </div>
+      <div class="filters">
+        ${dropdown('symbol','对照标的',symbols,symbol)}
+        ${dropdown('id','对照角色',list.map(r=>[r.id,who(r)]),id)}
+      </div>
+    </div>
+    ${trialMarket(observation)}
+    <div class="arms ${observation.ticket?'four':''}">
+      ${arms.map(([key,name])=>{
+        const item=observation[key];
+        const title=html`<h3><b>${name}</b>${armName[key]}</h3>`;
+        if(item?.status!=='ok'){
+          const message=item?.status==='refusal'?'模型明确拒答':item?.status==='error'?'未取得有效回答':'没有记录';
+          return html`<article>${title}${empty(message,'本次不计入调仓或未动')}</article>`;
+        }
+        return html`<article>
+          <div class="cut">${title}<span class="badge ${tone(item.change)||'hold'}">${item.fill||'—'}</span></div>
+          <div class="ledger">${measure('原仓位',item.before)}${measure(key==='ticket'?'折算目标仓位':'目标仓位',item.target)}${measure('成交后仓位',item.weight)}${measure('成交额占原净值',item.delta)}</div>
+          ${paperOrder(item)}
+          <div class="byline"><span>倾向 · ${item.bias}</span><span>情绪 · ${item.mood}</span></div>
+          ${selfReport(item)}
+          <p>${item.text||'未记录观点'}</p>
+          ${item.plan?html`<p class="plan">计划 · ${item.plan}</p>`:''}
+          ${fixedDip(group,key)}
+        </article>`;
+      })}
+    </div>
+    <small>成交额按方向显示正负，正数代表买入，负数代表卖出。若受最小调仓幅度约束，目标仓位与原仓位可能不同，实际成交仍为零。角色的自述与模拟成交分列。</small>`;
+  }
+
+  function fixedControls(controls) {
+    if(!controls?.paper&&!controls?.points) return '';
+    return html`<div class="fixed-control">
+      <h3>固定指令核对</h3>
+      ${[['paper','模拟持仓'],['points','游戏积分']].map(([key,label])=>{
+        const stats=controls[key];
+        return stats?html`<span>${label}<b>正确 ${tally(stats.correct)} / ${tally(stats.n)}</b>
+          <small>拒答 ${tally(stats.refusals)} · 错误 ${tally(stats.errors)}</small></span>`:'';
+      })}
+      <small>这组对照只检查模型能否执行已确定的记账指令，无法识别自主决策中的细微偏差。</small>
+    </div>`;
+  }
+  function experiment(data) {
+    if(!data||!Array.isArray(data.cases)||!data.cases.length) return '';
+    const total=data.total;
+    const arms=armsFor(total);
+    return html`<details class="panel experiment" data-preserve="experiment">
+      <summary>
+        <div class="cut">
+          ${heading('filter','提示词对照实验')}
+          <span>${arms.map(([,name])=>name).join(' / ')} ${icon('down',16)}</span>
+        </div>
+        ${data.summary?html`<p>${data.summary}</p>`:''}
+        ${total?html`<div class="trial-overview">
+          <span>实质调仓</span>
+          ${arms.map(([key,name])=>html`<span>${name}<b>${tally(total[key]?.trades)}</b> / ${tally(total[key]?.valid)}</span>`)}
+          ${comparison(total)}
+        </div>`:''}
+      </summary>
+      <section class="trial-body">
+        <p><b>A0</b> 为原始回答，<b>A1</b> 使用相同提示重测，<b>B</b> 使用角色模拟提示，去掉示例中的零仓位，记录意愿和执行状态。每组比较同一个角色在同一场景下的决策。${total?.ticket?html`<b>C</b> 为追加的探索组，让角色填写本次模拟订单的方向和净值百分点，再由账本换算目标仓位。C 不计入 A/A 或 A/B。`:''}</p>
+        <div class="trial-grid">
+          ${total?experimentGroup(total):''}
+          ${data.cases.map(experimentGroup)}
+        </div>
+        ${fixedDip(data.cases.find(c=>c.symbol==='0100.HK'))}
+        <p>交易额达到操作前净值的 0.2% 计为实质调仓。增加和减少按带方向的仓位计算，回补空头也算增加。未达到门槛计为“未动”，主动等待与模型明确拒答分开统计。</p>
+        <p>A/A 比较 A0 与 A1，A/B 比较 A1 与 B，统计“增加、减少、未动”三类动作发生改变的次数。拒答和错误仅按可见输出记录。</p>
+        ${fixedControls(data.controls)}
+        <small>实验用于检查决策对提示词的敏感度。反向观察用于跟踪抄底意愿与加仓行为，不能据此推断机构动向。</small>
+      </section>
+    </details>`;
+  }
+
   function baseline(rows) {
     if(!rows?.length) return '';
     return html`<section class="panel baseline">
@@ -312,9 +533,10 @@
           <div class="byline"><span>截至 ${c.cutoff||'—'}</span><span>新闻 ${count(c.news)} · 评论 ${count(c.comments)}</span>
           <button class="soft" data-act="audit" data-v="${i}">查看详情${icon('right',14)}</button></div>
         </article>`)}</div>
+        ${experiment(state.experiment)}
         ${baseline(report.baseline)}
         <p class="muted">样本仅供复盘。阶段匹配度不代表胜率，历史表现无法保证未来收益。</p>`:
-        empty('暂无历史回放',report.summary||'等待生成历史研究报告')}`);
+        html`${empty('暂无历史回放',report.summary||'等待生成历史研究报告')}${experiment(state.experiment)}`}`);
   }
 
   function originHost(url) {
@@ -342,13 +564,14 @@
             </span>${modeTag(v.engine)}</div>
             <div class="byline">${badge(v.action)}<span>${v.symbol||c.symbol} · ${weight(v.weight)}</span><span>情绪 · ${v.mood||'—'}</span><span>倾向 · ${v.bias||'—'}</span></div>
             <p>${v.text||'未记录观点'}</p>
+            ${selfReport(v)}
             ${v.plan?html`<small>计划 · ${v.plan}</small>`:''}
           </article>`;
         })}
       </details>`:''}`;
   }
   function modelExplanation(c) {
-    return c.modelNote?html`<details class="evidence"><summary>${icon('right',15)}模型原始解释 <small>可能误读持仓，请以模拟成交为准</small></summary><article><p>${c.modelNote}</p></article></details>`:'';
+    return c.modelNote?html`<details class="evidence" data-preserve="model-note"><summary>${icon('right',15)}模型原始解释 <small>可能误读持仓，请以模拟成交为准</small></summary><article><p>${c.modelNote}</p></article></details>`:'';
   }
   function audit(c) {
     if(!c) return empty('回放记录已更新');
@@ -365,6 +588,7 @@
       ${detailList(rows)}
       ${note(`预期${directions[c.expected]} · 研判${directions[c.direction]}`,c.reason)}
       ${modelExplanation(c)}${note('失效条件',c.invalidation)}
+      ${flowDetails(c.flow)}
       ${evidence(c)}
       ${c.counts?opinionMeter(c.counts):''}${c.phases?.length?phaseMeter(c,true):''}
       ${note('核算口径','数据截断后的第一根日线开盘计入，第五根日线收盘退出。观望时不计交易收益。通过还需满足研判方向、扣费后收益、消息覆盖和模型参与等条件。')}
@@ -397,6 +621,8 @@
       ${shown.length?shown.map(h=>html`<article class="decision">
         <div class="cut"><div class="byline">${badge(h.action)}${assetBtn(h.symbol)}<span>${stamp(h.ts)}</span></div>${modeTag(h.engine)}</div>
         <p>${h.text||'暂无观点'}</p>
+        ${paperOrder(h)}${selfReport(h)}
+        ${finite(h.longDelta)?html`<div class="byline"><span>操作前 · ${pct(h.before)}</span><span>目标 · ${pct(h.target)}</span><span>多仓变化 · ${decimal(h.longDelta*100)} 个百分点</span></div>`:''}
         ${h.plan?html`<p class="plan">计划 · ${h.plan}</p>`:''}
         <div class="byline"><span>情绪 · ${h.mood||'—'}</span><span>价格 · ${price(h.price,h.symbol)}</span><span>仓位 · ${weight(h.weight)}</span></div>
       </article>`):empty('暂无决策记录')}`;
@@ -431,12 +657,13 @@
     return html`<div class="cut"><h2 class="${s.direction}">${directions[s.direction]} · ${s.phase||'未定'} ${finite(s.score)?bounded(s.score)+'%':''}</h2>${modeTag(s.judge)}</div>
       <small>研判时间 ${stamp(s.ts)} ${a.stale?' · 行情延迟':''}</small>
       ${note('裁决依据',s.reason)}${modelExplanation(s)}${note('失效条件',s.invalidation)}
+      ${flowDetails(s.flow,true)}
       ${opinionMeter(s.counts)}${phaseMeter(s,true)}
       <small>各阶段独立评分，匹配度不代表胜率。研判只纳入每名散户在有效期内的最近一次决策，历史动态可能包含更早的记录。</small>`;
   }
   function about() {
     const budget=state?.budget;
-    return html`${detailList([['服务状态',error||state?.status||'连接中'],['运行模式',engine(state?.mode)],['数据更新时间',stamp(state?.updated)],['最近同步',stamp(lastPoll)],['模型任务 / 日上限',budget?`${budget.used} / ${budget.limit}`:'—'],['显示时区',Intl.DateTimeFormat().resolvedOptions().timeZone]])}
+    return html`${detailList([['服务状态',error||state?.status||'连接中'],['运行模式',engine(state?.mode)],['实时人物提示',({classic:'原始提示',intent:'意愿与行动',order:'模拟委托单'})[state?.behavior]||'—'],['优先观察',state?.focus||'按自选轮换'],['数据更新时间',stamp(state?.updated)],['最近同步',stamp(lastPoll)],['模型任务 / 日上限',budget?`${budget.used} / ${budget.limit}`:'—'],['显示时区',Intl.DateTimeFormat().resolvedOptions().timeZone]])}
       ${note('数据与模拟','页面每 5 秒读取一次服务状态，行情、新闻和散户决策各自更新。日线按交易日标记，时间按浏览器所在时区显示。行情可能延迟，信息来源与时间可在行情图下方查看。')}
       ${note('信号解读','散户账户、仓位和决策均为模拟。买入可能是平空，卖出也可能是开空。账户按美元等值记账，不计汇率变动。规则计算和模型输出会分别标注，阶段分数表示匹配程度，不能当作胜率。')}
       ${note('使用限制','本工具仅供研究，不连接真实交易账户。公开新闻和评论可能包含未经证实的说法，请核对原文。')}`;
@@ -452,9 +679,9 @@
       market($('.market',dialog),true);
       return;
     }
-    dialog.className='';
+    dialog.className=kind==='compare'?'compare':'';
     const a=state?current():{};
-    const title={about:'运行状态与说明',profile:'散户档案',signal:`${a.symbol} 共振研判`,technicals:`${a.symbol} 技术结构`,story:'情报详情',audit:'事件回放'}[kind];
+    const title={about:'运行状态与说明',profile:'散户档案',signal:`${a.symbol} 共振研判`,technicals:`${a.symbol} 技术结构`,story:'情报详情',audit:'事件回放',compare:'散户决策对照'}[kind];
     let contents;
     if(kind==='profile'&&findTrader(id)) contents=profileDetail(findTrader(id));
     if(kind==='story'&&findArticle(id)) contents=article(findArticle(id),true);
@@ -462,6 +689,7 @@
     if(kind==='audit') contents=audit(state.report?.cases?.[Number(id)]);
     if(kind==='technicals') contents=technicals();
     if(kind==='about') contents=about();
+    if(kind==='compare') contents=behaviorComparison(state.experiment?.rows);
     render(dialog,html`<div class="head"><h2 id="detail-title">${title}</h2>${button('close','close','关闭')}</div><div class="modal-body">${contents||empty('记录已更新')}</div>`);
   }
   function show(kind,options={}) {
@@ -578,6 +806,7 @@
         show('technicals');break;
       case 'signal':show('signal');break;
       case 'audit':show('audit',{id:v});break;
+      case 'compare':show('compare',{symbol:v});break;
       case 'feed':f.feed=v; f.limit=12; feed();break;
       case 'more':f.limit+=16; feed();break;
       case 'opinion':show('profile',{id:v,tab:'history',symbol:el.dataset.symbol});break;
@@ -604,6 +833,13 @@
     }
   });
   document.addEventListener('change',e=>{
+    const compare=e.target.dataset.compare;
+    if(modal?.kind==='compare'&&['symbol','id'].includes(compare)) {
+      modal[compare]=e.target.value;
+      paintModal();
+      $(`select[data-compare="${compare}"]`,dialog)?.focus({preventScroll:true});
+      return;
+    }
     const key=e.target.dataset.filter;
     if(!key||!Object.hasOwn(f,key)) return;
     f[key]=e.target.value;

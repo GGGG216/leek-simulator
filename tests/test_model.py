@@ -169,6 +169,7 @@ def _votes(bias="追涨", action="buy", supporters=6):
             action=action if i < supporters else "hold",
             bias=bias if i < supporters else "中性",
             weight=0.3 if i < supporters and action == "buy" else 0.0,
+            longDelta=0.3 if i < supporters and action == "buy" else 0.0,
         )
         for i in range(10)
     ]

@@ -8,7 +8,7 @@ from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
-from . import agents, harness, market, news
+from . import agents, flow, harness, market, news
 from .model import ASSETS, FEE, execute, fallback, judge, people
 from .runtime import collect, observed, valid_items, warmup
 
@@ -106,11 +106,12 @@ def observe(s, rows, items, sector_id, ask=None):
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(decide, group))
     votes = collect(group, accounts, s, now)
-    candidate = judge(votes, rows[-1], now)
+    candidate = judge(votes, rows[-1], now, legacy=True)
     final = agents.review(candidate, votes, rows[-1], desk["brief"], ask=ask) if ask else candidate
     return dict(
         final=final,
         provisional=candidate,
+        flow=flow.measure(votes, rows[-1]["ret5"], now),
         votes=votes,
         desk=desk,
         cutoff_ts=now,
@@ -172,6 +173,7 @@ def score(case, record, marks):
         people=record["votes"],
         origins=record["evidence"],
         candidate=record["provisional"]["direction"],
+        flow=record.get("flow"),
         **marks,
         **signal,
     )
@@ -199,7 +201,7 @@ def baseline(s, bars):
         samples += 1
         if i < next_free:
             continue
-        result = judge(collect(group, accounts, s, now), row, now)
+        result = judge(collect(group, accounts, s, now), row, now, legacy=True)
         if result["direction"] == "wait":
             continue
         sign = 1 if result["direction"] == "long" else -1

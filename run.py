@@ -17,7 +17,7 @@ from urllib.parse import urlsplit
 
 from leek import harness
 from leek.agents import pack
-from leek.model import ROOT, skill
+from leek.model import ASSETS, ROOT, skill
 from leek.runtime import Runtime
 
 
@@ -100,6 +100,13 @@ def main():
     p.add_argument("--budget", type=int, default=48, help="每天最多启动几次 Harness 任务（按 UTC 日）")
     p.add_argument("--data", type=Path, default=ROOT / "data", help="本地数据库与回放目录")
     p.add_argument("--replay", action="store_true", help="独立运行三例截断回测并退出")
+    p.add_argument(
+        "--behavior",
+        choices=("classic", "intent", "order"),
+        default="intent",
+        help="实时模型指令：原版、意愿与行动（默认）或按调仓量填单",
+    )
+    p.add_argument("--focus", choices=tuple(ASSETS), help="关注该品种的人物，每天首次看盘优先观察它")
     p.add_argument("--offline", action="store_true", help="回放只用本地快照与已有模型回答")
     args = p.parse_args()
     if args.offline and not args.replay:
@@ -135,7 +142,7 @@ def main():
         )
     except OSError:
         p.error("启动失败，端口可能已占用，请用 --port 指定其他端口")
-    app = Runtime(args.data, 0 if args.rules else args.budget)
+    app = Runtime(args.data, 0 if args.rules else args.budget, args.behavior, args.focus)
     server.RequestHandlerClass = handler(app)
     addr = f"http://127.0.0.1:{server.server_port}/"
     print(
