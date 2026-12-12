@@ -180,7 +180,7 @@ class ConsensusTests(unittest.TestCase):
         self.rally = _market([101, 102, 103, 104, 106], 250)
         self.x = technical.latest(self.rally)
 
-    def test_five_synthetic_regimes(self):
+    def test_archived_five_synthetic_regimes(self):
         cases = [
             ("极端高潮", "short", "追涨", "buy", [101, 102, 103, 104, 106], 250),
             ("阴跌", "short", "抄底", "buy", [99.5, 99, 98.5, 98, 97.5], 100),
@@ -198,7 +198,7 @@ class ConsensusTests(unittest.TestCase):
         for phase, direction, bias, action, prices, volume in cases:
             with self.subTest(phase=phase):
                 x = technical.latest(_market(prices, volume))
-                result = model.judge(_votes(bias, action), x, START)
+                result = model.judge(_votes(bias, action), x, START, legacy=True)
                 self.assertEqual((result["phase"], result["direction"]), (phase, direction))
                 self.assertEqual(sum(result["counts"].values()), 10)
                 self.assertEqual(len(result["phases"]), 5)

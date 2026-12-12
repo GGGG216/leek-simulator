@@ -1,0 +1,2008 @@
+{
+  "mode": "price-only-rules",
+  "start": "2026-06-01",
+  "end": "2026-11-30",
+  "holdBars": 5,
+  "roundTrip": 0.002,
+  "excludedIntervals": [
+    {
+      "symbol": "BTC",
+      "start": "2026-06-26",
+      "end": "2026-06-30"
+    },
+    {
+      "symbol": "BTC",
+      "start": "2026-07-07",
+      "end": "2026-08-17"
+    },
+    {
+      "symbol": "BTC",
+      "start": "2026-08-23",
+      "end": "2026-09-16"
+    },
+    {
+      "symbol": "0100.HK",
+      "start": "2026-11-21",
+      "end": "2026-12-01"
+    },
+    {
+      "symbol": "BTC",
+      "start": "2026-08-18",
+      "end": "2026-08-23"
+    },
+    {
+      "symbol": "SOXX",
+      "start": "2026-10-07",
+      "end": "2026-10-14"
+    },
+    {
+      "symbol": "0100.HK",
+      "start": "2026-11-25",
+      "end": "2026-12-02"
+    }
+  ],
+  "total": {
+    "closes": 1255,
+    "excluded": 815,
+    "noExit": 0,
+    "eligible": 440,
+    "insufficient": 0,
+    "quiet": 422,
+    "triggered": 18,
+    "occupied": 5,
+    "coverage": {
+      "majorityWaiting": 104,
+      "majorityLost": 0,
+      "anySmallBuy": 189,
+      "maxLow": 9,
+      "maxMissed": 3,
+      "maxLostFraction": 0.23076923076923078
+    },
+    "performance": {
+      "n": 13,
+      "dates": 12,
+      "symbols": 7,
+      "wins": 4,
+      "winRate": 0.3076923076923077,
+      "meanNet": -0.016999408330781927,
+      "medianNet": -0.023136395057204773
+    },
+    "phases": {
+      "极端恐惧": {
+        "triggered": 18,
+        "n": 13,
+        "dates": 12,
+        "symbols": 7,
+        "wins": 4,
+        "winRate": 0.3076923076923077,
+        "meanNet": -0.016999408330781927,
+        "medianNet": -0.023136395057204773
+      },
+      "上涨后磨盘": {
+        "triggered": 0,
+        "n": 0,
+        "dates": 0,
+        "symbols": 0,
+        "wins": 0,
+        "winRate": null,
+        "meanNet": null,
+        "medianNet": null
+      },
+      "无人问津": {
+        "triggered": 0,
+        "n": 0,
+        "dates": 0,
+        "symbols": 0,
+        "wins": 0,
+        "winRate": null,
+        "meanNet": null,
+        "medianNet": null
+      }
+    }
+  },
+  "eligibleDates": 68,
+  "symbols": {
+    "GOLD": {
+      "closes": 127,
+      "excluded": 83,
+      "noExit": 0,
+      "eligible": 44,
+      "insufficient": 0,
+      "quiet": 40,
+      "triggered": 4,
+      "occupied": 1,
+      "coverage": {
+        "majorityWaiting": 13,
+        "majorityLost": 0,
+        "anySmallBuy": 20,
+        "maxLow": 9,
+        "maxMissed": 0,
+        "maxLostFraction": 0.14285714285714285
+      },
+      "performance": {
+        "n": 3,
+        "dates": 3,
+        "symbols": 1,
+        "wins": 1,
+        "winRate": 0.3333333333333333,
+        "meanNet": 0.003660512454812248,
+        "medianNet": -0.026875320875391573
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 4,
+          "n": 3,
+          "dates": 3,
+          "symbols": 1,
+          "wins": 1,
+          "winRate": 0.3333333333333333,
+          "meanNet": 0.003660512454812248,
+          "medianNet": -0.026875320875391573
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "BTC": {
+      "closes": 183,
+      "excluded": 115,
+      "noExit": 0,
+      "eligible": 68,
+      "insufficient": 0,
+      "quiet": 65,
+      "triggered": 3,
+      "occupied": 1,
+      "coverage": {
+        "majorityWaiting": 14,
+        "majorityLost": 0,
+        "anySmallBuy": 29,
+        "maxLow": 9,
+        "maxMissed": 1,
+        "maxLostFraction": 0.14285714285714285
+      },
+      "performance": {
+        "n": 2,
+        "dates": 2,
+        "symbols": 1,
+        "wins": 0,
+        "winRate": 0.0,
+        "meanNet": -0.0486322504076897,
+        "medianNet": -0.0486322504076897
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 3,
+          "n": 2,
+          "dates": 2,
+          "symbols": 1,
+          "wins": 0,
+          "winRate": 0.0,
+          "meanNet": -0.0486322504076897,
+          "medianNet": -0.0486322504076897
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "3690.HK": {
+      "closes": 127,
+      "excluded": 85,
+      "noExit": 0,
+      "eligible": 42,
+      "insufficient": 0,
+      "quiet": 42,
+      "triggered": 0,
+      "occupied": 0,
+      "coverage": {
+        "majorityWaiting": 2,
+        "majorityLost": 0,
+        "anySmallBuy": 22,
+        "maxLow": 9,
+        "maxMissed": 2,
+        "maxLostFraction": 0.23076923076923078
+      },
+      "performance": {
+        "n": 0,
+        "dates": 0,
+        "symbols": 0,
+        "wins": 0,
+        "winRate": null,
+        "meanNet": null,
+        "medianNet": null
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "0100.HK": {
+      "closes": 127,
+      "excluded": 85,
+      "noExit": 0,
+      "eligible": 42,
+      "insufficient": 0,
+      "quiet": 40,
+      "triggered": 2,
+      "occupied": 0,
+      "coverage": {
+        "majorityWaiting": 8,
+        "majorityLost": 0,
+        "anySmallBuy": 30,
+        "maxLow": 7,
+        "maxMissed": 0,
+        "maxLostFraction": 0.16666666666666666
+      },
+      "performance": {
+        "n": 2,
+        "dates": 2,
+        "symbols": 1,
+        "wins": 1,
+        "winRate": 0.5,
+        "meanNet": -0.08287387269190488,
+        "medianNet": -0.08287387269190488
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 2,
+          "n": 2,
+          "dates": 2,
+          "symbols": 1,
+          "wins": 1,
+          "winRate": 0.5,
+          "meanNet": -0.08287387269190488,
+          "medianNet": -0.08287387269190488
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "PEPE": {
+      "closes": 183,
+      "excluded": 115,
+      "noExit": 0,
+      "eligible": 68,
+      "insufficient": 0,
+      "quiet": 66,
+      "triggered": 2,
+      "occupied": 1,
+      "coverage": {
+        "majorityWaiting": 6,
+        "majorityLost": 0,
+        "anySmallBuy": 32,
+        "maxLow": 7,
+        "maxMissed": 2,
+        "maxLostFraction": 0.16666666666666666
+      },
+      "performance": {
+        "n": 1,
+        "dates": 1,
+        "symbols": 1,
+        "wins": 0,
+        "winRate": 0.0,
+        "meanNet": -0.06301694915254241,
+        "medianNet": -0.06301694915254241
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 2,
+          "n": 1,
+          "dates": 1,
+          "symbols": 1,
+          "wins": 0,
+          "winRate": 0.0,
+          "meanNet": -0.06301694915254241,
+          "medianNet": -0.06301694915254241
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "MU": {
+      "closes": 127,
+      "excluded": 83,
+      "noExit": 0,
+      "eligible": 44,
+      "insufficient": 0,
+      "quiet": 42,
+      "triggered": 2,
+      "occupied": 1,
+      "coverage": {
+        "majorityWaiting": 17,
+        "majorityLost": 0,
+        "anySmallBuy": 22,
+        "maxLow": 7,
+        "maxMissed": 2,
+        "maxLostFraction": 0.18181818181818182
+      },
+      "performance": {
+        "n": 1,
+        "dates": 1,
+        "symbols": 1,
+        "wins": 1,
+        "winRate": 1.0,
+        "meanNet": 0.12518293211056797,
+        "medianNet": 0.12518293211056797
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 2,
+          "n": 1,
+          "dates": 1,
+          "symbols": 1,
+          "wins": 1,
+          "winRate": 1.0,
+          "meanNet": 0.12518293211056797,
+          "medianNet": 0.12518293211056797
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "QQQ": {
+      "closes": 127,
+      "excluded": 83,
+      "noExit": 0,
+      "eligible": 44,
+      "insufficient": 0,
+      "quiet": 41,
+      "triggered": 3,
+      "occupied": 1,
+      "coverage": {
+        "majorityWaiting": 10,
+        "majorityLost": 0,
+        "anySmallBuy": 13,
+        "maxLow": 8,
+        "maxMissed": 2,
+        "maxLostFraction": 0.23076923076923078
+      },
+      "performance": {
+        "n": 2,
+        "dates": 2,
+        "symbols": 1,
+        "wins": 0,
+        "winRate": 0.0,
+        "meanNet": -0.04077106191129909,
+        "medianNet": -0.04077106191129909
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 3,
+          "n": 2,
+          "dates": 2,
+          "symbols": 1,
+          "wins": 0,
+          "winRate": 0.0,
+          "meanNet": -0.04077106191129909,
+          "medianNet": -0.04077106191129909
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "AAPL": {
+      "closes": 127,
+      "excluded": 83,
+      "noExit": 0,
+      "eligible": 44,
+      "insufficient": 0,
+      "quiet": 44,
+      "triggered": 0,
+      "occupied": 0,
+      "coverage": {
+        "majorityWaiting": 22,
+        "majorityLost": 0,
+        "anySmallBuy": 9,
+        "maxLow": 6,
+        "maxMissed": 2,
+        "maxLostFraction": 0.16666666666666666
+      },
+      "performance": {
+        "n": 0,
+        "dates": 0,
+        "symbols": 0,
+        "wins": 0,
+        "winRate": null,
+        "meanNet": null,
+        "medianNet": null
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "KO": {
+      "closes": 127,
+      "excluded": 83,
+      "noExit": 0,
+      "eligible": 44,
+      "insufficient": 0,
+      "quiet": 42,
+      "triggered": 2,
+      "occupied": 0,
+      "coverage": {
+        "majorityWaiting": 12,
+        "majorityLost": 0,
+        "anySmallBuy": 12,
+        "maxLow": 8,
+        "maxMissed": 3,
+        "maxLostFraction": 0.14285714285714285
+      },
+      "performance": {
+        "n": 2,
+        "dates": 2,
+        "symbols": 1,
+        "wins": 1,
+        "winRate": 0.5,
+        "meanNet": 0.02520727069958001,
+        "medianNet": 0.02520727069958001
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 2,
+          "n": 2,
+          "dates": 2,
+          "symbols": 1,
+          "wins": 1,
+          "winRate": 0.5,
+          "meanNet": 0.02520727069958001,
+          "medianNet": 0.02520727069958001
+        },
+        "上涨后磨盘": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    }
+  },
+  "trades": [
+    {
+      "symbol": "GOLD",
+      "cutoff": "2026-06-10",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-06-11",
+      "entryOpen": 4094.39990234375,
+      "end": "2026-06-17",
+      "exitClose": 4381.39990234375,
+      "net": 0.06809574219550774,
+      "counts": {
+        "sample": 13,
+        "waiting": 9,
+        "low": 9,
+        "buyers": 4,
+        "small": 4,
+        "missed": 0,
+        "lost": 0
+      }
+    },
+    {
+      "symbol": "GOLD",
+      "cutoff": "2026-09-24",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-09-25",
+      "entryOpen": 4309.5,
+      "end": "2026-10-01",
+      "exitClose": 4202.2998046875,
+      "net": -0.026875320875391573,
+      "counts": {
+        "sample": 14,
+        "waiting": 8,
+        "low": 5,
+        "buyers": 1,
+        "small": 1,
+        "missed": 0,
+        "lost": 2
+      }
+    },
+    {
+      "symbol": "GOLD",
+      "cutoff": "2026-10-23",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-10-26",
+      "entryOpen": 4012.199951171875,
+      "end": "2026-10-30",
+      "exitClose": 3898.89990234375,
+      "net": -0.03023888395567942,
+      "counts": {
+        "sample": 13,
+        "waiting": 8,
+        "low": 8,
+        "buyers": 2,
+        "small": 2,
+        "missed": 0,
+        "lost": 1
+      }
+    },
+    {
+      "symbol": "BTC",
+      "cutoff": "2026-06-03",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-06-04",
+      "entryOpen": 64142.75,
+      "end": "2026-06-08",
+      "exitClose": 63085.99,
+      "net": -0.01847512774241833,
+      "counts": {
+        "sample": 15,
+        "waiting": 8,
+        "low": 8,
+        "buyers": 3,
+        "small": 3,
+        "missed": 0,
+        "lost": 0
+      }
+    },
+    {
+      "symbol": "BTC",
+      "cutoff": "2026-11-13",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-11-14",
+      "entryOpen": 68314.01,
+      "end": "2026-11-18",
+      "exitClose": 63068.22,
+      "net": -0.07878937307296108,
+      "counts": {
+        "sample": 14,
+        "waiting": 9,
+        "low": 9,
+        "buyers": 2,
+        "small": 2,
+        "missed": 0,
+        "lost": 0
+      }
+    },
+    {
+      "symbol": "0100.HK",
+      "cutoff": "2026-06-08",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-06-09",
+      "entryOpen": 508.5,
+      "end": "2026-06-15",
+      "exitClose": 423.79998779296875,
+      "net": -0.16856836225571536,
+      "counts": {
+        "sample": 13,
+        "waiting": 7,
+        "low": 7,
+        "buyers": 3,
+        "small": 3,
+        "missed": 0,
+        "lost": 1
+      }
+    },
+    {
+      "symbol": "0100.HK",
+      "cutoff": "2026-10-15",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-10-16",
+      "entryOpen": 186.6999969482422,
+      "end": "2026-10-23",
+      "exitClose": 187.60000610351562,
+      "net": 0.002820616871905603,
+      "counts": {
+        "sample": 12,
+        "waiting": 7,
+        "low": 5,
+        "buyers": 3,
+        "small": 3,
+        "missed": 0,
+        "lost": 1
+      }
+    },
+    {
+      "symbol": "PEPE",
+      "cutoff": "2026-06-04",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-06-05",
+      "entryOpen": 2.95e-06,
+      "end": "2026-06-09",
+      "exitClose": 2.77e-06,
+      "net": -0.06301694915254241,
+      "counts": {
+        "sample": 12,
+        "waiting": 7,
+        "low": 7,
+        "buyers": 4,
+        "small": 4,
+        "missed": 0,
+        "lost": 0
+      }
+    },
+    {
+      "symbol": "MU",
+      "cutoff": "2026-11-05",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-11-06",
+      "entryOpen": 708.3499755859375,
+      "end": "2026-11-12",
+      "exitClose": 798.4400024414062,
+      "net": 0.12518293211056797,
+      "counts": {
+        "sample": 11,
+        "waiting": 7,
+        "low": 7,
+        "buyers": 2,
+        "small": 2,
+        "missed": 0,
+        "lost": 0
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "cutoff": "2026-10-16",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-10-19",
+      "entryOpen": 719.6099853515625,
+      "end": "2026-10-23",
+      "exitClose": 704.4000244140625,
+      "net": -0.023136395057204773,
+      "counts": {
+        "sample": 12,
+        "waiting": 7,
+        "low": 7,
+        "buyers": 2,
+        "small": 2,
+        "missed": 0,
+        "lost": 0
+      }
+    },
+    {
+      "symbol": "QQQ",
+      "cutoff": "2026-10-30",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-11-02",
+      "entryOpen": 695.3200073242188,
+      "end": "2026-11-06",
+      "exitClose": 656.0999755859375,
+      "net": -0.058405728765393405,
+      "counts": {
+        "sample": 12,
+        "waiting": 7,
+        "low": 7,
+        "buyers": 2,
+        "small": 2,
+        "missed": 0,
+        "lost": 0
+      }
+    },
+    {
+      "symbol": "KO",
+      "cutoff": "2026-06-04",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-06-05",
+      "entryOpen": 77.51000213623047,
+      "end": "2026-06-11",
+      "exitClose": 82.52999877929688,
+      "net": 0.06276579157156181,
+      "counts": {
+        "sample": 14,
+        "waiting": 9,
+        "low": 6,
+        "buyers": 2,
+        "small": 2,
+        "missed": 0,
+        "lost": 1
+      }
+    },
+    {
+      "symbol": "KO",
+      "cutoff": "2026-06-15",
+      "phase": "极端恐惧",
+      "direction": "long",
+      "entry": "2026-06-16",
+      "entryOpen": 81.1500015258789,
+      "end": "2026-06-23",
+      "exitClose": 80.30999755859375,
+      "net": -0.012351250172401794,
+      "counts": {
+        "sample": 14,
+        "waiting": 8,
+        "low": 7,
+        "buyers": 1,
+        "small": 1,
+        "missed": 0,
+        "lost": 2
+      }
+    }
+  ],
+  "postHocEnhanced": {
+    "total": {
+      "closes": 1255,
+      "excluded": 815,
+      "noExit": 0,
+      "eligible": 440,
+      "insufficient": 0,
+      "quiet": 398,
+      "triggered": 42,
+      "occupied": 17,
+      "coverage": {
+        "majorityWaiting": 104,
+        "majorityLost": 0,
+        "anySmallBuy": 189,
+        "maxLow": 9,
+        "maxMissed": 7,
+        "maxLostFraction": 0.5
+      },
+      "performance": {
+        "n": 25,
+        "dates": 21,
+        "symbols": 8,
+        "wins": 8,
+        "winRate": 0.32,
+        "meanNet": -0.004861810501907077,
+        "medianNet": -0.012351250172401794
+      },
+      "phases": {
+        "极端恐惧": {
+          "triggered": 18,
+          "n": 13,
+          "dates": 12,
+          "symbols": 7,
+          "wins": 4,
+          "winRate": 0.3076923076923077,
+          "meanNet": -0.016999408330781927,
+          "medianNet": -0.023136395057204773
+        },
+        "上涨后磨盘": {
+          "triggered": 24,
+          "n": 12,
+          "dates": 11,
+          "symbols": 5,
+          "wins": 4,
+          "winRate": 0.3333333333333333,
+          "meanNet": 0.008287253812707342,
+          "medianNet": -0.006553555023038114
+        },
+        "无人问津": {
+          "triggered": 0,
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        }
+      }
+    },
+    "eligibleDates": 68,
+    "symbols": {
+      "GOLD": {
+        "closes": 127,
+        "excluded": 83,
+        "noExit": 0,
+        "eligible": 44,
+        "insufficient": 0,
+        "quiet": 40,
+        "triggered": 4,
+        "occupied": 1,
+        "coverage": {
+          "majorityWaiting": 13,
+          "majorityLost": 0,
+          "anySmallBuy": 20,
+          "maxLow": 9,
+          "maxMissed": 0,
+          "maxLostFraction": 0.5
+        },
+        "performance": {
+          "n": 3,
+          "dates": 3,
+          "symbols": 1,
+          "wins": 1,
+          "winRate": 0.3333333333333333,
+          "meanNet": 0.003660512454812248,
+          "medianNet": -0.026875320875391573
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 4,
+            "n": 3,
+            "dates": 3,
+            "symbols": 1,
+            "wins": 1,
+            "winRate": 0.3333333333333333,
+            "meanNet": 0.003660512454812248,
+            "medianNet": -0.026875320875391573
+          },
+          "上涨后磨盘": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "BTC": {
+        "closes": 183,
+        "excluded": 115,
+        "noExit": 0,
+        "eligible": 68,
+        "insufficient": 0,
+        "quiet": 64,
+        "triggered": 4,
+        "occupied": 1,
+        "coverage": {
+          "majorityWaiting": 14,
+          "majorityLost": 0,
+          "anySmallBuy": 29,
+          "maxLow": 9,
+          "maxMissed": 4,
+          "maxLostFraction": 0.42857142857142855
+        },
+        "performance": {
+          "n": 3,
+          "dates": 3,
+          "symbols": 1,
+          "wins": 1,
+          "winRate": 0.3333333333333333,
+          "meanNet": -0.030457474174573267,
+          "medianNet": -0.01847512774241833
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 3,
+            "n": 2,
+            "dates": 2,
+            "symbols": 1,
+            "wins": 0,
+            "winRate": 0.0,
+            "meanNet": -0.0486322504076897,
+            "medianNet": -0.0486322504076897
+          },
+          "上涨后磨盘": {
+            "triggered": 1,
+            "n": 1,
+            "dates": 1,
+            "symbols": 1,
+            "wins": 1,
+            "winRate": 1.0,
+            "meanNet": 0.00589207829165961,
+            "medianNet": 0.00589207829165961
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "3690.HK": {
+        "closes": 127,
+        "excluded": 85,
+        "noExit": 0,
+        "eligible": 42,
+        "insufficient": 0,
+        "quiet": 42,
+        "triggered": 0,
+        "occupied": 0,
+        "coverage": {
+          "majorityWaiting": 2,
+          "majorityLost": 0,
+          "anySmallBuy": 22,
+          "maxLow": 9,
+          "maxMissed": 5,
+          "maxLostFraction": 0.42857142857142855
+        },
+        "performance": {
+          "n": 0,
+          "dates": 0,
+          "symbols": 0,
+          "wins": 0,
+          "winRate": null,
+          "meanNet": null,
+          "medianNet": null
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          },
+          "上涨后磨盘": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "0100.HK": {
+        "closes": 127,
+        "excluded": 85,
+        "noExit": 0,
+        "eligible": 42,
+        "insufficient": 0,
+        "quiet": 40,
+        "triggered": 2,
+        "occupied": 0,
+        "coverage": {
+          "majorityWaiting": 8,
+          "majorityLost": 0,
+          "anySmallBuy": 30,
+          "maxLow": 7,
+          "maxMissed": 0,
+          "maxLostFraction": 0.25
+        },
+        "performance": {
+          "n": 2,
+          "dates": 2,
+          "symbols": 1,
+          "wins": 1,
+          "winRate": 0.5,
+          "meanNet": -0.08287387269190488,
+          "medianNet": -0.08287387269190488
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 2,
+            "n": 2,
+            "dates": 2,
+            "symbols": 1,
+            "wins": 1,
+            "winRate": 0.5,
+            "meanNet": -0.08287387269190488,
+            "medianNet": -0.08287387269190488
+          },
+          "上涨后磨盘": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "PEPE": {
+        "closes": 183,
+        "excluded": 115,
+        "noExit": 0,
+        "eligible": 68,
+        "insufficient": 0,
+        "quiet": 66,
+        "triggered": 2,
+        "occupied": 1,
+        "coverage": {
+          "majorityWaiting": 6,
+          "majorityLost": 0,
+          "anySmallBuy": 32,
+          "maxLow": 7,
+          "maxMissed": 6,
+          "maxLostFraction": 0.5
+        },
+        "performance": {
+          "n": 1,
+          "dates": 1,
+          "symbols": 1,
+          "wins": 0,
+          "winRate": 0.0,
+          "meanNet": -0.06301694915254241,
+          "medianNet": -0.06301694915254241
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 2,
+            "n": 1,
+            "dates": 1,
+            "symbols": 1,
+            "wins": 0,
+            "winRate": 0.0,
+            "meanNet": -0.06301694915254241,
+            "medianNet": -0.06301694915254241
+          },
+          "上涨后磨盘": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "MU": {
+        "closes": 127,
+        "excluded": 83,
+        "noExit": 0,
+        "eligible": 44,
+        "insufficient": 0,
+        "quiet": 37,
+        "triggered": 7,
+        "occupied": 3,
+        "coverage": {
+          "majorityWaiting": 17,
+          "majorityLost": 0,
+          "anySmallBuy": 22,
+          "maxLow": 7,
+          "maxMissed": 5,
+          "maxLostFraction": 0.18181818181818182
+        },
+        "performance": {
+          "n": 4,
+          "dates": 4,
+          "symbols": 1,
+          "wins": 3,
+          "winRate": 0.75,
+          "meanNet": 0.08488864485134073,
+          "medianNet": 0.08884155572732666
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 2,
+            "n": 1,
+            "dates": 1,
+            "symbols": 1,
+            "wins": 1,
+            "winRate": 1.0,
+            "meanNet": 0.12518293211056797,
+            "medianNet": 0.12518293211056797
+          },
+          "上涨后磨盘": {
+            "triggered": 5,
+            "n": 3,
+            "dates": 3,
+            "symbols": 1,
+            "wins": 2,
+            "winRate": 0.6666666666666666,
+            "meanNet": 0.07145721576493165,
+            "medianNet": 0.05250017934408535
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "QQQ": {
+        "closes": 127,
+        "excluded": 83,
+        "noExit": 0,
+        "eligible": 44,
+        "insufficient": 0,
+        "quiet": 40,
+        "triggered": 4,
+        "occupied": 1,
+        "coverage": {
+          "majorityWaiting": 10,
+          "majorityLost": 0,
+          "anySmallBuy": 13,
+          "maxLow": 8,
+          "maxMissed": 5,
+          "maxLostFraction": 0.23076923076923078
+        },
+        "performance": {
+          "n": 3,
+          "dates": 3,
+          "symbols": 1,
+          "wins": 0,
+          "winRate": 0.0,
+          "meanNet": -0.03375556593640942,
+          "medianNet": -0.023136395057204773
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 3,
+            "n": 2,
+            "dates": 2,
+            "symbols": 1,
+            "wins": 0,
+            "winRate": 0.0,
+            "meanNet": -0.04077106191129909,
+            "medianNet": -0.04077106191129909
+          },
+          "上涨后磨盘": {
+            "triggered": 1,
+            "n": 1,
+            "dates": 1,
+            "symbols": 1,
+            "wins": 0,
+            "winRate": 0.0,
+            "meanNet": -0.01972457398663008,
+            "medianNet": -0.01972457398663008
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "AAPL": {
+        "closes": 127,
+        "excluded": 83,
+        "noExit": 0,
+        "eligible": 44,
+        "insufficient": 0,
+        "quiet": 31,
+        "triggered": 13,
+        "occupied": 7,
+        "coverage": {
+          "majorityWaiting": 22,
+          "majorityLost": 0,
+          "anySmallBuy": 9,
+          "maxLow": 6,
+          "maxMissed": 6,
+          "maxLostFraction": 0.5
+        },
+        "performance": {
+          "n": 6,
+          "dates": 6,
+          "symbols": 1,
+          "wins": 0,
+          "winRate": 0.0,
+          "meanNet": -0.022355377101260936,
+          "medianNet": -0.01173123270165821
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          },
+          "上涨后磨盘": {
+            "triggered": 13,
+            "n": 6,
+            "dates": 6,
+            "symbols": 1,
+            "wins": 0,
+            "winRate": 0.0,
+            "meanNet": -0.022355377101260936,
+            "medianNet": -0.01173123270165821
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      },
+      "KO": {
+        "closes": 127,
+        "excluded": 83,
+        "noExit": 0,
+        "eligible": 44,
+        "insufficient": 0,
+        "quiet": 38,
+        "triggered": 6,
+        "occupied": 3,
+        "coverage": {
+          "majorityWaiting": 12,
+          "majorityLost": 0,
+          "anySmallBuy": 12,
+          "maxLow": 8,
+          "maxMissed": 7,
+          "maxLostFraction": 0.14285714285714285
+        },
+        "performance": {
+          "n": 3,
+          "dates": 3,
+          "symbols": 1,
+          "wins": 2,
+          "winRate": 0.6666666666666666,
+          "meanNet": 0.027818232719796405,
+          "medianNet": 0.0330401567602292
+        },
+        "phases": {
+          "极端恐惧": {
+            "triggered": 2,
+            "n": 2,
+            "dates": 2,
+            "symbols": 1,
+            "wins": 1,
+            "winRate": 0.5,
+            "meanNet": 0.02520727069958001,
+            "medianNet": 0.02520727069958001
+          },
+          "上涨后磨盘": {
+            "triggered": 4,
+            "n": 1,
+            "dates": 1,
+            "symbols": 1,
+            "wins": 1,
+            "winRate": 1.0,
+            "meanNet": 0.0330401567602292,
+            "medianNet": 0.0330401567602292
+          },
+          "无人问津": {
+            "triggered": 0,
+            "n": 0,
+            "dates": 0,
+            "symbols": 0,
+            "wins": 0,
+            "winRate": null,
+            "meanNet": null,
+            "medianNet": null
+          }
+        }
+      }
+    },
+    "trades": [
+      {
+        "symbol": "GOLD",
+        "cutoff": "2026-06-10",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-06-11",
+        "entryOpen": 4094.39990234375,
+        "end": "2026-06-17",
+        "exitClose": 4381.39990234375,
+        "net": 0.06809574219550774,
+        "counts": {
+          "sample": 13,
+          "waiting": 9,
+          "low": 9,
+          "buyers": 4,
+          "small": 4,
+          "missed": 0,
+          "lost": 0
+        }
+      },
+      {
+        "symbol": "GOLD",
+        "cutoff": "2026-09-24",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-09-25",
+        "entryOpen": 4309.5,
+        "end": "2026-10-01",
+        "exitClose": 4202.2998046875,
+        "net": -0.026875320875391573,
+        "counts": {
+          "sample": 14,
+          "waiting": 8,
+          "low": 5,
+          "buyers": 1,
+          "small": 1,
+          "missed": 0,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "GOLD",
+        "cutoff": "2026-10-23",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-10-26",
+        "entryOpen": 4012.199951171875,
+        "end": "2026-10-30",
+        "exitClose": 3898.89990234375,
+        "net": -0.03023888395567942,
+        "counts": {
+          "sample": 13,
+          "waiting": 8,
+          "low": 8,
+          "buyers": 2,
+          "small": 2,
+          "missed": 0,
+          "lost": 1
+        }
+      },
+      {
+        "symbol": "BTC",
+        "cutoff": "2026-06-03",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-06-04",
+        "entryOpen": 64142.75,
+        "end": "2026-06-08",
+        "exitClose": 63085.99,
+        "net": -0.01847512774241833,
+        "counts": {
+          "sample": 15,
+          "waiting": 8,
+          "low": 8,
+          "buyers": 3,
+          "small": 3,
+          "missed": 0,
+          "lost": 0
+        }
+      },
+      {
+        "symbol": "BTC",
+        "cutoff": "2026-10-01",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-10-02",
+        "entryOpen": 84880.05,
+        "end": "2026-10-06",
+        "exitClose": 85549.93,
+        "net": 0.00589207829165961,
+        "counts": {
+          "sample": 15,
+          "waiting": 8,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 4,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "BTC",
+        "cutoff": "2026-11-13",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-11-14",
+        "entryOpen": 68314.01,
+        "end": "2026-11-18",
+        "exitClose": 63068.22,
+        "net": -0.07878937307296108,
+        "counts": {
+          "sample": 14,
+          "waiting": 9,
+          "low": 9,
+          "buyers": 2,
+          "small": 2,
+          "missed": 0,
+          "lost": 0
+        }
+      },
+      {
+        "symbol": "0100.HK",
+        "cutoff": "2026-06-08",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-06-09",
+        "entryOpen": 508.5,
+        "end": "2026-06-15",
+        "exitClose": 423.79998779296875,
+        "net": -0.16856836225571536,
+        "counts": {
+          "sample": 13,
+          "waiting": 7,
+          "low": 7,
+          "buyers": 3,
+          "small": 3,
+          "missed": 0,
+          "lost": 1
+        }
+      },
+      {
+        "symbol": "0100.HK",
+        "cutoff": "2026-10-15",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-10-16",
+        "entryOpen": 186.6999969482422,
+        "end": "2026-10-23",
+        "exitClose": 187.60000610351562,
+        "net": 0.002820616871905603,
+        "counts": {
+          "sample": 12,
+          "waiting": 7,
+          "low": 5,
+          "buyers": 3,
+          "small": 3,
+          "missed": 0,
+          "lost": 1
+        }
+      },
+      {
+        "symbol": "PEPE",
+        "cutoff": "2026-06-04",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-06-05",
+        "entryOpen": 2.95e-06,
+        "end": "2026-06-09",
+        "exitClose": 2.77e-06,
+        "net": -0.06301694915254241,
+        "counts": {
+          "sample": 12,
+          "waiting": 7,
+          "low": 7,
+          "buyers": 4,
+          "small": 4,
+          "missed": 0,
+          "lost": 0
+        }
+      },
+      {
+        "symbol": "MU",
+        "cutoff": "2026-06-04",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-06-05",
+        "entryOpen": 944.4000244140625,
+        "end": "2026-06-11",
+        "exitClose": 995.8699951171875,
+        "net": 0.05250017934408535,
+        "counts": {
+          "sample": 11,
+          "waiting": 6,
+          "low": 2,
+          "buyers": 2,
+          "small": 2,
+          "missed": 3,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "MU",
+        "cutoff": "2026-06-11",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-06-12",
+        "entryOpen": 971.8099975585938,
+        "end": "2026-06-18",
+        "exitClose": 1133.989990234375,
+        "net": 0.16488446618496821,
+        "counts": {
+          "sample": 11,
+          "waiting": 7,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 4,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "MU",
+        "cutoff": "2026-09-25",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-09-28",
+        "entryOpen": 1075.97998046875,
+        "end": "2026-10-02",
+        "exitClose": 1074.8900146484375,
+        "net": -0.0030129982342585997,
+        "counts": {
+          "sample": 11,
+          "waiting": 7,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 5,
+          "lost": 1
+        }
+      },
+      {
+        "symbol": "MU",
+        "cutoff": "2026-11-05",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-11-06",
+        "entryOpen": 708.3499755859375,
+        "end": "2026-11-12",
+        "exitClose": 798.4400024414062,
+        "net": 0.12518293211056797,
+        "counts": {
+          "sample": 11,
+          "waiting": 7,
+          "low": 7,
+          "buyers": 2,
+          "small": 2,
+          "missed": 0,
+          "lost": 0
+        }
+      },
+      {
+        "symbol": "QQQ",
+        "cutoff": "2026-06-04",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-06-05",
+        "entryOpen": 730.0599975585938,
+        "end": "2026-06-11",
+        "exitClose": 717.1199951171875,
+        "net": -0.01972457398663008,
+        "counts": {
+          "sample": 13,
+          "waiting": 7,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 5,
+          "lost": 3
+        }
+      },
+      {
+        "symbol": "QQQ",
+        "cutoff": "2026-10-16",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-10-19",
+        "entryOpen": 719.6099853515625,
+        "end": "2026-10-23",
+        "exitClose": 704.4000244140625,
+        "net": -0.023136395057204773,
+        "counts": {
+          "sample": 12,
+          "waiting": 7,
+          "low": 7,
+          "buyers": 2,
+          "small": 2,
+          "missed": 0,
+          "lost": 0
+        }
+      },
+      {
+        "symbol": "QQQ",
+        "cutoff": "2026-10-30",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-11-02",
+        "entryOpen": 695.3200073242188,
+        "end": "2026-11-06",
+        "exitClose": 656.0999755859375,
+        "net": -0.058405728765393405,
+        "counts": {
+          "sample": 12,
+          "waiting": 7,
+          "low": 7,
+          "buyers": 2,
+          "small": 2,
+          "missed": 0,
+          "lost": 0
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "cutoff": "2026-06-03",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-06-04",
+        "entryOpen": 313.2300109863281,
+        "end": "2026-06-10",
+        "exitClose": 291.5799865722656,
+        "net": -0.07111861461131663,
+        "counts": {
+          "sample": 12,
+          "waiting": 8,
+          "low": 2,
+          "buyers": 0,
+          "small": 0,
+          "missed": 4,
+          "lost": 1
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "cutoff": "2026-09-17",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-09-18",
+        "entryOpen": 337.9100036621094,
+        "end": "2026-09-24",
+        "exitClose": 335.9200134277344,
+        "net": -0.007889113115351452,
+        "counts": {
+          "sample": 12,
+          "waiting": 8,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 6,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "cutoff": "2026-09-28",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-09-29",
+        "entryOpen": 336.9700012207031,
+        "end": "2026-10-05",
+        "exitClose": 332.8900146484375,
+        "net": -0.014107862888344756,
+        "counts": {
+          "sample": 13,
+          "waiting": 8,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 6,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "cutoff": "2026-10-21",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-10-22",
+        "entryOpen": 344.94000244140625,
+        "end": "2026-10-28",
+        "exitClose": 343.8299865722656,
+        "net": -0.005217996930724776,
+        "counts": {
+          "sample": 12,
+          "waiting": 8,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 6,
+          "lost": 1
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "cutoff": "2026-10-29",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-10-30",
+        "entryOpen": 346.7200012207031,
+        "end": "2026-11-05",
+        "exitClose": 344.1700134277344,
+        "net": -0.009354602514971664,
+        "counts": {
+          "sample": 12,
+          "waiting": 7,
+          "low": 0,
+          "buyers": 1,
+          "small": 0,
+          "missed": 6,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "AAPL",
+        "cutoff": "2026-11-12",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-11-13",
+        "entryOpen": 357.9599914550781,
+        "end": "2026-11-19",
+        "exitClose": 349.2099914550781,
+        "net": -0.026444072546856323,
+        "counts": {
+          "sample": 12,
+          "waiting": 8,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 6,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "KO",
+        "cutoff": "2026-06-04",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-06-05",
+        "entryOpen": 77.51000213623047,
+        "end": "2026-06-11",
+        "exitClose": 82.52999877929688,
+        "net": 0.06276579157156181,
+        "counts": {
+          "sample": 14,
+          "waiting": 9,
+          "low": 6,
+          "buyers": 2,
+          "small": 2,
+          "missed": 0,
+          "lost": 1
+        }
+      },
+      {
+        "symbol": "KO",
+        "cutoff": "2026-06-15",
+        "phase": "极端恐惧",
+        "direction": "long",
+        "entry": "2026-06-16",
+        "entryOpen": 81.1500015258789,
+        "end": "2026-06-23",
+        "exitClose": 80.30999755859375,
+        "net": -0.012351250172401794,
+        "counts": {
+          "sample": 14,
+          "waiting": 8,
+          "low": 7,
+          "buyers": 1,
+          "small": 1,
+          "missed": 0,
+          "lost": 2
+        }
+      },
+      {
+        "symbol": "KO",
+        "cutoff": "2026-11-06",
+        "phase": "上涨后磨盘",
+        "direction": "long",
+        "entry": "2026-11-09",
+        "entryOpen": 95.88999938964844,
+        "end": "2026-11-13",
+        "exitClose": 99.25,
+        "net": 0.0330401567602292,
+        "counts": {
+          "sample": 14,
+          "waiting": 8,
+          "low": 0,
+          "buyers": 0,
+          "small": 0,
+          "missed": 7,
+          "lost": 2
+        }
+      }
+    ]
+  },
+  "sha256": {
+    "GOLD": "8f34e5defccf1db878ebd77645ffd09f0bcb558ea13fbf2a17823bbb18ca085a",
+    "BTC": "040513a02f0d3a372a5a4984b21fe03be630438a759f9d40559e13c1e6976459",
+    "3690.HK": "79d9b9ed10e197c07cbf4b807aa993a463021661bb8e1b36acf0201379cdef62",
+    "0100.HK": "2f9bc6f3bff931ec16fd5d94e4fc9b606a9c2b7f9f039640f4963e2b775a88a8",
+    "PEPE": "420c1f79518a441701db2fa1179d7c143737c12ea49c53e86a75b67aedb60447",
+    "MU": "dedaf84e48c0ba19b692c19f698d2c98a2086a92a1aa88003bed441eb7c45649",
+    "QQQ": "21f8e55af44505000a2341cfe60d29bc763a5f9ad809a820dda97fef48920b2e",
+    "AAPL": "d07e4e8678286080966e4159cac45d5f87a89a21b3dff4061275fabe8da07274",
+    "KO": "6173875ab735d7f73430878a361871f764aad96d5b1897d729994c78670f9a78",
+    "SOXX": "2cf9d84e71ed49938e801697d69e69294710a44dfaa5a7ab55e6e4ce9131f4ea"
+  }
+}

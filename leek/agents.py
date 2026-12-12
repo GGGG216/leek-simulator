@@ -105,8 +105,8 @@ def trader_prompt(p, a, s, prices, rows, items, brief="", masked=False, variant=
     )
     if not current.get("complete", True):
         snapshot["session"] = "最后一根是未收盘快照，成交量未累积满一天，不能作为全日缩量证据。"
-    if variant == "order":
-        instruction = (ROOT / "skills/order/SKILL.md").read_text(encoding="utf8")
+    if variant in ("order", "attention"):
+        instruction = (ROOT / "skills" / variant / "SKILL.md").read_text(encoding="utf8")
         snapshot["原仓百分点"] = 100 * snapshot["weight"]
         snapshot["总额度百分点"] = 100 * p["risk"]
         return (
@@ -145,9 +145,34 @@ bias 严格选自 {pack(MOODS)}，描述自己的主要反应。'恐慌'和'踏�
 def trader(p, a, s, prices, rows, items, brief="", ask=harness.ask, masked=False, variant=False):
     prompt = trader_prompt(p, a, s, prices, rows, items, brief, masked, variant)
     out = ask(prompt)
+    if variant == "attention":
+        return awareness_decision(p, out, weight(a, prices, s))
     if variant == "order":
         return order_decision(p, out, weight(a, prices, s))
     return decode(p, out, variant)
+
+
+def awareness_decision(p, out, before):
+    decision = order_decision(p, out, before)
+    fields = {
+        "attention": ("关注", "淡出"),
+        "confidence": ("低", "中", "高"),
+        "barrier": (
+            "担心再跌",
+            "等回调",
+            "等确认",
+            "兴趣消退",
+            "资金不足",
+            "已有仓位",
+            "按计划",
+            "其他",
+        ),
+    }
+    for key, choices in fields.items():
+        if out.get(key) not in choices:
+            raise ValueError("未提供有效的关注状态、信心或动机")
+        decision[key] = out[key]
+    return decision
 
 
 def order_decision(p, out, before):
@@ -200,7 +225,8 @@ def decode(p, out, variant=False):
 def review(signal, votes, features, brief, ask=harness.ask, live=False):
     if not votes or signal.get("phase") not in PHASES:
         return signal
-    prompt = (ROOT / "skills/judge/SKILL.md").read_text(encoding="utf8")
+    reviewer = "judge-live" if live else "judge"
+    prompt = (ROOT / "skills" / reviewer / "SKILL.md").read_text(encoding="utf8")
     feed = [
         {
             k: v.get(k)
@@ -214,7 +240,18 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
             row.update(
                 {
                     k: v.get(k)
-                    for k in ("before", "target", "delta", "longDelta", "brake", "wish", "constraint")
+                    for k in (
+                        "before",
+                        "target",
+                        "delta",
+                        "longDelta",
+                        "brake",
+                        "wish",
+                        "constraint",
+                        "attention",
+                        "confidence",
+                        "barrier",
+                    )
                 }
             )
     details = dict(
@@ -227,6 +264,8 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
         },
         sector=brief,
     )
+    if live:
+        details["crowd"] = signal.get("crowd")
     out = ask(
         PREAMBLE
         + prompt
@@ -259,7 +298,11 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
         f"{len(votes)} 人中有 {len(related)} 人表现出{bias}倾向。"
         f"其中 {bought} 人买入，{sold} 人卖出，{len(related) - bought - sold} 人未动。" + action
     )
-    if live:
+    if live and signal["phase"] in PHASES[2:] and signal.get("crowd"):
+        reason = signal["crowd"]["reason"] + (
+            "复核否决方向，保留观察。" if out["direction"] == "wait" else "复核保留方向。"
+        )
+    elif live:
         additions = sum(v.get("longDelta", 0) >= 0.002 - 1e-12 for v in related)
         reductions = sum(v.get("longDelta", 0) <= -0.002 + 1e-12 for v in related)
         reason += f"账本确认其中 {additions} 人实质增加多仓，{reductions} 人降低多仓。"

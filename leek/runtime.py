@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from itertools import groupby
 from pathlib import Path
 
-from . import agents, flow, harness, market, news, technical
+from . import agents, crowd, flow, harness, market, news, technical
 from .model import (
     ASSETS,
     DAY,
@@ -102,10 +102,30 @@ def live_flow(persons, accounts, s, behavior, now, ret5, stale):
     return flow.measure(candidates, ret5, now, window=DAY, stale=stale)
 
 
+def live_panel(persons, accounts, s, now, behavior, model_mode):
+    if not accounts:
+        return []
+    if behavior != "attention":
+        return collect(persons, accounts, s, now)
+    result = []
+    for p in persons:
+        a = accounts[p["id"]]
+        if model_mode:
+            v = latest_model(a, s, behavior)
+        else:
+            v = a["last"].get(s, {})
+            if v.get("engine") != "rules" or v.get("modelStatus") != "disabled":
+                continue
+        if v and 0 <= now - v["ts"] <= DAY:
+            result.append(dict(v, id=p["id"], archetype=p["archetype"]))
+    return result
+
+
 def reviewed_key(signal, votes):
     return agents.fingerprint(
         [
-            "ledger-v2",
+            "attention-v3",
+            signal.get("crowd"),
             signal["direction"],
             signal["phase"],
             sorted((v["id"], v["action"], v["bias"], v["ts"]) for v in votes),
@@ -244,6 +264,18 @@ def experiment_at(folder):
     return None
 
 
+def windows_at(folder, private=False):
+    choices = (
+        [Path(folder) / "private-windows" / "report.json"]
+        if private
+        else [Path(folder) / "windows" / "report.json", ROOT / "docs/windows.json"]
+    )
+    for path in choices:
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf8"))
+    return None
+
+
 def report_at(folder):
     for path in (Path(folder) / "report.json", ROOT / "docs/replay.json"):
         if path.is_file():
@@ -252,10 +284,11 @@ def report_at(folder):
 
 
 class Runtime:
-    def __init__(self, folder, limit=48, behavior="intent", focus=None):
+    def __init__(self, folder, limit=48, behavior="attention", focus=None, private_windows=False):
         self.store = Storage(folder)
         self.behavior = behavior
         self.focus = focus
+        self.private_windows = private_windows
         self.limit = limit if harness.available() else 0
         self.persons = people()
         self.accounts = self.store.get("accounts", {})
@@ -423,25 +456,31 @@ class Runtime:
                 tape[s],
                 links,
                 self.sectors[k]["brief"],
-                variant={"classic": False, "intent": True, "order": "order"}[self.behavior],
+                variant={"classic": False, "intent": True, "order": "order", "attention": "attention"}[
+                    self.behavior
+                ],
             )
             if decision is None:
                 decision = fallback(p, a, prices, s, tape[s][-1], now, links)
+                if self.behavior == "attention" and not self.limit:
+                    decision = crowd.proxy(p, decision)
                 engine = "rules"
             else:
                 engine = "deepseek"
             decision.update(behavior=self.behavior, modelStatus=self.call_status)
-            execute(p, a, prices, s, decision, now, engine)
+            event = execute(p, a, prices, s, decision, now, engine)
+            if "attention" in event and engine == "rules":
+                event.update(crowd.explore(dict(event, archetype=p["archetype"]), tape[s][-1]))
             self.store.put("accounts", self.accounts)
             self.render()
         for s, rows in tape.items():
             if self.stop.is_set():
                 return
-            votes = collect(self.persons, self.accounts, s, now)
-            signal = judge(votes, rows[-1], now)
+            votes = live_panel(self.persons, self.accounts, s, now, self.behavior, self.limit)
+            signal = judge(votes, rows[-1], now, rally=crowd.post_rally(rows))
             key = reviewed_key(signal, votes)
             prev = self.reviews.get(s, {})
-            if not votes or s in failed or now - rows[-1]["ts"] > 4 * DAY:
+            if not votes or s in failed or now - rows[-1]["ts"] > 4 * DAY or signal["phase"] == "观察中":
                 continue
             if prev.get("key") == key and now - prev["signal"]["ts"] < 1800:
                 continue
@@ -469,8 +508,8 @@ class Runtime:
             rows = tape.get(s, [])
             last = rows[-1] if rows else {}
             stale = not rows or s in failed or now - last["ts"] > 4 * DAY
-            votes = collect(self.persons, self.accounts, s, now) if self.accounts else []
-            signal = judge(votes, last, now)
+            votes = live_panel(self.persons, self.accounts, s, now, self.behavior, self.limit)
+            signal = judge(votes, last, now, rally=crowd.post_rally(rows), stale=stale)
             review = self.reviews.get(s, {})
             if (
                 self.limit
@@ -533,6 +572,7 @@ class Runtime:
             sectors=[self.sectors.get(k, agents.sector(k, [], now)) for k in SECTORS],
             report=report_at(self.store.directory),
             experiment=experiment_at(self.store.directory),
+            windows=windows_at(self.store.directory, self.private_windows),
             behavior=self.behavior,
             focus=self.focus,
         )

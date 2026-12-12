@@ -159,7 +159,17 @@ def execute(p, a, prices, s, decision, ts, engine="rules", schedule=True):
         ),
         **{
             k: decision[k]
-            for k in ("wish", "brake", "order", "size", "behavior", "modelStatus")
+            for k in (
+                "wish",
+                "brake",
+                "order",
+                "size",
+                "behavior",
+                "modelStatus",
+                "attention",
+                "confidence",
+                "barrier",
+            )
             if k in decision
         },
         mood=decision["mood"],
@@ -256,7 +266,7 @@ def fallback(p, a, prices, s, x, ts, articles):
     return dict(target=target, bias=bias, mood=mood, text=phrase, plan=plan)
 
 
-def judge(votes, x, ts, *, legacy=False):
+def judge(votes, x, ts, *, legacy=False, rally=False, stale=False):
     """Price regime AND distinct crowd responses. No symbol, calendar or future returns."""
     latest = {}
     for v in votes:
@@ -277,7 +287,12 @@ def judge(votes, x, ts, *, legacy=False):
         reason="等待更多独立观察或足够长的行情。",
         invalidation="样本不足时不发出方向信号。",
     )
-    if not x or x.get("ret20") is None or not n:
+    if not legacy:
+        from . import crowd
+
+        state = crowd.measure(votes, ts, rally=rally, stale=stale)
+        neutral["crowd"] = state
+    if not x or x.get("ret20") is None or not n or stale:
         return neutral
     atr = max(0.004, x.get("atr_pct") or 0.02)
     day = x["ret1"] / atr
@@ -310,6 +325,22 @@ def judge(votes, x, ts, *, legacy=False):
     ]
     matches = []
     for i, bias in enumerate(MOODS[:5]):
+        if not legacy and i >= 2:
+            key = ("low", "missed", "lost")[i - 2]
+            k = state[key]
+            ok = state["phase"] == PHASES[i]
+            # The bar measures the fraction of valid roles in the key behavior.
+            # Only explicit crowd criteria determine qualification.
+            matches.append(
+                dict(
+                    name=PHASES[i],
+                    score=round(100 * k / max(1, state["sample"])),
+                    qualified=ok,
+                    people=k,
+                    styles=state["styleCounts"][key],
+                )
+            )
+            continue
         supporters = [v for v in votes if v["bias"] == bias]
         k = len(supporters)
         styles = len({v["archetype"] for v in supporters})
@@ -331,16 +362,28 @@ def judge(votes, x, ts, *, legacy=False):
     direction = ("short" if i < 2 else "long") if best["qualified"] else "wait"
     message = f"{n} 位中有 {best['people']} 位表现出{MOODS[i]}，涉及 {best['styles']} 类风格。"
     message += f"近 5 日变动 {x['ret5']:+.1%}，{x['pattern']}。"
-    if direction == "wait":
+    invalidation = "当价格形态消失、同类行为低于 30% 或参与者少于 8 人时失效。"
+    if not legacy and i >= 2:
+        message = state["reason"]
+        invalidation = "当关注、信心、成交量级或阶段条件消失，或有效样本不足 8 人时失效。"
+    if (
+        not legacy
+        and any(m["qualified"] for m in matches[:2])
+        and any(m["qualified"] for m in matches[2:])
+    ):
+        direction = "wait"
+        message = "同时观察到相反的行为信号，暂停方向判断。"
+    if direction == "wait" and (legacy or i < 2):
         message += "行为与价格条件未同时达到共振门槛。"
     return dict(
+        **({} if legacy else {"crowd": state}),
         direction=direction,
-        phase=best["name"],
+        phase=best["name"] if legacy or direction != "wait" else "观察中",
         score=best["score"],
         counts=counts,
         ts=ts,
         judge="rules",
         phases=matches,
         reason=message,
-        invalidation="当价格形态消失、同类行为低于 30% 或参与者少于 8 人时失效。",
+        invalidation=invalidation,
     )

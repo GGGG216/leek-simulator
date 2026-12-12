@@ -102,13 +102,16 @@ def main():
     p.add_argument("--replay", action="store_true", help="独立运行三例截断回测并退出")
     p.add_argument(
         "--behavior",
-        choices=("classic", "intent", "order"),
-        default="intent",
-        help="实时模型指令：原版、意愿与行动（默认）或按调仓量填单",
+        choices=("classic", "intent", "order", "attention"),
+        default="attention",
+        help="实时人物提示，默认分开记录关注度、信心与模拟委托",
     )
     p.add_argument("--focus", choices=tuple(ASSETS), help="关注该品种的人物，每天首次看盘优先观察它")
     p.add_argument("--offline", action="store_true", help="回放只用本地快照与已有模型回答")
+    p.add_argument("--private-windows", action="store_true", help="显示另行生成的本地评论阶段回放")
     args = p.parse_args()
+    if args.private_windows and not (args.data / "private-windows/report.json").is_file():
+        p.error("请先运行 python3 -m leek.windows --with-comments --rules 生成本地报告")
     if args.offline and not args.replay:
         p.error("--offline 仅用于 --replay")
     if not 0 <= args.port <= 65535:
@@ -142,7 +145,9 @@ def main():
         )
     except OSError:
         p.error("启动失败，端口可能已占用，请用 --port 指定其他端口")
-    app = Runtime(args.data, 0 if args.rules else args.budget, args.behavior, args.focus)
+    app = Runtime(
+        args.data, 0 if args.rules else args.budget, args.behavior, args.focus, args.private_windows
+    )
     server.RequestHandlerClass = handler(app)
     addr = f"http://127.0.0.1:{server.server_port}/"
     print(
