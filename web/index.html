@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0e1012">
+  <title>实时看板 · 韭菜模拟器</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/icons.js" defer></script>
+  <script src="/chart.js" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="#board"><img src="/favicon.svg" alt="" width="36" height="36">韭菜模拟器</a>
+      <nav aria-label="主导航" id="nav"></nav>
+      <div class="status">
+        <button id="connection" data-act="about" type="button" title="数据状态与模拟说明">连接中</button>
+        <span id="synced"></span>
+        <button id="refresh" type="button" class="square" aria-label="重新读取数据" title="重新读取数据" data-act="refresh"></button>
+        <button id="about" type="button" class="square" aria-label="数据状态与模拟说明" title="数据状态与模拟说明" data-act="about"></button>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="notice" role="status" hidden></div>
+    <div id="loading" class="loading" role="status">正在读取行情与模拟决策…</div>
+    <section id="board" aria-label="实时看板" hidden>
+      <div class="board-grid">
+        <section class="panel watch" aria-label="行情列表">
+          <div class="head" id="watch-head"></div>
+          <div id="watch-list"></div>
+        </section>
+        <section class="panel market" aria-label="行情图表">
+          <div class="quote"></div>
+          <div class="controls"></div>
+          <div class="plot"></div>
+          <div class="foot"></div>
+        </section>
+        <section class="panel signal" aria-label="交易信号" id="signal"></section>
+        <section class="panel feed" aria-label="散户动态">
+          <div class="head" id="feed-head"></div>
+          <div id="feed-table"></div>
+        </section>
+        <section class="panel brief" aria-label="最新情报" id="brief"></section>
+      </div>
+    </section>
+    <section id="profiles" hidden aria-label="散户档案"></section>
+    <section id="news" hidden aria-label="情报库"></section>
+    <section id="replay" hidden aria-label="历史回放"></section>
+    <footer>散户身份与交易均为模拟，研究信号不构成投资建议。</footer>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-title"></dialog>
+  <noscript>请启用 JavaScript 以查看模拟器。</noscript>
+</body>
+</html>

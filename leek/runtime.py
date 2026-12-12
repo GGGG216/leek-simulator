@@ -1,0 +1,457 @@
+"""Local service. One writer for the simulation, background feed I/O, read-only clients."""
+
+from __future__ import annotations
+
+import json
+import sqlite3
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime, timezone
+from itertools import groupby
+from pathlib import Path
+
+from . import agents, harness, market, news, technical
+from .model import (
+    ASSETS,
+    DAY,
+    ROOT,
+    SECTORS,
+    execute,
+    fallback,
+    judge,
+    new_account,
+    noise,
+    people,
+    present,
+    reset_if_due,
+)
+
+
+def observed(bars):
+    rows = [dict(b, **x) for b, x in zip(bars, technical.series(bars))]
+    for b in rows:
+        if not b["complete"]:
+            # A partial session's small volume is not evidence of a neglected market.
+            b["vol_ratio"] = None
+    return rows
+
+
+def public_items(items, ts):
+    """Deduplicate links on screen without losing cross-sector membership."""
+    paired = news.asof(items, ts)[:350]
+    by_link = {a["url"].split("#", 1)[0]: a for a in paired}
+    for a in paired:
+        a["sectors"] = [a["sector"]]
+    for item in items:
+        if item["ts"] > ts:
+            continue
+        a = by_link.get(item["url"].split("#", 1)[0])
+        if a and item["sector"] not in a["sectors"]:
+            a["sectors"].append(item["sector"])
+            a["symbols"] = sorted(set(a["symbols"] + item["symbols"]))
+    return paired
+
+
+def valid_items(items, sector, ts, symbol=None, days=30):
+    return news.asof(
+        [
+            n
+            for n in items
+            if n["sector"] == sector
+            and n["ts"] >= ts - days * DAY
+            and (not symbol or symbol in n["symbols"])
+        ],
+        ts,
+    )
+
+
+def collect(persons, accounts, s, now):
+    votes = []
+    for p in persons:
+        v = accounts[p["id"]]["last"].get(s)
+        if v and 0 <= now - v["ts"] <= max(2 * DAY, 2 * p["minutes"] * 60):
+            votes.append(dict(v, id=p["id"], archetype=p["archetype"]))
+    return votes
+
+
+def reviewed_key(signal, votes):
+    return agents.fingerprint(
+        [
+            signal["direction"],
+            signal["phase"],
+            sorted((v["id"], v["action"], v["bias"], v["ts"]) for v in votes),
+        ]
+    )
+
+
+def warmup(persons, series, now, depth=22):
+    """Generate seed positions from past closed bars only, in global close order."""
+    accounts = {p["id"]: new_account(p, now) for p in persons}
+    tape = sorted(
+        (b["ts"], s, b)
+        for s, rows in series.items()
+        for b in [r for r in rows if r["complete"] and r["ts"] <= now and r["ret20"] is not None][
+            -depth:
+        ]
+    )
+    prices = {}
+    seen = {}
+    for ts, batch in groupby(tape, key=lambda r: r[0]):
+        batch = list(batch)
+        prices.update({s: b["close"] for _, s, b in batch})
+        for _, s, row in batch:
+            for p in persons:
+                if s not in p["symbols"]:
+                    continue
+                pid = p["id"]
+                a = accounts[pid]
+                if ts - seen.get((pid, s), 0) < p["minutes"] * 60:
+                    continue
+                seen[pid, s] = ts
+                d = fallback(p, a, prices, s, row, ts, [])
+                execute(p, a, prices, s, d, ts, schedule=False)
+    for p in persons:
+        a = accounts[p["id"]]
+        a["next"] = now + int(noise(p["id"], now) * min(720, p["minutes"] * 60))
+        if p["id"] == "p01":
+            a["next"] = now
+    return accounts
+
+
+class Storage:
+    def __init__(self, directory):
+        self.directory = Path(directory)
+        self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.lock = threading.RLock()
+        self.db = sqlite3.connect(self.directory / "local.sqlite", timeout=15, check_same_thread=False)
+        with self.db:
+            self.db.execute("PRAGMA journal_mode = WAL")
+            self.db.execute("CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS articles (sector TEXT,id TEXT,ts INTEGER,value TEXT NOT NULL,PRIMARY KEY(sector,id))"
+            )
+            self.db.execute(
+                "CREATE TABLE IF NOT EXISTS signals (symbol TEXT,ts INTEGER,value TEXT NOT NULL,PRIMARY KEY(symbol,ts))"
+            )
+
+    def get(self, key, default):
+        with self.lock:
+            row = self.db.execute("SELECT value FROM kv WHERE key=?", (key,)).fetchone()
+            return json.loads(row[0]) if row else default
+
+    def put(self, key, val):
+        with self.lock, self.db:
+            self.db.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, agents.pack(val)))
+
+    def incoming(self, items):
+        with self.lock, self.db:
+            for item in items:
+                key = (item["sector"], item["id"])
+                old = self.db.execute(
+                    "SELECT value FROM articles WHERE sector=? AND id=?", key
+                ).fetchone()
+                if old:
+                    merged = json.loads(old[0])["comments"] + item["comments"]
+                    item = dict(item, comments=list({c["url"]: c for c in merged}.values()))
+                self.db.execute(
+                    "INSERT OR REPLACE INTO articles VALUES (?,?,?,?)",
+                    (*key, item["ts"], agents.pack(item)),
+                )
+
+    def articles(self):
+        with self.lock:
+            return [
+                json.loads(v)
+                for (v,) in self.db.execute("SELECT value FROM articles ORDER BY ts DESC LIMIT 2500")
+            ]
+
+    def log(self, s, signal):
+        with self.lock, self.db:
+            self.db.execute(
+                "INSERT OR REPLACE INTO signals VALUES (?,?,?)", (s, signal["ts"], agents.pack(signal))
+            )
+
+    def claim(self, now, limit):
+        day = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
+        key = "requests:" + day
+        with self.lock, self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            n = self.get(key, 0)
+            if n >= limit:
+                return False
+            self.db.execute("INSERT OR REPLACE INTO kv VALUES (?,?)", (key, str(n + 1)))
+            return True
+
+    def used(self, now):
+        return self.get("requests:" + datetime.fromtimestamp(now, timezone.utc).date().isoformat(), 0)
+
+
+def report_at(folder):
+    for path in (Path(folder) / "report.json", ROOT / "docs/replay.json"):
+        if path.is_file():
+            return json.loads(path.read_text(encoding="utf8"))
+    return dict(summary="尚未运行历史回放", cases=[])
+
+
+class Runtime:
+    def __init__(self, folder, limit=48):
+        self.store = Storage(folder)
+        self.limit = limit if harness.available() else 0
+        self.persons = people()
+        self.accounts = self.store.get("accounts", {})
+        self.sectors = self.store.get("sectors", {})
+        self.reviews = self.store.get("reviews", {})
+        self.tape = {s: observed(lst) for s in ASSETS if (lst := self.store.get("bars:" + s, []))}
+        self.articles = self.store.articles()
+        self.lock = threading.RLock()
+        self.stop = threading.Event()
+        self.failures = set()
+        self.last_note = ""
+        self.last_signal = {}
+        self.ai_backoff = 0
+        self.render()
+
+    def call(self, fn, *args):
+        now = int(time.time())
+        if self.ai_backoff > now or not self.limit or not self.store.claim(now, self.limit):
+            return None
+        try:
+            result = fn(*args, ask=harness.ask)
+            self.last_note = ""
+            return result
+        except (ValueError, RuntimeError, KeyError, TypeError, OSError):
+            self.ai_backoff = now + 180
+            self.last_note = "模型暂未返回有效结果，使用规则模拟"
+            return None
+
+    def feeds(self):
+        cycle = 0
+
+        def read(s):
+            prev = self.store.get("bars:" + s, [])
+            if cycle % 30 == 0 or len(prev) < 65:
+                bars = market.fetch(s)
+            else:
+                bar = market.quote(s)
+                if bar["date"] != prev[-1]["date"]:
+                    bars = market.fetch(s)
+                else:
+                    bars = prev[:-1] + [bar]
+            if len(bars) < 25 or (prev and bars[-1]["ts"] < prev[-1]["ts"]):
+                raise ValueError("行情倒退或样本过短")
+            self.store.put("bars:" + s, bars)
+            return observed(bars)
+
+        with ThreadPoolExecutor(max_workers=6) as pool:
+            while not self.stop.is_set():
+                futures = {s: pool.submit(read, s) for s in ASSETS}
+                for s, f in futures.items():
+                    try:
+                        result = f.result()
+                        with self.lock:
+                            self.tape[s] = result
+                            self.failures.discard(s)
+                    except Exception:
+                        with self.lock:
+                            self.failures.add(s)
+                cycle += 1
+                if self.stop.wait(60):
+                    break
+
+    def information(self):
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            while not self.stop.is_set():
+                futures = {k: pool.submit(news.fetch, k) for k in SECTORS}
+                for k, future in futures.items():
+                    try:
+                        paired = news.asof(future.result(), int(time.time()))
+                        self.store.incoming(paired)
+                        with self.lock:
+                            self.articles = self.store.articles()
+                            if paired:
+                                self.failures.discard(k)
+                            else:
+                                self.failures.add(k)
+                    except Exception:
+                        with self.lock:
+                            self.failures.add(k)
+                if self.stop.wait(900):
+                    break
+
+    def refresh_sectors(self, items, now):
+        for k in SECTORS:
+            if self.stop.is_set():
+                return
+            related = valid_items(items, k, now)
+            sector = agents.sector(k, related, now)
+            old = self.sectors.get(k, {})
+            if sector["digest"] == old.get("digest") and (
+                old["engine"] == "deepseek" or not self.limit or now - old["updated"] < 3600
+            ):
+                continue
+            if related:
+                sector = self.call(agents.sector, k, related, now) or sector
+            self.sectors[k] = sector
+            self.store.put("sectors", self.sectors)
+
+    def simulate(self, now):
+        with self.lock:
+            tape = self.tape.copy()
+            items = self.articles
+            failed = self.failures.copy()
+        if not tape:
+            return
+        if not self.accounts:
+            if len(tape) + len(failed.intersection(ASSETS)) < len(ASSETS):
+                return
+            self.accounts = warmup(self.persons, tape, now)
+            self.store.put("accounts", self.accounts)
+            self.render()
+        self.refresh_sectors(items, now)
+        prices = {s: rows[-1]["close"] for s, rows in tape.items()}
+        due = sorted(self.persons, key=lambda p: self.accounts[p["id"]]["next"])
+        for p in due:
+            if self.stop.is_set():
+                return
+            a = self.accounts[p["id"]]
+            if a["next"] > now:
+                break
+            reset_if_due(p, a, prices, now)
+            active = [
+                s
+                for s in p["symbols"]
+                if s in prices and s not in failed and now - tape[s][-1]["ts"] <= 4 * DAY
+            ]
+            if not active:
+                continue
+
+            # Cycle through less recently visited assets, plus a bonus for outsized moves.
+            def priority(s):
+                age = (now - a["last"].get(s, {}).get("ts", 0)) / (p["minutes"] * 60)
+                return age + min(2, abs(tape[s][-1]["ret1"] or 0) * 25) + noise(s, p["id"], a["visits"])
+
+            s = max(active, key=priority)
+            k = ASSETS[s][2]
+            links = valid_items(items, k, now, s)
+            decision = self.call(
+                agents.trader, p, a, s, prices, tape[s], links, self.sectors[k]["brief"]
+            )
+            if decision is None:
+                decision = fallback(p, a, prices, s, tape[s][-1], now, links)
+                engine = "rules"
+            else:
+                engine = "deepseek"
+            execute(p, a, prices, s, decision, now, engine)
+            self.store.put("accounts", self.accounts)
+            self.render()
+        for s, rows in tape.items():
+            if self.stop.is_set():
+                return
+            votes = collect(self.persons, self.accounts, s, now)
+            signal = judge(votes, rows[-1], now)
+            key = reviewed_key(signal, votes)
+            prev = self.reviews.get(s, {})
+            if not votes or s in failed or now - rows[-1]["ts"] > 4 * DAY:
+                continue
+            if prev.get("key") == key and now - prev["signal"]["ts"] < 1800:
+                continue
+            if now - prev.get("signal", {}).get("ts", 0) < 900 and signal["direction"] == "wait":
+                continue
+            # Review qualified candidates immediately, quiet markets after a model vote.
+            if signal["direction"] == "wait" and not any(v["engine"] == "deepseek" for v in votes):
+                continue
+            review = self.call(
+                agents.review, signal, votes, rows[-1], self.sectors[ASSETS[s][2]]["brief"]
+            )
+            if review:
+                self.reviews[s] = {"key": key, "signal": review}
+                self.store.put("reviews", self.reviews)
+
+    def render(self):
+        now = int(time.time())
+        with self.lock:
+            tape = self.tape.copy()
+            items = self.articles
+            failed = self.failures.copy()
+        prices = {s: rows[-1]["close"] for s, rows in tape.items()}
+        assets = []
+        for s, (name, unit, k) in ASSETS.items():
+            rows = tape.get(s, [])
+            last = rows[-1] if rows else {}
+            stale = not rows or s in failed or now - last["ts"] > 4 * DAY
+            votes = collect(self.persons, self.accounts, s, now) if self.accounts else []
+            signal = judge(votes, last, now)
+            review = self.reviews.get(s, {})
+            if (
+                self.limit
+                and review.get("key") == reviewed_key(signal, votes)
+                and 0 <= now - review["signal"]["ts"] < 1800
+            ):
+                approved = review["signal"]
+                signal.update(
+                    {
+                        field: approved[field]
+                        for field in ("direction", "judge", "reason", "invalidation", "ts", "modelNote")
+                        if field in approved
+                    }
+                )
+            if stale:
+                signal.update(direction="wait", reason="行情未同步或缓存失效，暂停方向判断。")
+            ident = (signal["direction"], signal["phase"], signal["judge"])
+            if votes and ident != self.last_signal.get(s):
+                self.store.log(s, signal)
+                self.last_signal[s] = ident
+            assets.append(
+                dict(
+                    symbol=s,
+                    name=name,
+                    unit=unit,
+                    price=prices.get(s),
+                    change=last.get("ret1"),
+                    asof=last.get("ts"),
+                    source=last.get("source", "等待同步"),
+                    stale=stale,
+                    bars=rows[-260:],
+                    signal=signal,
+                )
+            )
+        used = self.store.used(now)
+        status = []
+        if len(tape) < len(ASSETS):
+            status.append(f"已同步 {len(tape)}/9")
+        if failed:
+            status.append("数据待重试 " + "、".join(sorted(failed)))
+        if self.last_note:
+            status.append(self.last_note)
+        if used >= self.limit > 0:
+            status.append("已达今日模型调用上限，转规则模拟")
+        state = dict(
+            updated=now,
+            mode="deepseek" if self.limit and used < self.limit and not self.last_note else "rules",
+            status=" · ".join(status) or "本地同步中",
+            budget=dict(used=used, limit=self.limit),
+            assets=assets,
+            traders=[
+                present(p, self.accounts[p["id"]], prices)
+                for p in self.persons
+                if p["id"] in self.accounts
+            ],
+            news=public_items(items, now),
+            sectors=[self.sectors.get(k, agents.sector(k, [], now)) for k in SECTORS],
+            report=report_at(self.store.directory),
+        )
+        self.snapshot = state
+
+    def start(self):
+        def loop():
+            while not self.stop.is_set():
+                try:
+                    self.simulate(int(time.time()))
+                    self.render()
+                except Exception as exc:
+                    print("模拟周期失败，稍后重试", type(exc).__name__, flush=True)
+                self.stop.wait(5)
+
+        for fn in (self.feeds, self.information, loop):
+            threading.Thread(target=fn, daemon=True, name=fn.__name__).start()

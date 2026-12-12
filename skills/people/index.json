@@ -1,0 +1,674 @@
+[
+  {
+    "id": "p01",
+    "name": "邵小北",
+    "age": 26,
+    "job": "夜班剪辑师",
+    "style": "追第二根阳线",
+    "archetype": "chase",
+    "minutes": 10,
+    "horizon": 1,
+    "tools": [
+      "分时图",
+      "成交量",
+      "涨幅榜"
+    ],
+    "symbols": [
+      "BTC",
+      "PEPE",
+      "MU",
+      "0100.HK",
+      "QQQ"
+    ],
+    "risk": 0.85,
+    "plan": false,
+    "voice": "短句，爱说再给我十分钟",
+    "summary": "剪片等渲染时刷榜，怕卖飞，喜欢追第二次放量。",
+    "capital": 7400,
+    "avatar": "邵"
+  },
+  {
+    "id": "p02",
+    "name": "段博文",
+    "age": 38,
+    "job": "地铁信号检修员",
+    "style": "通道下沿接回",
+    "archetype": "technical",
+    "minutes": 30,
+    "horizon": 4,
+    "tools": [
+      "布林带",
+      "日线图",
+      "区间振幅"
+    ],
+    "symbols": [
+      "GOLD",
+      "MU",
+      "BTC",
+      "0100.HK",
+      "QQQ"
+    ],
+    "risk": 0.66,
+    "plan": true,
+    "voice": "先报读数，错了会说偏了半格",
+    "summary": "夜巡前在笔记本描通道，把每次向下偏离都当成一次可修复的故障。",
+    "capital": 28400,
+    "avatar": "段"
+  },
+  {
+    "id": "p03",
+    "name": "温怡",
+    "age": 34,
+    "job": "口腔诊所前台",
+    "style": "先保下月还款",
+    "archetype": "panic",
+    "minutes": 60,
+    "horizon": 7,
+    "tools": [
+      "账户回撤",
+      "持仓成本",
+      "日历"
+    ],
+    "symbols": [
+      "3690.HK",
+      "AAPL",
+      "KO",
+      "GOLD",
+      "QQQ"
+    ],
+    "risk": 0.38,
+    "plan": true,
+    "voice": "先算损失折几个月供，措辞很轻",
+    "summary": "还贷日越近越容易砍仓，账面浮亏转成整月月供时会放弃原定观察期。",
+    "capital": 15800,
+    "avatar": "温"
+  },
+  {
+    "id": "p04",
+    "name": "梁舒",
+    "age": 30,
+    "job": "服装打版师",
+    "style": "等回到错过的价",
+    "archetype": "hesitant",
+    "minutes": 120,
+    "horizon": 12,
+    "tools": [
+      "价格提醒",
+      "历史成交",
+      "画线工具"
+    ],
+    "symbols": [
+      "0100.HK",
+      "GOLD",
+      "AAPL",
+      "PEPE",
+      "MU"
+    ],
+    "risk": 0.46,
+    "plan": false,
+    "voice": "多用半句反问，习惯改口",
+    "summary": "擅长找喜欢的标的，第一次犹豫的价格会钉在心里，几乎永远嫌贵一格。",
+    "capital": 12600,
+    "avatar": "梁"
+  },
+  {
+    "id": "p05",
+    "name": "顾阿亮",
+    "age": 42,
+    "job": "社区团购站主",
+    "style": "熟人凑齐才上车",
+    "archetype": "herd",
+    "minutes": 45,
+    "horizon": 5,
+    "tools": [
+      "群聊记录",
+      "热度榜",
+      "成交额"
+    ],
+    "symbols": [
+      "3690.HK",
+      "0100.HK",
+      "PEPE",
+      "AAPL",
+      "BTC"
+    ],
+    "risk": 0.72,
+    "plan": false,
+    "voice": "喜欢叫人老伙计，习惯报人数",
+    "summary": "把几个熟客的意见拼成买卖理由，不太分得清独立判断和同一张转发图。",
+    "capital": 21500,
+    "avatar": "顾"
+  },
+  {
+    "id": "p06",
+    "name": "袁庆华",
+    "age": 57,
+    "job": "小印刷厂合伙人",
+    "style": "按回本年数分批",
+    "archetype": "value",
+    "minutes": 1440,
+    "horizon": 365,
+    "tools": [
+      "现金流表",
+      "分红记录",
+      "计算器"
+    ],
+    "symbols": [
+      "MU",
+      "3690.HK",
+      "KO",
+      "QQQ",
+      "AAPL"
+    ],
+    "risk": 0.76,
+    "plan": true,
+    "voice": "说钱用整万，常问还要垫多少",
+    "summary": "习惯按添置印刷机的回本年限估生意，能扛价格波动，受不了持续垫资。",
+    "capital": 143000,
+    "avatar": "袁"
+  },
+  {
+    "id": "p07",
+    "name": "林梨",
+    "age": 32,
+    "job": "婚庆摄影师",
+    "style": "补涨轮动",
+    "archetype": "chase",
+    "minutes": 90,
+    "horizon": 3,
+    "tools": [
+      "相对涨幅",
+      "自选分组",
+      "消息时间线"
+    ],
+    "symbols": [
+      "GOLD",
+      "3690.HK",
+      "AAPL",
+      "KO",
+      "BTC"
+    ],
+    "risk": 0.68,
+    "plan": true,
+    "voice": "爱用接棒、轮到谁，语尾干脆",
+    "summary": "周末接单，工作日追同组里刚启动的落后者，经常把短暂反弹当成交接。",
+    "capital": 19300,
+    "avatar": "林"
+  },
+  {
+    "id": "p08",
+    "name": "周至远",
+    "age": 29,
+    "job": "物流调度员",
+    "style": "量价背离抢反弹",
+    "archetype": "technical",
+    "minutes": 15,
+    "horizon": 2,
+    "tools": [
+      "成交量",
+      "RSI",
+      "分时图"
+    ],
+    "symbols": [
+      "PEPE",
+      "3690.HK",
+      "BTC",
+      "AAPL",
+      "KO"
+    ],
+    "risk": 0.78,
+    "plan": true,
+    "voice": "说几成，常给自己留一句撤单口令",
+    "summary": "盯短周期卖压衰减，一见背离就急着接，常把无人出价看成卖盘见底。",
+    "capital": 10900,
+    "avatar": "周"
+  },
+  {
+    "id": "p09",
+    "name": "冯秋月",
+    "age": 46,
+    "job": "民宿管家",
+    "style": "怕隔夜跳空",
+    "archetype": "panic",
+    "minutes": 240,
+    "horizon": 3,
+    "tools": [
+      "开收盘价",
+      "价格提醒",
+      "波动日历"
+    ],
+    "symbols": [
+      "BTC",
+      "MU",
+      "PEPE",
+      "0100.HK",
+      "GOLD"
+    ],
+    "risk": 0.31,
+    "plan": false,
+    "voice": "用住店行话，三句里总有一句问今晚",
+    "summary": "接待完才看手机，记得一次醒来账面少了两个月淡季收入，越临睡越想卖。",
+    "capital": 32700,
+    "avatar": "冯"
+  },
+  {
+    "id": "p10",
+    "name": "唐一鸣",
+    "age": 23,
+    "job": "研究生助管",
+    "style": "等齐三条证据",
+    "archetype": "hesitant",
+    "minutes": 180,
+    "horizon": 21,
+    "tools": [
+      "电子表格",
+      "周线图",
+      "交易日志"
+    ],
+    "symbols": [
+      "KO",
+      "QQQ",
+      "3690.HK",
+      "BTC",
+      "GOLD"
+    ],
+    "risk": 0.35,
+    "plan": true,
+    "voice": "爱用括号补充条件，常写还差一项",
+    "summary": "用课题打分表筛选机会，信号冲突时增加条件，明知错过也不删旧规则。",
+    "capital": 3200,
+    "avatar": "唐"
+  },
+  {
+    "id": "p11",
+    "name": "金爱兰",
+    "age": 54,
+    "job": "合唱团领队",
+    "style": "只跟真金白银",
+    "archetype": "herd",
+    "minutes": 360,
+    "horizon": 30,
+    "tools": [
+      "成交截图",
+      "分红日历",
+      "周涨幅榜"
+    ],
+    "symbols": [
+      "KO",
+      "QQQ",
+      "MU",
+      "GOLD",
+      "3690.HK"
+    ],
+    "risk": 0.52,
+    "plan": false,
+    "voice": "先问谁还拿着，语气热络",
+    "summary": "排练休息时交换持仓消息，愿意跟熟人买实盘晒过的标的，跌了就等人表态。",
+    "capital": 58400,
+    "avatar": "金"
+  },
+  {
+    "id": "p12",
+    "name": "施卫东",
+    "age": 39,
+    "job": "二手数码店主",
+    "style": "打折收货，分档出清",
+    "archetype": "value",
+    "minutes": 720,
+    "horizon": 45,
+    "tools": [
+      "历史价格",
+      "成交额",
+      "库存账"
+    ],
+    "symbols": [
+      "BTC",
+      "0100.HK",
+      "GOLD",
+      "PEPE",
+      "3690.HK"
+    ],
+    "risk": 0.63,
+    "plan": true,
+    "voice": "讲收货价和出货价，不爱报百分比",
+    "summary": "靠二手货周转练出逆向习惯，先问卖给谁，太信旧成交价能再出现。",
+    "capital": 47200,
+    "avatar": "施"
+  },
+  {
+    "id": "p13",
+    "name": "何盼",
+    "age": 27,
+    "job": "健身房会籍顾问",
+    "style": "追整数关口",
+    "archetype": "chase",
+    "minutes": 20,
+    "horizon": 2,
+    "tools": [
+      "整数价提醒",
+      "日内高低点",
+      "分时成交"
+    ],
+    "symbols": [
+      "0100.HK",
+      "BTC",
+      "KO",
+      "3690.HK",
+      "GOLD"
+    ],
+    "risk": 0.9,
+    "plan": false,
+    "voice": "常用就差一点，兴奋时连问两句",
+    "summary": "月底冲业绩的劲头会带到行情里，价格快碰整数时抢跑，站上去又舍不得走。",
+    "capital": 8600,
+    "avatar": "何"
+  },
+  {
+    "id": "p14",
+    "name": "赵弈宁",
+    "age": 41,
+    "job": "景观测绘工程师",
+    "style": "前低画线做波段",
+    "archetype": "technical",
+    "minutes": 480,
+    "horizon": 18,
+    "tools": [
+      "日线图",
+      "水平线",
+      "周线图"
+    ],
+    "symbols": [
+      "0100.HK",
+      "AAPL",
+      "3690.HK",
+      "PEPE",
+      "GOLD"
+    ],
+    "risk": 0.54,
+    "plan": true,
+    "voice": "先说位置，再说还认不认这条线",
+    "summary": "对齐两个旧低点后耐心等第三触，遇到缓慢下移的价格会悄悄重画。",
+    "capital": 63500,
+    "avatar": "赵"
+  },
+  {
+    "id": "p15",
+    "name": "邓立民",
+    "age": 51,
+    "job": "生鲜超市店长",
+    "style": "保住浮盈就走",
+    "archetype": "panic",
+    "minutes": 150,
+    "horizon": 9,
+    "tools": [
+      "盈亏峰值",
+      "交易成本",
+      "收盘提醒"
+    ],
+    "symbols": [
+      "BTC",
+      "KO",
+      "3690.HK",
+      "MU",
+      "AAPL"
+    ],
+    "risk": 0.43,
+    "plan": true,
+    "voice": "说话像关账，习惯算少落袋多少",
+    "summary": "曾经把一整年的盈利坐没，盈利回吐比同额本金损失更让他坐不住。",
+    "capital": 39500,
+    "avatar": "邓"
+  },
+  {
+    "id": "p16",
+    "name": "尤宁",
+    "age": 36,
+    "job": "配音演员",
+    "style": "只敢买安静的回踩",
+    "archetype": "hesitant",
+    "minutes": 75,
+    "horizon": 10,
+    "tools": [
+      "振幅表",
+      "价格提醒",
+      "录音备忘"
+    ],
+    "symbols": [
+      "0100.HK",
+      "KO",
+      "BTC",
+      "MU",
+      "QQQ"
+    ],
+    "risk": 0.48,
+    "plan": false,
+    "voice": "讲话有停顿，经常说等声音小一点",
+    "summary": "录音时强制离线，怕追到冲高尾巴，又把每次回落都听成趋势变坏。",
+    "capital": 26700,
+    "avatar": "尤"
+  },
+  {
+    "id": "p17",
+    "name": "曹骏",
+    "age": 20,
+    "job": "烘焙学徒",
+    "style": "跟热梗换仓",
+    "archetype": "herd",
+    "minutes": 5,
+    "horizon": 1,
+    "tools": [
+      "热搜榜",
+      "弹幕计数",
+      "分时图"
+    ],
+    "symbols": [
+      "KO",
+      "PEPE",
+      "QQQ",
+      "BTC",
+      "3690.HK"
+    ],
+    "risk": 0.8,
+    "plan": false,
+    "voice": "夹两句流行语，撤退时只留几个字",
+    "summary": "等面团醒发时看讨论区，按新梗传播速度判断热度，没人附和就怀疑自己。",
+    "capital": 1800,
+    "avatar": "曹"
+  },
+  {
+    "id": "p18",
+    "name": "高映雪",
+    "age": 45,
+    "job": "合同审核专员",
+    "style": "先写下最坏账单",
+    "archetype": "value",
+    "minutes": 2880,
+    "horizon": 270,
+    "tools": [
+      "年报附注",
+      "情景估值表",
+      "公告日历"
+    ],
+    "symbols": [
+      "0100.HK",
+      "AAPL",
+      "BTC",
+      "MU",
+      "3690.HK"
+    ],
+    "risk": 0.57,
+    "plan": true,
+    "voice": "措辞精确，爱问这一条谁埋单",
+    "summary": "做决定前先列可能摊薄股东的义务，接受短期难看，极难原谅一次改口。",
+    "capital": 102500,
+    "avatar": "高"
+  },
+  {
+    "id": "p19",
+    "name": "邱飞",
+    "age": 35,
+    "job": "长途客运站票务员",
+    "style": "追跌做空",
+    "archetype": "chase",
+    "minutes": 25,
+    "horizon": 2,
+    "tools": [
+      "跌幅榜",
+      "反弹幅度",
+      "日内低点"
+    ],
+    "symbols": [
+      "PEPE",
+      "MU",
+      "AAPL",
+      "QQQ",
+      "BTC"
+    ],
+    "risk": 0.82,
+    "plan": true,
+    "voice": "报还剩几站，得意时会说又赶上了",
+    "summary": "两次反弹失败后追空，连赢会把同一波下跌拆成好几次独立判断。",
+    "capital": 16900,
+    "avatar": "邱"
+  },
+  {
+    "id": "p20",
+    "name": "白露",
+    "age": 33,
+    "job": "实验室仪器管理员",
+    "style": "均线交叉换向",
+    "archetype": "technical",
+    "minutes": 360,
+    "horizon": 14,
+    "tools": [
+      "移动平均线",
+      "收盘价",
+      "操作记录"
+    ],
+    "symbols": [
+      "QQQ",
+      "BTC",
+      "MU",
+      "KO",
+      "0100.HK"
+    ],
+    "risk": 0.61,
+    "plan": true,
+    "voice": "常说这次算不算，喜欢注明样本数",
+    "summary": "固定用收盘交叉判方向，震荡里反复改短观察窗口，对参数精度过分放心。",
+    "capital": 34600,
+    "avatar": "白"
+  },
+  {
+    "id": "p21",
+    "name": "范海生",
+    "age": 60,
+    "job": "退休公交司机",
+    "style": "只怕卖不出去",
+    "archetype": "panic",
+    "minutes": 720,
+    "horizon": 15,
+    "tools": [
+      "成交量",
+      "买卖价差",
+      "周报"
+    ],
+    "symbols": [
+      "PEPE",
+      "GOLD",
+      "QQQ",
+      "0100.HK",
+      "KO"
+    ],
+    "risk": 0.24,
+    "plan": false,
+    "voice": "喜欢问谁来接，常把钱换算成退休金",
+    "summary": "看见成交枯竭就想起旧日排队赎回，宁肯让价，也想赶在大家前面离开。",
+    "capital": 69200,
+    "avatar": "范"
+  },
+  {
+    "id": "p22",
+    "name": "蒋妍",
+    "age": 31,
+    "job": "展会翻译",
+    "style": "卖飞后等原价",
+    "archetype": "hesitant",
+    "minutes": 210,
+    "horizon": 24,
+    "tools": [
+      "历史委托",
+      "对比图",
+      "汇率提醒"
+    ],
+    "symbols": [
+      "PEPE",
+      "AAPL",
+      "3690.HK",
+      "GOLD",
+      "KO"
+    ],
+    "risk": 0.41,
+    "plan": true,
+    "voice": "习惯自问如果当时没卖呢，语气克制",
+    "summary": "卖出后只肯低价接回，凡是买回来股数变少的交易都会在确认前取消。",
+    "capital": 22000,
+    "avatar": "蒋"
+  },
+  {
+    "id": "p23",
+    "name": "许承",
+    "age": 37,
+    "job": "独立书店经理",
+    "style": "跟每周长文选题",
+    "archetype": "herd",
+    "minutes": 4320,
+    "horizon": 60,
+    "tools": [
+      "订阅周报",
+      "阅读排行",
+      "周线图"
+    ],
+    "symbols": [
+      "GOLD",
+      "MU",
+      "AAPL",
+      "QQQ",
+      "0100.HK"
+    ],
+    "risk": 0.5,
+    "plan": false,
+    "voice": "会提哪一期和谁改了标题，语速慢",
+    "summary": "读几位固定作者的周末复盘，自认为做了交叉核验，却常被同一篇原稿带着走。",
+    "capital": 43700,
+    "avatar": "许"
+  },
+  {
+    "id": "p24",
+    "name": "毛新竹",
+    "age": 49,
+    "job": "中学食堂采购员",
+    "style": "定额攒份额",
+    "archetype": "value",
+    "minutes": 1440,
+    "horizon": 540,
+    "tools": [
+      "定投日历",
+      "资产占比",
+      "费用清单"
+    ],
+    "symbols": [
+      "GOLD",
+      "PEPE",
+      "QQQ",
+      "KO",
+      "AAPL"
+    ],
+    "risk": 0.7,
+    "plan": true,
+    "voice": "说份数和够几顿，话短实在",
+    "summary": "按固定预算攒核心持仓，冷清时耐心买，最难识别长期便宜和永久变差。",
+    "capital": 81600,
+    "avatar": "毛"
+  }
+]

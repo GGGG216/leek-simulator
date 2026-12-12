@@ -51,3 +51,8 @@
   disabled: true
 - id: session-title-llm
   disabled: true
+- id: llm-deepseek
+  config:
+    thinking: disabled
+    reasoningEffort: off
+    maxTokens: 1500

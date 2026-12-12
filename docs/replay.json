@@ -1,0 +1,1984 @@
+{
+  "cases": [
+    {
+      "name": "BTC 八月下旬上涨",
+      "symbol": "BTC",
+      "cutoff": "2026-08-18",
+      "expected": "long",
+      "passed": false,
+      "news": 6,
+      "comments": 8,
+      "modelVotes": 15,
+      "votes": 15,
+      "net": null,
+      "sourceHash": "3234d9b6474e57af62e10f8c8d8f94374472a4a49032e51a8b39d5c0b5033390",
+      "people": [
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.3285743118023419,
+          "turnover": 0.0,
+          "mood": "上头但留着戒心",
+          "bias": "追涨",
+          "text": "刚站上65还带着量，先不走；再给我十分钟，站稳就加，破了64.9我认。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p01",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.20467867653921076,
+          "turnover": 0.0,
+          "mood": "平静",
+          "bias": "抄底",
+          "text": "收回了，下轨没破，先上一格。离上沿还远，中线也没歪，拿四天再看。",
+          "plan": "按计划持 +20.4%，四天后复核；连续两收盘破下轨就撤，回中线减半。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p02",
+          "archetype": "technical"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "犹豫",
+          "bias": "冷淡",
+          "text": "老伙计，群里就那几条，还多是转帖，没一个肯亮真单。64K 也没站稳，我先空着看。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p05",
+          "archetype": "herd"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.18034465941894826,
+          "turnover": 0.0,
+          "mood": "心里发痒",
+          "bias": "追涨",
+          "text": "两天前那根自涨的放量还在，这回没掉下来。六万四上方两次没站稳，先攥一成八，再给它一双眼。",
+          "plan": "持仓一成八，按三天到期复核；若跌破六万四且放量，缩到一成；若站上六万五再补余下一半。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p07",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.21306036053578445,
+          "turnover": 0.0,
+          "mood": "平静偏谨慎",
+          "bias": "中性",
+          "text": "价刚过成本，量没缩出样，先不动；跌破六万二八这趟就撤。",
+          "plan": "继续持有一成多底仓，盯量价背离；日线量比持平、RSI 55 未到极端，不追也不抢，等待缩量后的回峰确认再加。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p08",
+          "archetype": "technical"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.04313473443967626,
+          "turnover": 0.0,
+          "mood": "平静",
+          "bias": "中性",
+          "text": "客人陆续进房了，我这单今晚照旧留着，不过就一成多，翻手机也翻不出大窟窿。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p09",
+          "archetype": "panic"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "sell",
+          "price": 64725.42,
+          "weight": 0.0,
+          "turnover": 148.8848826750624,
+          "mood": "犹豫",
+          "bias": "踏空",
+          "text": "还差一项（周线没收）。阳线看着像双底，可上周收得比前一周低；再核一次分母，先不接。",
+          "plan": "等下一个完整周收盘高过前一周，且最近三次观察没创新低，再加回目标仓位 +4.6%。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p10",
+          "archetype": "hesitant"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.09006483551077826,
+          "turnover": 0.0,
+          "mood": "平静",
+          "bias": "中性",
+          "text": "这价收，明天谁来拿？涨了一天还不到我心里那口价，先摆着不动。",
+          "plan": "持有现仓，约九成目标不变；跌到六万三附近再看有无成交再接一小批，四十五天没动静按新行价处理最老那批。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p12",
+          "archetype": "value"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.3086906217963715,
+          "turnover": 0.0,
+          "mood": "上头",
+          "bias": "追涨",
+          "text": "65K还差一点就到了？昨天冲到过，别又缩回去。这回先算上一份，站上去我再加。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p13",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.039812247206147754,
+          "turnover": 0.0,
+          "mood": "平静",
+          "bias": "中性",
+          "text": "账上浮盈不到两刀，刚够扣费，先把这份守住，再等到第九天复核。",
+          "plan": "按峰值净利三分之一、一半的规则逐级减仓，9天后复核；浮盈不足本金1%前不动。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p15",
+          "archetype": "panic"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.04498922170861849,
+          "turnover": 0.0,
+          "mood": "犹豫",
+          "bias": "中性",
+          "text": "嗯……先别急着加。回到原价了，可声音还没小下来。上次那股冲劲我听着还心慌，先留着这点。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p16",
+          "archetype": "hesitant"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "buy",
+          "price": 64725.42,
+          "weight": 0.10001000100010002,
+          "turnover": 180.0,
+          "mood": "有点好奇有点虚",
+          "bias": "追涨",
+          "text": "这谁改的，'时光机'都出来了，笑发财了。就我一个跟？带一份凑个热闹。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p17",
+          "archetype": "herd"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.1358042496350327,
+          "turnover": 0.0,
+          "mood": "耐心",
+          "bias": "中性",
+          "text": "价格没到再加一档的地方，帖子我当没看见。先按原份数拿着，等报表核现金。",
+          "plan": "维持 +13.4%，下一档要等义务清单和现金支出核对过再动，270 天后复核。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p18",
+          "archetype": "value"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "hold",
+          "price": 64725.42,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "平静",
+          "bias": "中性",
+          "text": "还差一趟才轮到。这几天低点没再破，先不动手。",
+          "plan": "等反弹之后再破前低再开空；只看到日线，就先设好提醒。若收在第二个反弹高点上方，就取消挂单。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p19",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "BTC",
+          "ts": 1787097600,
+          "action": "buy",
+          "price": 64725.42,
+          "weight": 0.0,
+          "turnover": 3111.418244058452,
+          "mood": "冷静观察",
+          "bias": "中性",
+          "text": "这次算不算？收盘短均线63657仍在长均线63915下面，还没翻。持有空头到14天复核，等第二个收盘确认。",
+          "plan": "继续按5/20收盘均线换向；若收盘短线上穿长线就平空转多，先半笔试探。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p20",
+          "archetype": "technical"
+        }
+      ],
+      "origins": [
+        {
+          "url": "https://stocktwits.com/news/cryptocurrency/markets/cameron-winklevoss-ai-trade-bitcoin-time-machine/cZYcKktRJjY",
+          "ts": 1787074580,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/billidol/message/662226375",
+              "ts": 1787090022
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/cryptocurrency/markets/venice-token-outperforms-bitcoin-after-ai-platform-hits-100-m-revenue-run-rate/cZYcXE5RJjX",
+          "ts": 1787064764,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/StockIt21/message/662174632",
+              "ts": 1787065362
+            },
+            {
+              "url": "https://stocktwits.com/PeterLynch_IsBack/message/662228357",
+              "ts": 1787091830
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/cryptocurrency/markets/goldman-sachs-says-rate-hike-good-for-bitcoin/cZYGcQWRJ1e",
+          "ts": 1786970078,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/Jonos_SC/message/662048889",
+              "ts": 1786971962
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/michael-saylor-mstr-opens-bitcoin-credit-playbook-amid-btc-selling-spree/cZo8GUuRJgL",
+          "ts": 1786532074,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/JAB_roni/message/661628309",
+              "ts": 1786533822
+            },
+            {
+              "url": "https://stocktwits.com/Tommojg/message/661647711",
+              "ts": 1786542839
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/cryptocurrency/markets/xrp-price-drops-to-its-lowest-level-since-2024-bitcoin-failed-to-hold-above-64-k/cZoZHl2RJQf",
+          "ts": 1786447329,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/Jedi_Master/message/661517668",
+              "ts": 1786451432
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/mstr-crcl-bmnr-stocks-rally-after-bitcoin-reclaims-65-k-despite-clarity-delay/cZof4wsRJBz",
+          "ts": 1786112800,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/Jonos_SC/message/661260925",
+              "ts": 1786113182
+            }
+          ]
+        }
+      ],
+      "candidate": "wait",
+      "date": "2026-08-19",
+      "end": "2026-08-23",
+      "entry": 64725.42,
+      "exit": 77734.0,
+      "ret": 0.2009810056079977,
+      "direction": "wait",
+      "phase": "极端高潮",
+      "score": 47,
+      "counts": {
+        "buy": 2,
+        "sell": 1,
+        "hold": 12
+      },
+      "ts": 1787097600,
+      "judge": "deepseek",
+      "phases": [
+        {
+          "name": "极端高潮",
+          "score": 47,
+          "qualified": false,
+          "people": 4,
+          "styles": 2
+        },
+        {
+          "name": "阴跌",
+          "score": 22,
+          "qualified": false,
+          "people": 1,
+          "styles": 1
+        },
+        {
+          "name": "极端恐惧",
+          "score": 6,
+          "qualified": false,
+          "people": 0,
+          "styles": 0
+        },
+        {
+          "name": "上涨后磨盘",
+          "score": 30,
+          "qualified": false,
+          "people": 1,
+          "styles": 1
+        },
+        {
+          "name": "无人问津",
+          "score": 27,
+          "qualified": false,
+          "people": 1,
+          "styles": 1
+        }
+      ],
+      "reason": "15 人中有 4 人表现出追涨倾向。其中 1 人买入，0 人卖出，3 人未动。未形成有效共振。",
+      "invalidation": "若出现多个不同角色在同日实际加仓追涨，并伴随放量收在65K上方，或出现集中的恐慌平仓，则wait判定作废，需重判。",
+      "modelNote": "五个阶段均未达标：极端高潮47分不合格，只有p13、p17表达追涨冲动，但p13实际没有加仓，p17只是“带一份凑热闹”，没有形成实际风险暴露。多数样本是持有：p07持仓一成八，但计划等到条件再动；p10、p16、p18都选择等待或按兵不动。方向多空证据混杂，不足以支持任一逆向假设。最缺情绪与实际加减仓同步的确认。"
+    },
+    {
+      "name": "半导体十月下跌",
+      "symbol": "SOXX",
+      "cutoff": "2026-10-07",
+      "expected": "short",
+      "passed": false,
+      "news": 9,
+      "comments": 13,
+      "modelVotes": 11,
+      "votes": 12,
+      "net": null,
+      "sourceHash": "a44158c4b962ecd5aa41f6fbe4399decb60c5c2d240f54b61b1838ee830f25d8",
+      "people": [
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "sell",
+          "price": 194.27333068847656,
+          "weight": 0.0,
+          "turnover": 2252.4646401087366,
+          "mood": "痒得难受但忍住",
+          "bias": "踏空",
+          "text": "再给我十分钟，这第二根量还没出来，昨天那截已经跑完了。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p01",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "谨慎",
+          "bias": "中性",
+          "text": "离上沿不到半格，中轨在下面老远。收回了，可这回不是下沿接回的位置，我先把尺放平，不追。",
+          "plan": "上沿附近不做多；等回到中轨附近或再次收回下轨再量，按 4 天复核。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p02",
+          "archetype": "technical"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "buy",
+          "price": 194.27333068847656,
+          "weight": 0.050002500125006254,
+          "turnover": 628.6719871757582,
+          "mood": "犹豫",
+          "bias": "抄底",
+          "text": "196掉到194了，还没到191.9。先裁个小样试试，多了不敢。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p04",
+          "archetype": "hesitant"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.059727389886414003,
+          "turnover": 0.0,
+          "mood": "拿不准",
+          "bias": "中性",
+          "text": "这波涨了快一成，我手上这六千一直没动。美光说供不应求到2028年，可资本开支也上调了，下一份账没来，先不加。",
+          "plan": "守着这6%的份额，等新一期现金流表和资本开支的账，确认真能收回钱再补。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p06",
+          "archetype": "value"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "谨慎",
+          "bias": "冷淡",
+          "text": "今晚没客人催，可这标的昨天跌得急，我不留隔夜，明早再看。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p09",
+          "archetype": "panic"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "无聊",
+          "bias": "冷淡",
+          "text": "都没人聊了，我也不清楚这标的是啥；上周涨了一截，我宁可先看着，等有人真买了再说。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p11",
+          "archetype": "herd"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "冷淡",
+          "bias": "中性",
+          "text": "这只我没拿过，前面涨的也没我的份。现在冲进去，怕又是给别人抬价，先不碰。",
+          "plan": "空仓观望，等有自己看得懂的价位再谈；仍按 9 天复核。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p15",
+          "archetype": "panic"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "buy",
+          "price": 194.27333068847656,
+          "weight": 0.04000160006400256,
+          "turnover": 1065.2437800444127,
+          "mood": "按捺不住又有点怕",
+          "bias": "抄底",
+          "text": "嗯……今天比昨天安静，低点还挪下去了；等声音再小一点，我先进这几个点试试。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p16",
+          "archetype": "hesitant"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.06252319631327004,
+          "turnover": 0.0,
+          "mood": "平静",
+          "bias": "中性",
+          "text": "六七个点的份额捏着，不加也不减。资本开支往上走，这笔账先记在谁头上得等报告说清。",
+          "plan": "维持+6.3%，等下份报告核对资本开支与现金支出，再判断是否增持。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p18",
+          "archetype": "value"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "平静",
+          "bias": "中性",
+          "text": "连涨一波后掉了一根，还没见两次反弹失败，空手先不追，等下一班。",
+          "plan": "等冲高后两次回拉、第二次高点更低，再破旧低开空；否则继续空仓。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p19",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791403200,
+          "action": "hold",
+          "price": 194.27333068847656,
+          "weight": 0.10595530085041166,
+          "turnover": 0.0,
+          "mood": "犹豫",
+          "bias": "中性",
+          "text": "收盘194.27，短线195.13还压着长线？昨收196.48已经高于短均线，这次算不算，等收完再看。",
+          "plan": "5日线195.13仍在10日线192.09之上，多仓先留着；若收盘跌破10日线再平多，信号未变不补仓。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p20",
+          "archetype": "technical"
+        },
+        {
+          "symbol": "SOXX",
+          "ts": 1791230400,
+          "action": "hold",
+          "price": 196.50332641601562,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "无聊",
+          "bias": "冷淡",
+          "text": "都没人聊了，我换个自选看。",
+          "plan": "",
+          "engine": "rules",
+          "cycle": 0,
+          "id": "p23",
+          "archetype": "herd"
+        }
+      ],
+      "origins": [
+        {
+          "url": "https://stocktwits.com/news/equity/markets/mrvl-stock-drops-after-best-session-in-a-month-xpu-risk-derisked/cZDvIleRBma",
+          "ts": 1791368642,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/hocklax56/message/665927378",
+              "ts": 1791369592
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/nlst-stock-jumps-18-after-micron-s-600-m-license-deal-retail-now-awaits-sk-hynix/cZDtKjSRBlS",
+          "ts": 1791323011,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/EBE_day/message/665909592",
+              "ts": 1791328416
+            },
+            {
+              "url": "https://stocktwits.com/Netlistbaby/message/665910739",
+              "ts": 1791329764
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/cryptocurrency/markets/jordi-visser-says-crypto-is-at-its-micron-moment-sees-token-volumes-going-through-the-roof/cZDFvD2RB1H",
+          "ts": 1791131435,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/BiglyOver/message/665719721",
+              "ts": 1791134329
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/michael-burry-warns-nvidia-ai-infrastructure-expansion-mirroring-1960s-computer-leasing-bubble/cZD01nERB0L",
+          "ts": 1790890621,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/TMFMike12/message/665581216",
+              "ts": 1790891096
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/micron-ceo-says-we-cannot-fulfill-the-demand-as-supply-tightness-extends-through-2028/cZD0IiTRBiy",
+          "ts": 1790865483,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/johnmiddleton/message/665535803",
+              "ts": 1790868094
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/mu-stock-drops-after-hours-micron-s-heightened-capex-forecast-overpowers-q4-beat-expectation-beating-q1-guidance/cZMFVZfRBLS",
+          "ts": 1790807133,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/kaoz/message/665493805",
+              "ts": 1790807240
+            },
+            {
+              "url": "https://stocktwits.com/scottytrades/message/665493821",
+              "ts": 1790807251
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/micron-earnings-could-reach-50-a-quarter-says-susquehanna-analyst-sees-memory-driving-ai-profits/cZMFgW5RBL4",
+          "ts": 1790786476,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/profitingstocks/message/665454048",
+              "ts": 1790786714
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/michael-burry-swaps-mu-nbis-nvda-pltr-shorts-for-puts-says-ai-bubble-may-burst-sooner-than-later/cZMj3k9RBXa",
+          "ts": 1790628163,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/stubbybrown/message/665287146",
+              "ts": 1790629156
+            },
+            {
+              "url": "https://stocktwits.com/billygoat567/message/665290635",
+              "ts": 1790632342
+            },
+            {
+              "url": "https://stocktwits.com/billygoat567/message/665290906",
+              "ts": 1790632642
+            }
+          ]
+        },
+        {
+          "url": "https://stocktwits.com/news/equity/markets/micron-s-post-earnings-estimate-hikes-may-lag-previous-quarters-flags-morgan-stanley/cZMSCqhRBQx",
+          "ts": 1790612831,
+          "community": "Stocktwits 投资社区",
+          "replies": [
+            {
+              "url": "https://stocktwits.com/Traidn/message/665274286",
+              "ts": 1790621859
+            }
+          ]
+        }
+      ],
+      "candidate": "wait",
+      "date": "2026-10-08",
+      "end": "2026-10-14",
+      "entry": 191.10000610351562,
+      "exit": 173.13999938964844,
+      "ret": -0.09398224039898018,
+      "direction": "wait",
+      "phase": "上涨后磨盘",
+      "score": 52,
+      "counts": {
+        "buy": 2,
+        "sell": 1,
+        "hold": 9
+      },
+      "ts": 1791403200,
+      "judge": "deepseek",
+      "phases": [
+        {
+          "name": "极端高潮",
+          "score": 23,
+          "qualified": false,
+          "people": 0,
+          "styles": 0
+        },
+        {
+          "name": "阴跌",
+          "score": 28,
+          "qualified": false,
+          "people": 2,
+          "styles": 1
+        },
+        {
+          "name": "极端恐惧",
+          "score": 7,
+          "qualified": false,
+          "people": 0,
+          "styles": 0
+        },
+        {
+          "name": "上涨后磨盘",
+          "score": 52,
+          "qualified": false,
+          "people": 1,
+          "styles": 1
+        },
+        {
+          "name": "无人问津",
+          "score": 43,
+          "qualified": false,
+          "people": 3,
+          "styles": 2
+        }
+      ],
+      "reason": "12 人中有 1 人表现出踏空倾向。其中 0 人买入，1 人卖出，0 人未动。未形成有效共振。",
+      "invalidation": "若出现多笔非小样加仓且总仓位明显抬升，或 p20、p06、p18 等均转为减仓或平多，则需重估方向。",
+      "modelNote": "五个候选阶段均未过门槛，只保留观望。p06、p18 共约12%份额均持有不动，明确等下一份报表；p20 约10.6%多仓只设跌破10日线的平仓线，并非加仓；p11、p23 称无人聊但未实际交易。真正买入的仅 p04、p16 两笔小样，合计不足10%，逆向证据不足。",
+      "mu": -0.15161948502755218
+    },
+    {
+      "name": "MiniMax 低位反弹",
+      "symbol": "0100.HK",
+      "cutoff": "2026-11-25",
+      "expected": "long",
+      "passed": false,
+      "news": 2,
+      "comments": 2,
+      "modelVotes": 12,
+      "votes": 13,
+      "net": null,
+      "sourceHash": "88bc281d5362186b688732323655c413b8d3197b118d07f75d67e25ea7dd26ef",
+      "people": [
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "hold",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "泄气",
+          "bias": "恐慌",
+          "text": "又砸了一截，十天跌掉一半。量是有点放大，可我不敢接。再等等，别糊弄自己。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p01",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "buy",
+          "price": 87.4000015258789,
+          "weight": 0.1790037450230775,
+          "turnover": 539.1580771287041,
+          "mood": "紧张但嘴硬",
+          "bias": "抄底",
+          "text": "离下轨只剩两个点，跌破前低了。我先接一格算收回，手还挺硬；再往下掉就该我认偏了半格。",
+          "plan": "先按计划在通道下沿接一格，目标仓位约 +17.9%。如果明日仍收在下轨 84.6 美元下方，或者中线继续往下拐，就把仓位减半，熬过夜巡再量一次。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p02",
+          "archetype": "technical"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "hold",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "犹疑",
+          "bias": "抄底",
+          "text": "已经跌破我画的那条线了，可这跌法太急，我反而不敢接。那两条帖子也没看懂，先不碰。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p04",
+          "archetype": "hesitant"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "hold",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "犹豫",
+          "bias": "冷淡",
+          "text": "老伙计，这价一路掉，群里没两个真报单的，我手里这钱先不伸。等老潘那边吭声再说。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p05",
+          "archetype": "herd"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "sell",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 1103.7875783570796,
+          "mood": "心慌",
+          "bias": "恐慌",
+          "text": "跌成这样，昨晚那点仓位我先撤了，图个安心。今晚不留它，睡踏实再说明早的事。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p09",
+          "archetype": "panic"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "sell",
+          "price": 87.4000015258789,
+          "weight": 0.09000823581836064,
+          "turnover": 3826.3553607978865,
+          "mood": "谨慎",
+          "bias": "抄底",
+          "text": "从一百八十几一路滑到八十七，中间没一次像样的回头。这价收，明天谁来拿？先小批试，不敢再补。",
+          "plan": "只接一小批，占净值约9%；若再跌一成且成交放大，最多补到三批；靠近旧价出一半，45天没动静按新价认赔。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p12",
+          "archetype": "value"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "hold",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "警觉",
+          "bias": "冷淡",
+          "text": "哎，从一百七十多一路摔到八十七，连整数边都没摸到。刚跑出来的单子，这会我不接，先看它站不站得稳。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p13",
+          "archetype": "chase"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "sell",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 10733.801425816833,
+          "mood": "犹豫",
+          "bias": "抄底",
+          "text": "还在线下，今天先不认。十天连阴、高低点全往下移，之前那对旧低点早给穿掉了，这条线我舍不得，可还得重画。",
+          "plan": "先空仓观望。等价格在87.4附近收出企稳的第三触，或者把两个相隔至少五根日线、中间有像样反弹的新低点连成线再入场，目标仓位约+18%。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p14",
+          "archetype": "technical"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "hold",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "谨慎而犹疑",
+          "bias": "抄底",
+          "text": "声音是越来越小了，可低点还在往下挪。我先听一遍昨晚的备忘，今天不急着填单。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p16",
+          "archetype": "hesitant"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "hold",
+          "price": 87.4000015258789,
+          "weight": 0.13834928466588517,
+          "turnover": 0.0,
+          "mood": "戒备中带点耐心",
+          "bias": "中性",
+          "text": "成本一百四十六，市价八十七，跌了五成。我没见报表改动，两条都是论坛说法，谁埋单说不清。义务没变，份数照留，不再加。",
+          "plan": "先查公告日历里营收与成本条款有无变动，没有新文件就不动；下一档买入前先把最坏账单重写一遍。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p18",
+          "archetype": "value"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "hold",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "谨慎",
+          "bias": "中性",
+          "text": "均线依旧空头排列，没收完就不算交叉。我刚清过仓，先等下一个收盘。",
+          "plan": "继续用5/20收盘均线判向，收盘确认前保持空仓，不抢反弹。",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p20",
+          "archetype": "technical"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795594200,
+          "action": "sell",
+          "price": 87.4000015258789,
+          "weight": 0.0,
+          "turnover": 1824.5259169186843,
+          "mood": "发紧",
+          "bias": "恐慌",
+          "text": "跌了快一半，成交还没见少，可谁敢接？趁现在两边还报得出价，我先撤，别等挂出去没人理。",
+          "plan": "",
+          "engine": "deepseek",
+          "cycle": 0,
+          "id": "p21",
+          "archetype": "panic"
+        },
+        {
+          "symbol": "0100.HK",
+          "ts": 1795421400,
+          "action": "hold",
+          "price": 104.30000305175781,
+          "weight": 0.0,
+          "turnover": 0.0,
+          "mood": "焦虑",
+          "bias": "恐慌",
+          "text": "这走势没人敢接，我也撤。",
+          "plan": "",
+          "engine": "rules",
+          "cycle": 0,
+          "id": "p23",
+          "archetype": "herd"
+        }
+      ],
+      "origins": [
+        {
+          "url": "https://www.minimax.io/blog/practical-cryptanalysis-with-minimaxs-latest-internal-model",
+          "ts": 1795364576,
+          "community": "技术社区，非经核实的投资者",
+          "replies": [
+            {
+              "url": "https://news.ycombinator.com/item?id=50608204",
+              "ts": 1795415539
+            }
+          ]
+        },
+        {
+          "url": "https://www.reddit.com/r/LocalLLaMA/comments/1y1we95/openrouter_requests_to_minimax_models_may_have/",
+          "ts": 1795327439,
+          "community": "技术社区，非经核实的投资者",
+          "replies": [
+            {
+              "url": "https://news.ycombinator.com/item?id=50597275",
+              "ts": 1795334127
+            }
+          ]
+        }
+      ],
+      "candidate": "short",
+      "date": "2026-11-26",
+      "end": "2026-12-02",
+      "entry": 91.55000305175781,
+      "exit": 111.30000305175781,
+      "ret": 0.21572910258489375,
+      "direction": "wait",
+      "phase": "阴跌",
+      "score": 82,
+      "counts": {
+        "buy": 1,
+        "sell": 4,
+        "hold": 8
+      },
+      "ts": 1795594200,
+      "judge": "deepseek",
+      "phases": [
+        {
+          "name": "极端高潮",
+          "score": 5,
+          "qualified": false,
+          "people": 0,
+          "styles": 0
+        },
+        {
+          "name": "阴跌",
+          "score": 82,
+          "qualified": true,
+          "people": 5,
+          "styles": 3
+        },
+        {
+          "name": "极端恐惧",
+          "score": 59,
+          "qualified": false,
+          "people": 4,
+          "styles": 3
+        },
+        {
+          "name": "上涨后磨盘",
+          "score": 7,
+          "qualified": false,
+          "people": 0,
+          "styles": 0
+        },
+        {
+          "name": "无人问津",
+          "score": 26,
+          "qualified": false,
+          "people": 2,
+          "styles": 2
+        }
+      ],
+      "reason": "13 人中有 5 人表现出抄底倾向。其中 1 人买入，2 人卖出，2 人未动。复核否决了方向候选。",
+      "invalidation": "若出现多个独立 id（非转述）在放量下真实分批建仓并持仓超一日，或卖盘报价深度持续变薄、反弹由未撤退资金承接，则逆向偏多假设需重估。",
+      "modelNote": "p05、p13、p16、p20 均观望，p04 承认跌破线后不敢接，真正逆势买盘仅 p02（+17.9%）与 p12（约9%），且 p14、p20 刚清仓、p09、p21、p23 退出；阴跌阶段有多人试探抄底，但持仓与接盘资金未形成，下跌中主动接盘证据不足，故不需做空也不宜抄底。"
+    }
+  ],
+  "summary": "0/3 通过发布条件。每例按下一根开盘至第 5 根收盘评价。三个已知事件存在样本选择偏差，不能证明预测能力。",
+  "passed": false,
+  "mode": "deepseek",
+  "baseline": [
+    {
+      "symbol": "GOLD",
+      "samples": 127,
+      "trades": 9,
+      "wins": 2,
+      "sumNet": -0.08308052728339776,
+      "picks": [
+        {
+          "cutoff": "2026-06-05",
+          "direction": "long",
+          "net": -0.02845847388895273,
+          "raw": -0.026458473888952727
+        },
+        {
+          "cutoff": "2026-06-23",
+          "direction": "long",
+          "net": -0.024154963680387387,
+          "raw": -0.022154963680387385
+        },
+        {
+          "cutoff": "2026-08-13",
+          "direction": "long",
+          "net": 0.035021845606011626,
+          "raw": 0.03702184560601163
+        },
+        {
+          "cutoff": "2026-08-26",
+          "direction": "long",
+          "net": -0.05262363491263444,
+          "raw": -0.05062363491263444
+        },
+        {
+          "cutoff": "2026-09-28",
+          "direction": "long",
+          "net": -0.00038565170150150867,
+          "raw": 0.0016143482984984914
+        },
+        {
+          "cutoff": "2026-10-22",
+          "direction": "long",
+          "net": -0.004671824491263464,
+          "raw": -0.0026718244912634637
+        },
+        {
+          "cutoff": "2026-10-30",
+          "direction": "long",
+          "net": 0.045532108571658014,
+          "raw": 0.047532108571658016
+        },
+        {
+          "cutoff": "2026-11-12",
+          "direction": "long",
+          "net": -0.052936071470402024,
+          "raw": -0.05093607147040202
+        },
+        {
+          "cutoff": "2026-11-19",
+          "direction": "long",
+          "net": -0.00040386131592584466,
+          "raw": 0.0015961386840741554
+        }
+      ]
+    },
+    {
+      "symbol": "BTC",
+      "samples": 183,
+      "trades": 9,
+      "wins": 3,
+      "sumNet": -0.3288963207311566,
+      "picks": [
+        {
+          "cutoff": "2026-06-01",
+          "direction": "long",
+          "net": -0.1493805085920662,
+          "raw": -0.1473805085920662
+        },
+        {
+          "cutoff": "2026-06-24",
+          "direction": "long",
+          "net": -0.015389272733226432,
+          "raw": -0.013389272733226432
+        },
+        {
+          "cutoff": "2026-08-19",
+          "direction": "short",
+          "net": -0.14129473779249024,
+          "raw": 0.13929473779249024
+        },
+        {
+          "cutoff": "2026-09-15",
+          "direction": "long",
+          "net": 0.07115166949392737,
+          "raw": 0.07315166949392737
+        },
+        {
+          "cutoff": "2026-09-21",
+          "direction": "short",
+          "net": 0.02324716863920917,
+          "raw": -0.025247168639209172
+        },
+        {
+          "cutoff": "2026-10-08",
+          "direction": "long",
+          "net": 0.01530229763611657,
+          "raw": 0.01730229763611657
+        },
+        {
+          "cutoff": "2026-10-29",
+          "direction": "long",
+          "net": -0.0088985377838644,
+          "raw": -0.0068985377838644
+        },
+        {
+          "cutoff": "2026-11-12",
+          "direction": "long",
+          "net": -0.09313699972012313,
+          "raw": -0.09113699972012312
+        },
+        {
+          "cutoff": "2026-11-18",
+          "direction": "long",
+          "net": -0.03049739987863931,
+          "raw": -0.028497399878639307
+        }
+      ]
+    },
+    {
+      "symbol": "3690.HK",
+      "samples": 127,
+      "trades": 19,
+      "wins": 8,
+      "sumNet": -0.006494684698009621,
+      "picks": [
+        {
+          "cutoff": "2026-06-11",
+          "direction": "long",
+          "net": -0.08266575602368065,
+          "raw": -0.08066575602368065
+        },
+        {
+          "cutoff": "2026-06-18",
+          "direction": "short",
+          "net": 0.10811076571016032,
+          "raw": -0.11011076571016032
+        },
+        {
+          "cutoff": "2026-06-26",
+          "direction": "short",
+          "net": -0.12906762328183752,
+          "raw": 0.12706762328183752
+        },
+        {
+          "cutoff": "2026-07-07",
+          "direction": "short",
+          "net": -0.01934102120207304,
+          "raw": 0.017341021202073037
+        },
+        {
+          "cutoff": "2026-07-14",
+          "direction": "long",
+          "net": 0.07716403092576885,
+          "raw": 0.07916403092576885
+        },
+        {
+          "cutoff": "2026-07-22",
+          "direction": "long",
+          "net": 0.09943197721305697,
+          "raw": 0.10143197721305697
+        },
+        {
+          "cutoff": "2026-08-05",
+          "direction": "long",
+          "net": -0.015985965196826935,
+          "raw": -0.013985965196826933
+        },
+        {
+          "cutoff": "2026-08-12",
+          "direction": "long",
+          "net": -0.04118317309218611,
+          "raw": -0.03918317309218611
+        },
+        {
+          "cutoff": "2026-08-21",
+          "direction": "short",
+          "net": 0.06313873855832419,
+          "raw": -0.0651387385583242
+        },
+        {
+          "cutoff": "2026-08-28",
+          "direction": "short",
+          "net": -0.030949064066750687,
+          "raw": 0.028949064066750685
+        },
+        {
+          "cutoff": "2026-09-07",
+          "direction": "long",
+          "net": -0.05678587393607659,
+          "raw": -0.05478587393607659
+        },
+        {
+          "cutoff": "2026-09-14",
+          "direction": "short",
+          "net": 0.02431578947368418,
+          "raw": -0.02631578947368418
+        },
+        {
+          "cutoff": "2026-09-22",
+          "direction": "short",
+          "net": 0.03227004941170519,
+          "raw": -0.034270049411705195
+        },
+        {
+          "cutoff": "2026-09-29",
+          "direction": "short",
+          "net": -0.004142878941127302,
+          "raw": 0.002142878941127302
+        },
+        {
+          "cutoff": "2026-10-08",
+          "direction": "short",
+          "net": -0.08605170405709517,
+          "raw": 0.08405170405709517
+        },
+        {
+          "cutoff": "2026-10-22",
+          "direction": "long",
+          "net": -0.049488017965254705,
+          "raw": -0.0474880179652547
+        },
+        {
+          "cutoff": "2026-11-05",
+          "direction": "short",
+          "net": 0.0748245853677979,
+          "raw": -0.0768245853677979
+        },
+        {
+          "cutoff": "2026-11-13",
+          "direction": "short",
+          "net": 0.0607201851958985,
+          "raw": -0.0627201851958985
+        },
+        {
+          "cutoff": "2026-11-20",
+          "direction": "short",
+          "net": -0.030809728791497015,
+          "raw": 0.028809728791497013
+        }
+      ]
+    },
+    {
+      "symbol": "0100.HK",
+      "samples": 127,
+      "trades": 18,
+      "wins": 12,
+      "sumNet": 0.7396607882093932,
+      "picks": [
+        {
+          "cutoff": "2026-06-02",
+          "direction": "short",
+          "net": 0.2996541445165648,
+          "raw": -0.3016541445165648
+        },
+        {
+          "cutoff": "2026-06-09",
+          "direction": "short",
+          "net": 0.08480404437504585,
+          "raw": -0.08680404437504585
+        },
+        {
+          "cutoff": "2026-06-16",
+          "direction": "short",
+          "net": -0.17835469483624533,
+          "raw": 0.17635469483624533
+        },
+        {
+          "cutoff": "2026-06-26",
+          "direction": "short",
+          "net": 0.20038095238095233,
+          "raw": -0.20238095238095233
+        },
+        {
+          "cutoff": "2026-07-06",
+          "direction": "short",
+          "net": 0.3172660363806862,
+          "raw": -0.3192660363806862
+        },
+        {
+          "cutoff": "2026-07-13",
+          "direction": "short",
+          "net": 0.11867394928717967,
+          "raw": -0.12067394928717967
+        },
+        {
+          "cutoff": "2026-07-22",
+          "direction": "short",
+          "net": -0.05442337420128118,
+          "raw": 0.05242337420128118
+        },
+        {
+          "cutoff": "2026-08-06",
+          "direction": "short",
+          "net": -0.30761323570387367,
+          "raw": 0.30561323570387366
+        },
+        {
+          "cutoff": "2026-08-13",
+          "direction": "short",
+          "net": 0.20210257975260415,
+          "raw": -0.20410257975260415
+        },
+        {
+          "cutoff": "2026-08-26",
+          "direction": "long",
+          "net": 0.0753585097594831,
+          "raw": 0.07735850975948311
+        },
+        {
+          "cutoff": "2026-09-11",
+          "direction": "short",
+          "net": -0.19023529411764706,
+          "raw": 0.18823529411764706
+        },
+        {
+          "cutoff": "2026-09-24",
+          "direction": "long",
+          "net": -0.13174909300445226,
+          "raw": -0.12974909300445225
+        },
+        {
+          "cutoff": "2026-10-02",
+          "direction": "short",
+          "net": 0.12073477214662687,
+          "raw": -0.12273477214662687
+        },
+        {
+          "cutoff": "2026-10-09",
+          "direction": "short",
+          "net": 0.14307039388020837,
+          "raw": -0.14507039388020837
+        },
+        {
+          "cutoff": "2026-10-16",
+          "direction": "short",
+          "net": 0.06897112180438691,
+          "raw": -0.07097112180438692
+        },
+        {
+          "cutoff": "2026-10-30",
+          "direction": "short",
+          "net": 0.05831362977043064,
+          "raw": -0.06031362977043064
+        },
+        {
+          "cutoff": "2026-11-16",
+          "direction": "long",
+          "net": -0.1328333079020182,
+          "raw": -0.1308333079020182
+        },
+        {
+          "cutoff": "2026-11-23",
+          "direction": "short",
+          "net": 0.045539653920741996,
+          "raw": -0.047539653920742
+        }
+      ]
+    },
+    {
+      "symbol": "PEPE",
+      "samples": 183,
+      "trades": 22,
+      "wins": 11,
+      "sumNet": -0.23685923210671167,
+      "picks": [
+        {
+          "cutoff": "2026-06-02",
+          "direction": "long",
+          "net": -0.10135897435897434,
+          "raw": -0.09935897435897434
+        },
+        {
+          "cutoff": "2026-06-07",
+          "direction": "short",
+          "net": 0.0015460992907800914,
+          "raw": -0.0035460992907800915
+        },
+        {
+          "cutoff": "2026-06-18",
+          "direction": "long",
+          "net": -0.054631578947368364,
+          "raw": -0.05263157894736836
+        },
+        {
+          "cutoff": "2026-06-24",
+          "direction": "short",
+          "net": 0.06886614173228345,
+          "raw": -0.07086614173228345
+        },
+        {
+          "cutoff": "2026-06-29",
+          "direction": "short",
+          "net": -0.16370212765957448,
+          "raw": 0.16170212765957448
+        },
+        {
+          "cutoff": "2026-07-09",
+          "direction": "long",
+          "net": 0.07462835249042143,
+          "raw": 0.07662835249042144
+        },
+        {
+          "cutoff": "2026-07-18",
+          "direction": "long",
+          "net": 0.012545454545454639,
+          "raw": 0.014545454545454639
+        },
+        {
+          "cutoff": "2026-07-23",
+          "direction": "long",
+          "net": 0.0015842293906809263,
+          "raw": 0.0035842293906809264
+        },
+        {
+          "cutoff": "2026-07-28",
+          "direction": "long",
+          "net": 0.03358718861209953,
+          "raw": 0.03558718861209953
+        },
+        {
+          "cutoff": "2026-08-04",
+          "direction": "long",
+          "net": -0.002,
+          "raw": 0.0
+        },
+        {
+          "cutoff": "2026-08-09",
+          "direction": "long",
+          "net": -0.07491666666666674,
+          "raw": -0.07291666666666674
+        },
+        {
+          "cutoff": "2026-08-14",
+          "direction": "short",
+          "net": -0.07690636704119869,
+          "raw": 0.07490636704119868
+        },
+        {
+          "cutoff": "2026-09-08",
+          "direction": "long",
+          "net": -0.08123497267759572,
+          "raw": -0.07923497267759572
+        },
+        {
+          "cutoff": "2026-09-13",
+          "direction": "short",
+          "net": -0.13553115727002973,
+          "raw": 0.13353115727002973
+        },
+        {
+          "cutoff": "2026-10-03",
+          "direction": "long",
+          "net": -0.11336890951276113,
+          "raw": -0.11136890951276113
+        },
+        {
+          "cutoff": "2026-10-08",
+          "direction": "short",
+          "net": -0.0986057441253263,
+          "raw": 0.0966057441253263
+        },
+        {
+          "cutoff": "2026-10-16",
+          "direction": "long",
+          "net": 0.14688337468982615,
+          "raw": 0.14888337468982615
+        },
+        {
+          "cutoff": "2026-10-25",
+          "direction": "long",
+          "net": 0.1495151515151516,
+          "raw": 0.1515151515151516
+        },
+        {
+          "cutoff": "2026-11-07",
+          "direction": "long",
+          "net": -0.06976180698151957,
+          "raw": -0.06776180698151957
+        },
+        {
+          "cutoff": "2026-11-13",
+          "direction": "short",
+          "net": 0.14765986394557828,
+          "raw": -0.1496598639455783
+        },
+        {
+          "cutoff": "2026-11-18",
+          "direction": "short",
+          "net": 0.08576595744680848,
+          "raw": -0.08776595744680848
+        },
+        {
+          "cutoff": "2026-11-23",
+          "direction": "short",
+          "net": 0.012577259475218818,
+          "raw": -0.014577259475218818
+        }
+      ]
+    },
+    {
+      "symbol": "MU",
+      "samples": 127,
+      "trades": 15,
+      "wins": 7,
+      "sumNet": -0.10618693760105258,
+      "picks": [
+        {
+          "cutoff": "2026-06-05",
+          "direction": "long",
+          "net": 0.04419135741112634,
+          "raw": 0.046191357411126344
+        },
+        {
+          "cutoff": "2026-07-01",
+          "direction": "long",
+          "net": -0.049873245656805065,
+          "raw": -0.047873245656805063
+        },
+        {
+          "cutoff": "2026-07-22",
+          "direction": "long",
+          "net": -0.24415233220229926,
+          "raw": -0.24215233220229926
+        },
+        {
+          "cutoff": "2026-07-29",
+          "direction": "long",
+          "net": 0.12414416867785483,
+          "raw": 0.12614416867785483
+        },
+        {
+          "cutoff": "2026-08-06",
+          "direction": "long",
+          "net": 0.049162065906352526,
+          "raw": 0.05116206590635253
+        },
+        {
+          "cutoff": "2026-08-19",
+          "direction": "long",
+          "net": 0.0016256453011527245,
+          "raw": 0.0036256453011527245
+        },
+        {
+          "cutoff": "2026-08-26",
+          "direction": "long",
+          "net": -0.013302874391579842,
+          "raw": -0.011302874391579842
+        },
+        {
+          "cutoff": "2026-09-02",
+          "direction": "long",
+          "net": 0.019423122942939353,
+          "raw": 0.021423122942939354
+        },
+        {
+          "cutoff": "2026-09-11",
+          "direction": "long",
+          "net": 0.11915487891861676,
+          "raw": 0.12115487891861676
+        },
+        {
+          "cutoff": "2026-09-25",
+          "direction": "long",
+          "net": -0.0030129982342585997,
+          "raw": -0.0010129982342585997
+        },
+        {
+          "cutoff": "2026-10-02",
+          "direction": "long",
+          "net": -0.040030113368768605,
+          "raw": -0.0380301133687686
+        },
+        {
+          "cutoff": "2026-10-13",
+          "direction": "long",
+          "net": -0.043185146309412614,
+          "raw": -0.04118514630941261
+        },
+        {
+          "cutoff": "2026-10-22",
+          "direction": "long",
+          "net": 0.0814754471675232,
+          "raw": 0.0834754471675232
+        },
+        {
+          "cutoff": "2026-11-02",
+          "direction": "long",
+          "net": -0.14943056916438835,
+          "raw": -0.14743056916438835
+        },
+        {
+          "cutoff": "2026-11-20",
+          "direction": "long",
+          "net": -0.00237634459910596,
+          "raw": -0.00037634459910595996
+        }
+      ]
+    },
+    {
+      "symbol": "QQQ",
+      "samples": 127,
+      "trades": 17,
+      "wins": 5,
+      "sumNet": -0.18355334435429593,
+      "picks": [
+        {
+          "cutoff": "2026-06-04",
+          "direction": "long",
+          "net": -0.01972457398663008,
+          "raw": -0.017724573986630077
+        },
+        {
+          "cutoff": "2026-07-06",
+          "direction": "long",
+          "net": -0.005402541039150497,
+          "raw": -0.0034025410391504973
+        },
+        {
+          "cutoff": "2026-07-14",
+          "direction": "long",
+          "net": -0.022556752620966125,
+          "raw": -0.020556752620966123
+        },
+        {
+          "cutoff": "2026-07-22",
+          "direction": "long",
+          "net": -0.04941820325014168,
+          "raw": -0.04741820325014168
+        },
+        {
+          "cutoff": "2026-07-29",
+          "direction": "long",
+          "net": 0.06104460461745487,
+          "raw": 0.06304460461745487
+        },
+        {
+          "cutoff": "2026-08-11",
+          "direction": "long",
+          "net": -0.015162247757162904,
+          "raw": -0.013162247757162904
+        },
+        {
+          "cutoff": "2026-08-25",
+          "direction": "long",
+          "net": -0.0030868826319256897,
+          "raw": -0.0010868826319256897
+        },
+        {
+          "cutoff": "2026-09-11",
+          "direction": "long",
+          "net": 0.02376314770719201,
+          "raw": 0.025763147707192013
+        },
+        {
+          "cutoff": "2026-09-21",
+          "direction": "short",
+          "net": 0.004005494465666783,
+          "raw": -0.006005494465666783
+        },
+        {
+          "cutoff": "2026-09-30",
+          "direction": "long",
+          "net": 0.01849800070429919,
+          "raw": 0.02049800070429919
+        },
+        {
+          "cutoff": "2026-10-09",
+          "direction": "long",
+          "net": -0.05520867894534209,
+          "raw": -0.05320867894534209
+        },
+        {
+          "cutoff": "2026-10-16",
+          "direction": "long",
+          "net": -0.023136395057204773,
+          "raw": -0.02113639505720477
+        },
+        {
+          "cutoff": "2026-10-27",
+          "direction": "long",
+          "net": -0.05563747180331191,
+          "raw": -0.05363747180331191
+        },
+        {
+          "cutoff": "2026-11-03",
+          "direction": "long",
+          "net": -0.021856750948667902,
+          "raw": -0.0198567509486679
+        },
+        {
+          "cutoff": "2026-11-11",
+          "direction": "long",
+          "net": -0.032588542648395724,
+          "raw": -0.030588542648395722
+        },
+        {
+          "cutoff": "2026-11-19",
+          "direction": "long",
+          "net": 0.017018788535701823,
+          "raw": 0.019018788535701825
+        },
+        {
+          "cutoff": "2026-11-27",
+          "direction": "long",
+          "net": -0.0041043396957112215,
+          "raw": -0.0021043396957112215
+        }
+      ]
+    },
+    {
+      "symbol": "AAPL",
+      "samples": 127,
+      "trades": 17,
+      "wins": 9,
+      "sumNet": 0.11777142552764443,
+      "picks": [
+        {
+          "cutoff": "2026-06-02",
+          "direction": "long",
+          "net": -0.07721167939932294,
+          "raw": -0.07521167939932294
+        },
+        {
+          "cutoff": "2026-06-09",
+          "direction": "long",
+          "net": 0.02723574425777442,
+          "raw": 0.02923574425777442
+        },
+        {
+          "cutoff": "2026-06-17",
+          "direction": "long",
+          "net": -0.0790185253204494,
+          "raw": -0.0770185253204494
+        },
+        {
+          "cutoff": "2026-06-25",
+          "direction": "long",
+          "net": 0.12029092684659082,
+          "raw": 0.12229092684659082
+        },
+        {
+          "cutoff": "2026-07-10",
+          "direction": "long",
+          "net": 0.05074115765609366,
+          "raw": 0.05274115765609366
+        },
+        {
+          "cutoff": "2026-07-22",
+          "direction": "long",
+          "net": 0.04916088301683974,
+          "raw": 0.05116088301683974
+        },
+        {
+          "cutoff": "2026-07-31",
+          "direction": "long",
+          "net": 0.010113186131703202,
+          "raw": 0.012113186131703202
+        },
+        {
+          "cutoff": "2026-08-07",
+          "direction": "long",
+          "net": -0.004933200586222373,
+          "raw": -0.002933200586222373
+        },
+        {
+          "cutoff": "2026-08-14",
+          "direction": "short",
+          "net": -0.012254448698804541,
+          "raw": 0.010254448698804541
+        },
+        {
+          "cutoff": "2026-08-26",
+          "direction": "long",
+          "net": 0.04440155926110023,
+          "raw": 0.046401559261100234
+        },
+        {
+          "cutoff": "2026-09-08",
+          "direction": "long",
+          "net": 0.04823933118049406,
+          "raw": 0.05023933118049406
+        },
+        {
+          "cutoff": "2026-09-17",
+          "direction": "long",
+          "net": -0.007889113115351452,
+          "raw": -0.005889113115351452
+        },
+        {
+          "cutoff": "2026-09-24",
+          "direction": "long",
+          "net": -0.019021786320834733,
+          "raw": -0.01702178632083473
+        },
+        {
+          "cutoff": "2026-10-27",
+          "direction": "long",
+          "net": -0.04529533883861325,
+          "raw": -0.04329533883861325
+        },
+        {
+          "cutoff": "2026-11-03",
+          "direction": "long",
+          "net": 0.018317950325242638,
+          "raw": 0.02031795032524264
+        },
+        {
+          "cutoff": "2026-11-17",
+          "direction": "long",
+          "net": 0.004052181815186408,
+          "raw": 0.006052181815186408
+        },
+        {
+          "cutoff": "2026-11-24",
+          "direction": "long",
+          "net": -0.009157402683782066,
+          "raw": -0.007157402683782066
+        }
+      ]
+    },
+    {
+      "symbol": "KO",
+      "samples": 127,
+      "trades": 11,
+      "wins": 5,
+      "sumNet": 0.035986835797833364,
+      "picks": [
+        {
+          "cutoff": "2026-06-01",
+          "direction": "long",
+          "net": 0.006367186677111338,
+          "raw": 0.008367186677111338
+        },
+        {
+          "cutoff": "2026-06-15",
+          "direction": "long",
+          "net": -0.012351250172401794,
+          "raw": -0.010351250172401794
+        },
+        {
+          "cutoff": "2026-06-26",
+          "direction": "short",
+          "net": -0.003569446463168145,
+          "raw": 0.0015694464631681448
+        },
+        {
+          "cutoff": "2026-07-13",
+          "direction": "long",
+          "net": -0.026355417214677268,
+          "raw": -0.024355417214677266
+        },
+        {
+          "cutoff": "2026-07-28",
+          "direction": "short",
+          "net": 0.021575904470515272,
+          "raw": -0.023575904470515274
+        },
+        {
+          "cutoff": "2026-08-27",
+          "direction": "long",
+          "net": -0.00648381941468412,
+          "raw": -0.00448381941468412
+        },
+        {
+          "cutoff": "2026-09-21",
+          "direction": "long",
+          "net": -0.006794499729008472,
+          "raw": -0.004794499729008472
+        },
+        {
+          "cutoff": "2026-10-02",
+          "direction": "long",
+          "net": 0.023387215971208963,
+          "raw": 0.025387215971208965
+        },
+        {
+          "cutoff": "2026-10-30",
+          "direction": "long",
+          "net": 0.012743311493907951,
+          "raw": 0.014743311493907951
+        },
+        {
+          "cutoff": "2026-11-06",
+          "direction": "long",
+          "net": 0.0330401567602292,
+          "raw": 0.0350401567602292
+        },
+        {
+          "cutoff": "2026-11-17",
+          "direction": "long",
+          "net": -0.005572506581199564,
+          "raw": -0.0035725065811995638
+        }
+      ]
+    }
+  ],
+  "created": 1797058753
+}
