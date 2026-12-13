@@ -8,9 +8,9 @@ from concurrent.futures import ThreadPoolExecutor
 from copy import deepcopy
 from pathlib import Path
 
-from . import agents, crowd, harness, probe, replay
-from .model import ASSETS, ROOT, execute, fallback, reset_if_due, weight
-from .runtime import observed, valid_items, warmup
+from . import agents, crowd, harness, probe, replay, watch
+from .model import ASSETS, ROOT, execute, fallback, judge, reset_if_due, weight
+from .runtime import observed, valid_items, warmup, withdrawals
 
 PERIODS = (
     ("BTC", "2026-06-26", "2026-06-30", "无人问津"),
@@ -21,11 +21,22 @@ PERIODS = (
 )
 
 
-def walk(symbol, bars, items=(), *, samples=(), pending=None, enhanced=False):
+def walk(
+    symbol,
+    bars,
+    items=(),
+    *,
+    samples=(),
+    pending=None,
+    enhanced=False,
+    dynamic=False,
+    with_verdict=False,
+    begin="2026-06-01",
+):
     rows = observed([b for b in bars if b["complete"]])
     if any(a["ts"] >= b["ts"] or a["date"] >= b["date"] for a, b in zip(rows, rows[1:])):
         raise ValueError("日线乱序或重复")
-    start = next((i for i, r in enumerate(rows) if r["date"] >= "2026-06-01"), len(rows))
+    start = next((i for i, r in enumerate(rows) if r["date"] >= begin), len(rows))
     if start == len(rows):
         return []
     group = replay.panel(symbol)
@@ -38,10 +49,22 @@ def walk(symbol, bars, items=(), *, samples=(), pending=None, enhanced=False):
         links = valid_items(items, ASSETS[symbol][2], ts, symbol)
         votes = []
         explored = []
+        due = sleeping = paused = absent = 0
         for p in group:
             a = accounts[p["id"]]
             if ts - a["updated"] < p["minutes"] * 60:
                 continue
+            due += 1
+            if dynamic:
+                if symbol not in watch.before(p, a, ts):
+                    state = a["watch"]
+                    if state["restUntil"] > ts:
+                        sleeping += 1
+                    elif state["states"][symbol]["state"] == "removed":
+                        absent += 1
+                    else:
+                        paused += 1
+                    continue
             reset_if_due(p, a, prices, ts)
             if pending is not None and x["date"] in samples:
                 prompt = agents.trader_prompt(
@@ -54,9 +77,21 @@ def walk(symbol, bars, items=(), *, samples=(), pending=None, enhanced=False):
             votes.append(vote)
             if enhanced:
                 explored.append(crowd.explore(vote, x))
+            if dynamic:
+                watch.after(p, a, explored[-1] if enhanced else vote)
         rally = crowd.post_rally(rows[max(0, i - 59) : i + 1])
         original = crowd.measure(votes, ts, rally=rally, window=0)
         rule = crowd.measure(explored, ts, rally=rally, window=0) if enhanced else original
+        if dynamic:
+            exits = withdrawals(group, accounts, symbol, ts, "rules")
+            rule = crowd.measure(
+                explored if enhanced else votes,
+                ts,
+                rally=rally,
+                window=0,
+                removed=exits,
+                roster=len(group),
+            )
         prev = rows[i - 1]["ts"] if i else ts - 86400
         result.append(
             dict(
@@ -73,6 +108,26 @@ def walk(symbol, bars, items=(), *, samples=(), pending=None, enhanced=False):
                 model=None,
             )
         )
+        if with_verdict:
+            result[-1]["verdict"] = judge(
+                explored if enhanced else votes,
+                x,
+                ts,
+                rally=rally,
+                removed=exits if dynamic else (),
+                roster=len(group) if dynamic else None,
+            )
+        if dynamic:
+            result[-1]["dynamic"] = dict(
+                due=due,
+                opened=len(votes),
+                sleeping=sleeping,
+                snoozed=paused,
+                removed=len(exits),
+                skippedRemoved=absent,
+                roster=len(group),
+                grade=rule["grade"],
+            )
     return result
 
 
@@ -96,6 +151,11 @@ def prepare(folder, with_comments=False):
                 samples.add(dates[(len(dates) - 1) // 2])
             samples.add(dates[-1])
         stream = walk(s, bars, items, samples=samples, pending=work, enhanced=True)
+        separate = walk(s, bars, items, enhanced=True, dynamic=True)
+        for item, other in zip(stream, separate, strict=True):
+            if item["date"] != other["date"]:
+                raise ValueError("动态与静态交易日不一致")
+            item["dynamic"] = other["dynamic"]
         if with_comments:
             from . import activity
 

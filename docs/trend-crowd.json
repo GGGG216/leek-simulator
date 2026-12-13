@@ -1,0 +1,2265 @@
+{
+  "status": {
+    "ok": 100,
+    "missingText": 17,
+    "error": 3
+  },
+  "periods": [
+    {
+      "symbol": "BTC",
+      "start": "2026-10-05",
+      "end": "2026-12-06",
+      "label": "九周连阴",
+      "price": {
+        "up": 4,
+        "flat": 6,
+        "down": 53
+      },
+      "newsDays": 11,
+      "freshReplies": 0,
+      "dynamic": {
+        "days": 63,
+        "phases": {
+          "上涨后磨盘": 2,
+          "观察中": 42,
+          "阴跌": 10,
+          "极端恐惧": 2,
+          "无人问津": 7
+        },
+        "context": {
+          "same": 12,
+          "wait": 42,
+          "opposite": 9
+        },
+        "side": {
+          "long": 11,
+          "wait": 42,
+          "short": 10
+        },
+        "dipQualified": 11,
+        "runs": [
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-10-05",
+            "days": 2,
+            "end": "2026-10-06"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-10-25",
+            "days": 1,
+            "end": "2026-10-25"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-10-29",
+            "days": 1,
+            "end": "2026-10-29"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-02",
+            "days": 1,
+            "end": "2026-11-02"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-06",
+            "days": 1,
+            "end": "2026-11-06"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-08",
+            "days": 1,
+            "end": "2026-11-08"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-10",
+            "days": 1,
+            "end": "2026-11-10"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-12",
+            "days": 1,
+            "end": "2026-11-12"
+          },
+          {
+            "phase": "极端恐惧",
+            "start": "2026-11-13",
+            "days": 1,
+            "end": "2026-11-13"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-14",
+            "days": 1,
+            "end": "2026-11-14"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-20",
+            "days": 1,
+            "end": "2026-11-20"
+          },
+          {
+            "phase": "极端恐惧",
+            "start": "2026-11-21",
+            "days": 1,
+            "end": "2026-11-21"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-24",
+            "days": 1,
+            "end": "2026-11-24"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-11-30",
+            "days": 7,
+            "end": "2026-12-06"
+          }
+        ]
+      },
+      "noNews": {
+        "days": 63,
+        "phases": {
+          "上涨后磨盘": 2,
+          "观察中": 45,
+          "阴跌": 12,
+          "极端恐惧": 3,
+          "无人问津": 1
+        },
+        "context": {
+          "same": 13,
+          "wait": 45,
+          "flat": 1,
+          "opposite": 4
+        },
+        "side": {
+          "long": 6,
+          "wait": 45,
+          "short": 12
+        },
+        "dipQualified": 14,
+        "runs": [
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-10-05",
+            "days": 2,
+            "end": "2026-10-06"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-10-12",
+            "days": 1,
+            "end": "2026-10-12"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-10-25",
+            "days": 1,
+            "end": "2026-10-25"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-10-29",
+            "days": 1,
+            "end": "2026-10-29"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-02",
+            "days": 1,
+            "end": "2026-11-02"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-06",
+            "days": 1,
+            "end": "2026-11-06"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-08",
+            "days": 1,
+            "end": "2026-11-08"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-10",
+            "days": 1,
+            "end": "2026-11-10"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-12",
+            "days": 1,
+            "end": "2026-11-12"
+          },
+          {
+            "phase": "极端恐惧",
+            "start": "2026-11-13",
+            "days": 1,
+            "end": "2026-11-13"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-14",
+            "days": 1,
+            "end": "2026-11-14"
+          },
+          {
+            "phase": "极端恐惧",
+            "start": "2026-11-16",
+            "days": 1,
+            "end": "2026-11-16"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-20",
+            "days": 1,
+            "end": "2026-11-20"
+          },
+          {
+            "phase": "极端恐惧",
+            "start": "2026-11-21",
+            "days": 1,
+            "end": "2026-11-21"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-24",
+            "days": 1,
+            "end": "2026-11-24"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-12-05",
+            "days": 1,
+            "end": "2026-12-05"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-12-06",
+            "days": 1,
+            "end": "2026-12-06"
+          }
+        ]
+      },
+      "model": {
+        "days": 0,
+        "phases": {},
+        "context": {},
+        "side": {},
+        "dipQualified": 0,
+        "samples": []
+      },
+      "daily": [
+        {
+          "date": "2026-10-05",
+          "price": "上行确认",
+          "direction": "up",
+          "phase": "上涨后磨盘",
+          "level": "中",
+          "side": "long",
+          "context": "same",
+          "score": 68.0,
+          "candidates": {
+            "上涨后磨盘": 68.0
+          },
+          "sample": 10,
+          "newLost": 0,
+          "removed": 5,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 8,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-06",
+          "price": "上涨后整理",
+          "direction": "up",
+          "phase": "上涨后磨盘",
+          "level": "中",
+          "side": "long",
+          "context": "same",
+          "score": 77.2,
+          "candidates": {
+            "上涨后磨盘": 77.2
+          },
+          "sample": 9,
+          "newLost": 0,
+          "removed": 5,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 8,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-07",
+          "price": "上行中回撤",
+          "direction": "up",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 11,
+          "newLost": 0,
+          "removed": 4,
+          "dipBuyers": 2,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 8,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-08",
+          "price": "上行中回撤",
+          "direction": "up",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 3,
+          "dipAdds": 3,
+          "dipQualified": false,
+          "news": 7,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-09",
+          "price": "短线回落",
+          "direction": "flat",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 13,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 6,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-10",
+          "price": "区间震荡",
+          "direction": "flat",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 2,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 6,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-11",
+          "price": "下跌后整理",
+          "direction": "flat",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 14,
+          "newLost": 2,
+          "removed": 1,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 6,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-12",
+          "price": "下跌后整理",
+          "direction": "flat",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 4,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-13",
+          "price": "下跌后整理",
+          "direction": "flat",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 13,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 4,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-14",
+          "price": "下跌后整理",
+          "direction": "flat",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 3,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-15",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 14,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 1,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-16",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 2,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-17",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 2,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-18",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 4,
+          "removed": 1,
+          "dipBuyers": 2,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-19",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 2,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-20",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 10,
+          "newLost": 2,
+          "removed": 1,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-21",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 10,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-22",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 3,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-23",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 13,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-24",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 13,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-25",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 75,
+          "candidates": {
+            "阴跌": 75
+          },
+          "sample": 13,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 3,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-26",
+          "price": "窄幅整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-27",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 13,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 2,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-28",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-29",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 73,
+          "candidates": {
+            "阴跌": 73
+          },
+          "sample": 11,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 4,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-30",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 11,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-10-31",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 14,
+          "newLost": 2,
+          "removed": 0,
+          "dipBuyers": 4,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-01",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 14,
+          "newLost": 2,
+          "removed": 0,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-02",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 73,
+          "candidates": {
+            "阴跌": 73
+          },
+          "sample": 13,
+          "newLost": 0,
+          "removed": 0,
+          "dipBuyers": 4,
+          "dipAdds": 3,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-03",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 9,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-04",
+          "price": "下行放缓",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 11,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 0,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-05",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-06",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 69,
+          "candidates": {
+            "阴跌": 69
+          },
+          "sample": 13,
+          "newLost": 2,
+          "removed": 2,
+          "dipBuyers": 4,
+          "dipAdds": 2,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-07",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 11,
+          "newLost": 1,
+          "removed": 3,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-08",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 71,
+          "candidates": {
+            "阴跌": 71
+          },
+          "sample": 12,
+          "newLost": 1,
+          "removed": 3,
+          "dipBuyers": 4,
+          "dipAdds": 3,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-09",
+          "price": "窄幅整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 10,
+          "newLost": 0,
+          "removed": 3,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-10",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 74,
+          "candidates": {
+            "阴跌": 74
+          },
+          "sample": 10,
+          "newLost": 0,
+          "removed": 3,
+          "dipBuyers": 4,
+          "dipAdds": 2,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-11",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 11,
+          "newLost": 1,
+          "removed": 3,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-12",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 75,
+          "candidates": {
+            "阴跌": 75
+          },
+          "sample": 12,
+          "newLost": 1,
+          "removed": 3,
+          "dipBuyers": 4,
+          "dipAdds": 4,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-13",
+          "price": "下行加速",
+          "direction": "down",
+          "phase": "极端恐惧",
+          "level": "中",
+          "side": "long",
+          "context": "opposite",
+          "score": 69.6,
+          "candidates": {
+            "极端恐惧": 69.6
+          },
+          "sample": 12,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-14",
+          "price": "下行加速",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 73,
+          "candidates": {
+            "阴跌": 73
+          },
+          "sample": 13,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 4,
+          "dipAdds": 4,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-15",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-16",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 14,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-17",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-18",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 14,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 3,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-19",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 13,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-20",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 77,
+          "candidates": {
+            "阴跌": 77
+          },
+          "sample": 12,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 3,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-21",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "极端恐惧",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 56.9,
+          "candidates": {
+            "极端恐惧": 56.9
+          },
+          "sample": 13,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-22",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 14,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-23",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 13,
+          "newLost": 1,
+          "removed": 1,
+          "dipBuyers": 3,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-24",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "阴跌",
+          "level": "中",
+          "side": "short",
+          "context": "same",
+          "score": 70,
+          "candidates": {
+            "阴跌": 70
+          },
+          "sample": 10,
+          "newLost": 0,
+          "removed": 1,
+          "dipBuyers": 4,
+          "dipAdds": 4,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-25",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 8,
+          "newLost": 0,
+          "removed": 2,
+          "dipBuyers": 2,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-26",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 11,
+          "newLost": 4,
+          "removed": 2,
+          "dipBuyers": 2,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-27",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 12,
+          "newLost": 2,
+          "removed": 2,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-28",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {
+            "阴跌": 67,
+            "无人问津": 53.3
+          },
+          "sample": 11,
+          "newLost": 4,
+          "removed": 4,
+          "dipBuyers": 4,
+          "dipAdds": 4,
+          "dipQualified": true,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-29",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "观察中",
+          "level": "无",
+          "side": "wait",
+          "context": "wait",
+          "score": null,
+          "candidates": {},
+          "sample": 7,
+          "newLost": 0,
+          "removed": 6,
+          "dipBuyers": 3,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-11-30",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "无人问津",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 46.7,
+          "candidates": {
+            "无人问津": 46.7
+          },
+          "sample": 8,
+          "newLost": 1,
+          "removed": 6,
+          "dipBuyers": 4,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-12-01",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "无人问津",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 46.7,
+          "candidates": {
+            "无人问津": 46.7
+          },
+          "sample": 7,
+          "newLost": 1,
+          "removed": 6,
+          "dipBuyers": 3,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-12-02",
+          "price": "下跌后整理",
+          "direction": "down",
+          "phase": "无人问津",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 46.7,
+          "candidates": {
+            "无人问津": 46.7
+          },
+          "sample": 8,
+          "newLost": 0,
+          "removed": 7,
+          "dipBuyers": 4,
+          "dipAdds": 1,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-12-03",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "无人问津",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 46.7,
+          "candidates": {
+            "无人问津": 46.7
+          },
+          "sample": 7,
+          "newLost": 0,
+          "removed": 7,
+          "dipBuyers": 3,
+          "dipAdds": 2,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-12-04",
+          "price": "下行加速",
+          "direction": "down",
+          "phase": "无人问津",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 46.7,
+          "candidates": {
+            "无人问津": 46.7
+          },
+          "sample": 8,
+          "newLost": 0,
+          "removed": 7,
+          "dipBuyers": 4,
+          "dipAdds": 4,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-12-05",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "无人问津",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 46.7,
+          "candidates": {
+            "无人问津": 46.7
+          },
+          "sample": 7,
+          "newLost": 0,
+          "removed": 7,
+          "dipBuyers": 3,
+          "dipAdds": 3,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        },
+        {
+          "date": "2026-12-06",
+          "price": "下行确认",
+          "direction": "down",
+          "phase": "无人问津",
+          "level": "弱",
+          "side": "long",
+          "context": "opposite",
+          "score": 46.7,
+          "candidates": {
+            "无人问津": 46.7
+          },
+          "sample": 8,
+          "newLost": 0,
+          "removed": 7,
+          "dipBuyers": 4,
+          "dipAdds": 0,
+          "dipQualified": false,
+          "news": 0,
+          "freshComments": 0
+        }
+      ]
+    },
+    {
+      "symbol": "BTC",
+      "start": "2026-06-26",
+      "end": "2026-06-30",
+      "label": "无人问津",
+      "price": {
+        "down": 5
+      },
+      "newsDays": 5,
+      "freshReplies": 3,
+      "dynamic": {
+        "days": 5,
+        "phases": {
+          "极端恐惧": 3,
+          "观察中": 1,
+          "阴跌": 1
+        },
+        "context": {
+          "opposite": 3,
+          "wait": 1,
+          "same": 1
+        },
+        "side": {
+          "long": 3,
+          "wait": 1,
+          "short": 1
+        },
+        "dipQualified": 1,
+        "runs": [
+          {
+            "phase": "极端恐惧",
+            "start": "2026-06-26",
+            "days": 3,
+            "end": "2026-06-28"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-06-30",
+            "days": 1,
+            "end": "2026-06-30"
+          }
+        ]
+      },
+      "noNews": {
+        "days": 5,
+        "phases": {
+          "极端恐惧": 1,
+          "观察中": 3,
+          "阴跌": 1
+        },
+        "context": {
+          "opposite": 1,
+          "wait": 3,
+          "same": 1
+        },
+        "side": {
+          "long": 1,
+          "wait": 3,
+          "short": 1
+        },
+        "dipQualified": 1,
+        "runs": [
+          {
+            "phase": "极端恐惧",
+            "start": "2026-06-26",
+            "days": 1,
+            "end": "2026-06-26"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-06-30",
+            "days": 1,
+            "end": "2026-06-30"
+          }
+        ]
+      },
+      "model": {
+        "days": 2,
+        "phases": {
+          "极端恐惧": 1,
+          "观察中": 1
+        },
+        "context": {
+          "opposite": 1,
+          "wait": 1
+        },
+        "side": {
+          "long": 1,
+          "wait": 1
+        },
+        "dipQualified": 0,
+        "samples": [
+          {
+            "date": "2026-06-28",
+            "price": "下行确认",
+            "direction": "down",
+            "phase": "极端恐惧",
+            "level": "弱",
+            "side": "long",
+            "context": "opposite",
+            "score": 57.4,
+            "candidates": {
+              "极端恐惧": 57.4
+            },
+            "sample": 11,
+            "newLost": 2,
+            "removed": 0,
+            "dipBuyers": 2,
+            "dipAdds": 2,
+            "dipQualified": false
+          },
+          {
+            "date": "2026-06-30",
+            "price": "下跌后整理",
+            "direction": "down",
+            "phase": "观察中",
+            "level": "无",
+            "side": "wait",
+            "context": "wait",
+            "score": null,
+            "candidates": {},
+            "sample": 10,
+            "newLost": 0,
+            "removed": 0,
+            "dipBuyers": 3,
+            "dipAdds": 0,
+            "dipQualified": false
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "BTC",
+      "start": "2026-07-07",
+      "end": "2026-08-17",
+      "label": "上涨后磨盘",
+      "price": {
+        "flat": 21,
+        "up": 18,
+        "down": 3
+      },
+      "newsDays": 42,
+      "freshReplies": 20,
+      "dynamic": {
+        "days": 42,
+        "phases": {
+          "观察中": 35,
+          "上涨后磨盘": 5,
+          "无人问津": 1,
+          "阴跌": 1
+        },
+        "context": {
+          "wait": 35,
+          "same": 6,
+          "opposite": 1
+        },
+        "side": {
+          "wait": 35,
+          "long": 6,
+          "short": 1
+        },
+        "dipQualified": 1,
+        "runs": [
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-14",
+            "days": 2,
+            "end": "2026-07-15"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-18",
+            "days": 1,
+            "end": "2026-07-18"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-07-19",
+            "days": 1,
+            "end": "2026-07-19"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-20",
+            "days": 1,
+            "end": "2026-07-20"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-22",
+            "days": 1,
+            "end": "2026-07-22"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-07-31",
+            "days": 1,
+            "end": "2026-07-31"
+          }
+        ]
+      },
+      "noNews": {
+        "days": 42,
+        "phases": {
+          "观察中": 34,
+          "上涨后磨盘": 5,
+          "无人问津": 2,
+          "阴跌": 1
+        },
+        "context": {
+          "wait": 34,
+          "same": 6,
+          "opposite": 1,
+          "flat": 1
+        },
+        "side": {
+          "wait": 34,
+          "long": 7,
+          "short": 1
+        },
+        "dipQualified": 1,
+        "runs": [
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-14",
+            "days": 2,
+            "end": "2026-07-15"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-18",
+            "days": 1,
+            "end": "2026-07-18"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-07-19",
+            "days": 1,
+            "end": "2026-07-19"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-20",
+            "days": 1,
+            "end": "2026-07-20"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-07-22",
+            "days": 1,
+            "end": "2026-07-22"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-07-31",
+            "days": 1,
+            "end": "2026-07-31"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-08-06",
+            "days": 1,
+            "end": "2026-08-06"
+          }
+        ]
+      },
+      "model": {
+        "days": 2,
+        "phases": {
+          "观察中": 2
+        },
+        "context": {
+          "wait": 2
+        },
+        "side": {
+          "wait": 2
+        },
+        "dipQualified": 0,
+        "samples": [
+          {
+            "date": "2026-07-27",
+            "price": "窄幅整理",
+            "direction": "up",
+            "phase": "观察中",
+            "level": "无",
+            "side": "wait",
+            "context": "wait",
+            "score": null,
+            "candidates": {},
+            "sample": 10,
+            "newLost": 2,
+            "removed": 0,
+            "dipBuyers": 1,
+            "dipAdds": 1,
+            "dipQualified": false
+          },
+          {
+            "date": "2026-08-17",
+            "price": "下行中反弹",
+            "direction": "down",
+            "phase": "观察中",
+            "level": "无",
+            "side": "wait",
+            "context": "wait",
+            "score": null,
+            "candidates": {},
+            "sample": 12,
+            "newLost": 0,
+            "removed": 0,
+            "dipBuyers": 0,
+            "dipAdds": 0,
+            "dipQualified": false
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "BTC",
+      "start": "2026-08-23",
+      "end": "2026-09-16",
+      "label": "上涨后磨盘",
+      "price": {
+        "up": 19,
+        "flat": 4,
+        "down": 2
+      },
+      "newsDays": 25,
+      "freshReplies": 14,
+      "dynamic": {
+        "days": 25,
+        "phases": {
+          "极端高潮": 1,
+          "观察中": 14,
+          "上涨后磨盘": 6,
+          "无人问津": 2,
+          "极端恐惧": 1,
+          "阴跌": 1
+        },
+        "context": {
+          "opposite": 1,
+          "wait": 14,
+          "same": 9,
+          "flat": 1
+        },
+        "side": {
+          "short": 2,
+          "wait": 14,
+          "long": 9
+        },
+        "dipQualified": 1,
+        "runs": [
+          {
+            "phase": "极端高潮",
+            "start": "2026-08-23",
+            "days": 1,
+            "end": "2026-08-23"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-08-26",
+            "days": 3,
+            "end": "2026-08-28"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-08-29",
+            "days": 1,
+            "end": "2026-08-29"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-08-31",
+            "days": 1,
+            "end": "2026-08-31"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-09-04",
+            "days": 1,
+            "end": "2026-09-04"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-09-05",
+            "days": 1,
+            "end": "2026-09-05"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-09-06",
+            "days": 1,
+            "end": "2026-09-06"
+          },
+          {
+            "phase": "极端恐惧",
+            "start": "2026-09-11",
+            "days": 1,
+            "end": "2026-09-11"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-09-15",
+            "days": 1,
+            "end": "2026-09-15"
+          }
+        ]
+      },
+      "noNews": {
+        "days": 25,
+        "phases": {
+          "观察中": 13,
+          "上涨后磨盘": 6,
+          "无人问津": 5,
+          "阴跌": 1
+        },
+        "context": {
+          "wait": 13,
+          "same": 10,
+          "flat": 2
+        },
+        "side": {
+          "wait": 13,
+          "long": 11,
+          "short": 1
+        },
+        "dipQualified": 2,
+        "runs": [
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-08-26",
+            "days": 3,
+            "end": "2026-08-28"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-08-29",
+            "days": 1,
+            "end": "2026-08-29"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-08-31",
+            "days": 1,
+            "end": "2026-08-31"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-09-02",
+            "days": 1,
+            "end": "2026-09-02"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-09-04",
+            "days": 1,
+            "end": "2026-09-04"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-09-05",
+            "days": 1,
+            "end": "2026-09-05"
+          },
+          {
+            "phase": "上涨后磨盘",
+            "start": "2026-09-06",
+            "days": 1,
+            "end": "2026-09-06"
+          },
+          {
+            "phase": "无人问津",
+            "start": "2026-09-12",
+            "days": 2,
+            "end": "2026-09-13"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-09-15",
+            "days": 1,
+            "end": "2026-09-15"
+          }
+        ]
+      },
+      "model": {
+        "days": 2,
+        "phases": {
+          "观察中": 2
+        },
+        "context": {
+          "wait": 2
+        },
+        "side": {
+          "wait": 2
+        },
+        "dipQualified": 1,
+        "samples": [
+          {
+            "date": "2026-09-04",
+            "price": "上行放缓",
+            "direction": "up",
+            "phase": "观察中",
+            "level": "无",
+            "side": "wait",
+            "context": "wait",
+            "score": null,
+            "candidates": {},
+            "sample": 12,
+            "newLost": 0,
+            "removed": 0,
+            "dipBuyers": 0,
+            "dipAdds": 0,
+            "dipQualified": false
+          },
+          {
+            "date": "2026-09-16",
+            "price": "窄幅整理",
+            "direction": "down",
+            "phase": "观察中",
+            "level": "无",
+            "side": "wait",
+            "context": "wait",
+            "score": null,
+            "candidates": {
+              "阴跌": 57,
+              "极端恐惧": 60.2
+            },
+            "sample": 13,
+            "newLost": 0,
+            "removed": 0,
+            "dipBuyers": 4,
+            "dipAdds": 2,
+            "dipQualified": true
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "0100.HK",
+      "start": "2026-11-21",
+      "end": "2026-12-01",
+      "label": "极端恐惧",
+      "price": {
+        "down": 7
+      },
+      "newsDays": 7,
+      "freshReplies": 2,
+      "dynamic": {
+        "days": 7,
+        "phases": {
+          "极端恐惧": 1,
+          "观察中": 5,
+          "阴跌": 1
+        },
+        "context": {
+          "opposite": 1,
+          "wait": 5,
+          "same": 1
+        },
+        "side": {
+          "long": 1,
+          "wait": 5,
+          "short": 1
+        },
+        "dipQualified": 1,
+        "runs": [
+          {
+            "phase": "极端恐惧",
+            "start": "2026-11-23",
+            "days": 1,
+            "end": "2026-11-23"
+          },
+          {
+            "phase": "阴跌",
+            "start": "2026-11-25",
+            "days": 1,
+            "end": "2026-11-25"
+          }
+        ]
+      },
+      "noNews": {
+        "days": 7,
+        "phases": {
+          "观察中": 5,
+          "阴跌": 2
+        },
+        "context": {
+          "wait": 5,
+          "same": 2
+        },
+        "side": {
+          "wait": 5,
+          "short": 2
+        },
+        "dipQualified": 2,
+        "runs": [
+          {
+            "phase": "阴跌",
+            "start": "2026-11-24",
+            "days": 2,
+            "end": "2026-11-25"
+          }
+        ]
+      },
+      "model": {
+        "days": 2,
+        "phases": {
+          "极端恐惧": 1,
+          "观察中": 1
+        },
+        "context": {
+          "opposite": 1,
+          "wait": 1
+        },
+        "side": {
+          "long": 1,
+          "wait": 1
+        },
+        "dipQualified": 0,
+        "samples": [
+          {
+            "date": "2026-11-26",
+            "price": "下行确认",
+            "direction": "down",
+            "phase": "极端恐惧",
+            "level": "弱",
+            "side": "long",
+            "context": "opposite",
+            "score": 60.9,
+            "candidates": {
+              "极端恐惧": 60.9
+            },
+            "sample": 11,
+            "newLost": 1,
+            "removed": 0,
+            "dipBuyers": 3,
+            "dipAdds": 2,
+            "dipQualified": false
+          },
+          {
+            "date": "2026-12-01",
+            "price": "下行中反弹",
+            "direction": "down",
+            "phase": "观察中",
+            "level": "无",
+            "side": "wait",
+            "context": "wait",
+            "score": null,
+            "candidates": {},
+            "sample": 10,
+            "newLost": 1,
+            "removed": 0,
+            "dipBuyers": 1,
+            "dipAdds": 0,
+            "dipQualified": false
+          }
+        ]
+      }
+    },
+    {
+      "symbol": "0100.HK",
+      "start": "2026-12-02",
+      "end": "2026-12-11",
+      "label": "反弹跟踪",
+      "price": {
+        "down": 3,
+        "flat": 4,
+        "up": 1
+      },
+      "newsDays": 8,
+      "freshReplies": 9,
+      "dynamic": {
+        "days": 8,
+        "phases": {
+          "观察中": 5,
+          "极端高潮": 3
+        },
+        "context": {
+          "wait": 5,
+          "flat": 2,
+          "opposite": 1
+        },
+        "side": {
+          "wait": 5,
+          "short": 3
+        },
+        "dipQualified": 0,
+        "runs": [
+          {
+            "phase": "极端高潮",
+            "start": "2026-12-07",
+            "days": 2,
+            "end": "2026-12-08"
+          },
+          {
+            "phase": "极端高潮",
+            "start": "2026-12-11",
+            "days": 1,
+            "end": "2026-12-11"
+          }
+        ]
+      },
+      "noNews": {
+        "days": 8,
+        "phases": {
+          "观察中": 6,
+          "极端高潮": 2
+        },
+        "context": {
+          "wait": 6,
+          "flat": 2
+        },
+        "side": {
+          "wait": 6,
+          "short": 2
+        },
+        "dipQualified": 0,
+        "runs": [
+          {
+            "phase": "极端高潮",
+            "start": "2026-12-07",
+            "days": 2,
+            "end": "2026-12-08"
+          }
+        ]
+      },
+      "model": {
+        "days": 1,
+        "phases": {
+          "观察中": 1
+        },
+        "context": {
+          "wait": 1
+        },
+        "side": {
+          "wait": 1
+        },
+        "dipQualified": 0,
+        "samples": [
+          {
+            "date": "2026-12-11",
+            "price": "上行加速",
+            "direction": "up",
+            "phase": "观察中",
+            "level": "无",
+            "side": "wait",
+            "context": "wait",
+            "score": null,
+            "candidates": {},
+            "sample": 11,
+            "newLost": 0,
+            "removed": 0,
+            "dipBuyers": 0,
+            "dipAdds": 0,
+            "dipQualified": false
+          }
+        ]
+      }
+    }
+  ]
+}

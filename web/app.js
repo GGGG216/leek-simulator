@@ -3,14 +3,18 @@
   'use strict';
   const $ = (selector,scope=document) => scope.querySelector(selector);
   const dialog = $('#detail');
-  const tabs = {board:'实时看板',profiles:'散户档案',news:'情报库',replay:'历史回放'};
-  const tabIcons = {board:'board',profiles:'people',news:'news',replay:'replay'};
+  const tabs = {board:'实时看板',trends:'趋势追踪',profiles:'散户档案',news:'情报库',replay:'历史回放'};
+  const tabIcons = {board:'board',trends:'watch',profiles:'people',news:'news',replay:'replay'};
+  const trendPage=document.createElement('section');
+  trendPage.id='trends';
+  trendPage.setAttribute('aria-label',tabs.trends);
+  $('#replay').before(trendPage);
   const directions = {long:'看多',short:'看空',wait:'观望'};
   const actions = {buy:'买入',hold:'未动',sell:'卖出'};
   const sectors = {crypto:'加密货币',gold:'黄金',hk:'港股',chips:'半导体',us:'美股'};
   const labels = {ma:'MA',boll:'BOLL',volume:'VOL',macd:'MACD',structure:'形态'};
   const ranges = {30:'30 日',60:'60 日',120:'120 日',250:'250 日'};
-  const f = {feed:'current',action:'',limit:12,profile:'',plan:'',sort:'',sector:'',query:'',newsQuery:'',comments:'',newsLimit:16,watchSort:0};
+  const f = {feed:'current',action:'',limit:12,profile:'',watchMode:'',plan:'',sort:'',sector:'',query:'',newsQuery:'',comments:'',newsLimit:16,watchSort:0};
   const chartOpts = {range:60, period:'1d', ma:true, boll:false, macd:false, volume:true, structure:false};
   let state, page, selected='BTC', loading=false, lastPoll, lastData='', error='', modal, chart, fullChart;
   const skillCache = new Map(), openNews = new Set();
@@ -143,16 +147,16 @@
       (expanded?fullChart:chart).set({...chartOpts,bars,currency:a.unit,symbol:a.symbol});
     }
     render($('.foot',root),html`<span title="${a.source} · ${stamp(a.asof)}" class="source"><i class="dot ${a.stale||!a.asof?'warn':''}"></i>${a.stale?'延迟 · ':''}${a.source||'等待行情'}<time>${a.asof?stamp(a.asof).slice(5,16):''}</time></span>
-      <button class="soft" data-act="technicals" title="查看行情和技术结构">${b.trend||'技术结构'}${icon('right',14)}</button>`);
+      <button class="soft" data-act="technicals" title="查看行情和技术结构">${a.trend?.label?html`<span class="${trendColor(a.trend.direction)}">${a.trend.consolidating?medium(a.trend.direction)+' · ':''}${a.trend.label}</span>`:b.trend||'技术结构'}${icon('right',14)}</button>`);
   }
-  function gauge(score,label) {
+  function gauge(score,label,graded=false) {
     const n=bounded(score);
     return html`<div class="gauge">
       <svg viewBox="0 0 120 104" aria-hidden="true">
         <circle cx="60" cy="60" r="46" fill="none" stroke="#2d3336" stroke-width="8" pathLength="100" stroke-dasharray="75 100" transform="rotate(135 60 60)" stroke-linecap="round"/>
         ${n?html`<circle cx="60" cy="60" r="46" fill="none" stroke="currentColor" stroke-width="8" pathLength="100" stroke-dasharray="${n*.75} 100" transform="rotate(135 60 60)" stroke-linecap="round"/>`:''}
         <circle cx="60" cy="60" r="56" fill="none" stroke="#70797e" stroke-width="3" pathLength="100" stroke-dasharray="${'0.4 2.6 '.repeat(25)} .4 100" transform="rotate(135 60 60)"/>
-      </svg><div><b>${finite(score)?n:'—'}<small>%</small></b><span>${label}</span></div></div>`;
+      </svg><div><b>${graded?points(score):finite(score)?n:'—'}<small>${graded?'分':'%'}</small></b><span>${label}</span></div></div>`;
   }
   function opinionMeter(counts={}) {
     const total=Object.keys(actions).reduce((n,k)=>n+count(counts?.[k]),0);
@@ -163,16 +167,21 @@
     </div>`;
   }
   function scoreLabel(signal) {
+    if(signal.crowd?.grade) return '共振评分';
     if(!signal.crowd) return '阶段匹配度';
     const best=signal.phases?.find(p=>p.name===signal.phase)||signal.phases?.find(p=>p.score===signal.score);
     return crowdKey(best?.name)?'行为占比':'量价行为匹配';
   }
   function phaseMeter(s,details=false) {
     return html`<div class="phases"><h3>市场阶段</h3>${(s.phases||[]).map(p=>html`
-      <div class="phase ${p.name===s.phase?'primary':''}" title="${s.crowd&&crowdKey(p.name)?'关键行为人数占有效样本比例':'量价与行为匹配度'}"><span>${p.name}</span>
-        <i><u style="width:${bounded(p.score)}%"></u></i><b>${finite(p.score)&&!(s.crowd&&crowdKey(p.name)&&!s.crowd.sample)?bounded(p.score)+'%':'—'}</b>
-        ${details&&finite(p.people)?html`<small>${s.crowd&&crowdKey(p.name)?'关键行为 '+count(p.people)+' / '+count(s.crowd.sample):'行为匹配 '+count(p.people)} 人 · ${count(p.styles)} 类风格 · ${p.qualified?'达到共振门槛':'未达共振门槛'}</small>`:''}</div>`)}
+      <div class="phase ${p.name===s.phase?'primary':''}" title="${s.crowd?.grade?'阶段匹配分，满分 100 分':s.crowd&&crowdKey(p.name)?'关键行为人数占有效样本比例':'量价与行为匹配度'}"><span>${p.name}</span>
+        <i><u style="width:${bounded(p.score)}%"></u></i><b>${s.crowd?.grade?points(p.score):finite(p.score)&&!(s.crowd&&crowdKey(p.name)&&!s.crowd.sample)?bounded(p.score)+'%':'—'}</b>
+        ${details&&finite(p.people)?html`<small>${s.crowd&&crowdKey(p.name)?'关键行为 '+count(p.people)+(s.crowd?.grade?'':' / '+count(s.crowd.sample)):'行为匹配 '+count(p.people)} 人 · ${count(p.styles)} 类风格 · ${p.qualified?'达到共振门槛':'未达共振门槛'}</small>`:''}</div>`)}
       ${s.phases?.length?'':html`<small>尚无阶段评分</small>`}</div>`;
+  }
+  function rawEvidence(s) {
+    if(s.direction!=='wait'||!s.observations?.length) return '';
+    return html`<div class="raw-opinion">行为信号 · ${s.observations.map(x=>html`<span>${x.phase} ${points(x.score)} 分 · ${x.level}</span>`)}</div>`;
   }
   function signal() {
     const s=current().signal;
@@ -182,9 +191,9 @@
     render('#signal',html`${head}<div class="signal-body">
       <div class="verdict">
         <div><b class="${d}">${icon(d,30)}${directions[d]}</b>
-          <span>${s.phase||'阶段待定'}</span>
-        </div>${gauge(s.score,scoreLabel(s))}
-      </div>${opinionMeter(s.counts)}${phaseMeter(s)}
+          <span>${s.phase||'阶段待定'} ${levelBadge(s.level)}</span>
+        </div>${gauge(s.score,scoreLabel(s),!!s.crowd?.grade)}
+      </div>${rawEvidence(s)}${opinionMeter(s.counts)}${phaseMeter(s)}
       <div class="judge">
         <div class="cut"><h3>裁决依据</h3><button class="soft" data-act="signal">查看详情${icon('right',14)}</button></div>
         <p class="clamp">${s.reason||'暂无说明'}</p>
@@ -225,19 +234,62 @@
   }
 
 
+  const watchNames={active:'关注中',snoozed:'暂停关注',removed:'已移除',risk:'仅持仓提醒',rest:'暂停看盘',resume:'恢复看盘'};
+  const activeList=t=>t.watch?.active||t.symbols||[];
+  const resting=w=>w?.restUntil>state.updated;
+  function matchesWatch(t) {
+    const w=t.watch;
+    if(f.watchMode==='rest') return resting(w)&&(!f.profile||t.symbols?.includes(f.profile));
+    const items=f.watchMode?(w?.[f.watchMode]||[]):(t.symbols||[]);
+    return (!f.watchMode||items.length>0)&&(!f.profile||items.includes(f.profile));
+  }
+  function watchSummary(w) {
+    if(!w) return '';
+    return html`<span class="following">
+      <span>自选 <b>${count(w.active?.length)}</b></span>
+      ${['snoozed','removed','risk'].filter(k=>w[k]?.length).map(k=>html`<span>${watchNames[k]} <b>${count(w[k].length)}</b></span>`)}
+      ${resting(w)?html`<span class="resting">${icon('clock',12)} 暂停看盘</span>`:''}
+    </span>`;
+  }
+  function watchDetail(t) {
+    const w=t.watch;
+    if(!w) return '';
+    const entries=Object.entries(w.states||{});
+    const events=w.history||[];
+    const tag=key=>html`<span class="watch-state ${Object.hasOwn(watchNames,key)?key:''}">${watchNames[key]||'未记录'}</span>`;
+    const due=w.nextOpen||t.next;
+    return html`<section class="following-detail">
+      <div class="cut"><h3>动态自选</h3><small>${resting(w)?'暂停看盘 · ':''}下次打开 ${due?stamp(due).slice(5,16):'待排期'}</small></div>
+      ${resting(w)&&w.restReason?html`<p>${w.restReason}</p>`:''}
+      ${entries.map(([symbol,v])=>html`<div class="following-item">
+        <div>${assetBtn(symbol)}${tag(v.state)}</div>
+        <div>${v.reason||'按原习惯轮换'}<small>${v.source?engine(v.source):''}${v.since?html` · ${stamp(v.since).slice(5,16)} 起`:''}${v.until?html` · ${stamp(v.until).slice(5,16)} 复看`:''}</small></div>
+      </div>`)}
+      ${w.risk?.length?html`<p>保留持仓提醒，移除自选不会卖出持仓。</p>`:''}
+      ${events.length?html`<details data-preserve="watch-log-${t.id}">
+        <summary>${icon('right',14)}最近的变动 · ${events.length} 条</summary>
+        ${events.map(e=>html`<div class="watch-log">
+          <div>${tag(e.state)}${e.symbol?assetBtn(e.symbol):''}<small>${stamp(e.ts).slice(5,16)} · ${engine(e.source)}</small></div>
+          ${e.reason}
+        </div>`)}
+      </details>`:''}
+    </section>`;
+  }
+
   function profiles() {
     if (!$('#profile-grid')) {
       const assets=Object.fromEntries(state.assets.map(a=>[a.symbol,`${a.symbol} · ${a.name}`]));
-      render('#profiles',html`${titleLine('散户档案','查看模拟账户、持仓与决策记录')}
+      render('#profiles',html`${titleLine('散户档案','查看模拟账户、动态自选与决策记录')}
         <div class="filters section-filters">${search('query','搜索姓名、职业或交易风格')}
-        ${select('profile','关注标的',{'':'全部标的',...assets})}
+        ${select('profile','档案标的',{'':'全部标的',...assets})}
+        ${select('watchMode','自选状态',{'':'全部自选状态',active:'关注中',snoozed:'暂停关注',removed:'已移除',risk:'仅持仓提醒',rest:'暂停看盘'})}
         ${select('plan','交易计划',{'':'全部类型',yes:'有计划',no:'无固定计划'})}
         ${select('sort','档案排序',{'':'默认顺序',active:'最近决策',frequency:'频率优先',pnl:'收益率优先',equity:'净值优先'})}
         <span id="profile-count"></span></div><div id="profile-grid"></div>`);
     }
     const query=f.query.trim().toLowerCase();
     let traders=state.traders.filter(t=>
-      (!f.profile||t.symbols?.includes(f.profile)) &&
+      matchesWatch(t) &&
       (!f.plan||!!t.plan===(f.plan==='yes')) &&
       (!query||[t.name,t.job,t.style,t.summary,...(t.tools||[]),...(t.symbols||[])].join(' ').toLowerCase().includes(query)));
     if(f.sort) traders.sort(({updated,minutes,pnl,nav},b)=>({active:b.updated-updated,frequency:minutes-b.minutes,pnl:b.pnl-pnl,equity:b.nav-nav})[f.sort]);
@@ -247,7 +299,9 @@
       <span class="pills"><b>${t.style}</b><span>每 ${cadence(t.minutes)}</span><span>${t.plan?'有计划':'无固定计划'}</span></span>
       <span class="bio clamp">${t.summary}</span>
       <span class="cut"><span><small>账户净值 · USD</small><b>${decimal(t.nav)}</b></span><span><small>本周期收益</small><b class="${tone(t.pnl)}">${pct(t.pnl)}</b></span><span><small>当前情绪</small><b>${t.mood||'—'}</b></span></span>
-      <span class="cut"><span class="portraits">${(t.symbols||[]).map(s=>html`<span title="${s}">${coin(s,26)}</span>`)}</span><small>${t.updated?html`上次决策 ${time(t.updated)}`:'等待首轮决策'}</small></span>
+      ${watchSummary(t.watch)}
+      <span class="cut"><span class="portraits">${activeList(t).length?activeList(t).map(s=>html`<span title="${s}">${coin(s,26)}</span>`):html`<small>当前无自选</small>`}</span>
+        <small>${t.watch?.nextOpen?html`下次打开 ${stamp(t.watch.nextOpen).slice(5,16)}`:t.updated?html`上次决策 ${time(t.updated)}`:'等待首轮决策'}</small></span>
     </button>`)}`:empty('没有找到符合条件的散户'));
   }
   const findArticle=id=>state.news.find(n=>String(n.id)===id);
@@ -524,7 +578,70 @@
     </section>`;
   }
   // A user label describes the interval. Only the day records supply predictions.
-  const windowPick={period:0,date:''};
+  const windowPick={period:3,date:'2026-11-26',source:'model'};
+  const points=n=>finite(n)?decimal(n,1):'—';
+  const gradeLevels={'弱':'weak','中':'medium','强':'strong'};
+  const levelClass=g=>Object.hasOwn(gradeLevels,g)?gradeLevels[g]:'none';
+  const levelBadge=g=>g&&g!=='无'?html`<span class="grade-level ${levelClass(g)}">${g}信号</span>`:'';
+  const gradeSource={model:'DeepSeek',rule:'固定自选',dynamic:'动态自选'};
+
+  function gradeBreakdown(g) {
+    const bars=Array.isArray(g.parts)?g.parts:[];
+    const level=g.level&&g.level!=='无';
+    const subject=!level&&g.leader&&crowdKey(g.leader)?g.leader+' · ':'';
+    return html`<div class="grade-breakdown ${levelClass(g.level)}">
+      <div class="grade-line">
+        <div><strong>${points(g.score)}</strong><small> / 100</small></div>
+        <div><b>${subject}${g.phase||'暂无判断'}</b>${levelBadge(g.level)}</div>
+        <small>${tally(g.sample)} 份有效样本${g.removed?html` · 另有 ${count(g.removed)} 人移除`:''}</small>
+      </div>
+      <div class="grade-rule" aria-label="满分 100，弱信号起点 45，中信号起点 65，强信号起点 80">
+        <div><i style="width:${bounded(g.score)}%"></i>${[45,65,80].map(b=>html`<u style="left:${b}%"></u>`)}</div>
+        <div>${['观察','弱 45','中 65','强 80'].map(v=>html`<span>${v}</span>`)}</div>
+      </div>
+      ${bars.length?html`<div class="grade-parts" aria-label="评分分解">
+        ${bars.map(item=>html`<div><span>${item.name}</span><b>${points(item.points)}</b><small> / ${finite(item.max)?item.max:'—'}</small>
+          <i><u style="width:${item.max>0?bounded(100*item.points/item.max):0}%"></u></i></div>`)}
+      </div>`:''}
+      <p>${g.reason||'仍需补充观察。'}</p>
+    </div>`;
+  }
+  function dayGrades(day) {
+    const options=Object.entries(gradeSource).filter(([k])=>day[k]?.grade);
+    if(!options.length) return '';
+    const source=day[windowPick.source]?.grade?windowPick.source:options[0][0];
+    const series=day[source];
+    return html`<section class="daily-grades">
+      <div class="grade-head">
+        <h3>${md(day.date)} · 分级评分</h3>
+        <div class="grade-toggle" role="group" aria-label="选择评分来源">
+          ${options.map(([key,name])=>html`<button data-act="grade-source" data-v="${key}" aria-pressed="${source===key}">${name}<b>${points(day[key].grade.score)}</b></button>`)}
+        </div>
+      </div>
+      ${gradeBreakdown(series.grade)}
+      <div class="grade-meta">
+        <span>${source==='model'?'DeepSeek · 当日人物抽样':source==='dynamic'?'规则推演 · 自主选择是否打开':'规则推演 · 到期查看固定自选'}</span>
+        ${series.phase?html`<span>v0.3 严格判定 · ${series.phase}</span>`:''}
+      </div>
+    </section>`;
+  }
+  function openingCounts(v) {
+    if(!v) return '';
+    return html`<div class="opening-counts">
+      <h3>动态自选 · 规则推演</h3>
+      <div>${[['应到',v.due],['看盘',v.opened],['休息',v.sleeping],['暂停',v.snoozed],['移除',v.removed]].map(([k,n])=>html`<span>${k} <b>${tally(n)}</b></span>`)}</div>
+      <small>休息和暂停不计为失去兴趣。</small>
+    </div>`;
+  }
+  function gradeGuide() {
+    return html`<details class="crowd-guide" data-preserve="grade-guide">
+      <summary>${icon('right',14)}分级评分说明</summary>
+      <p>评分衡量当前证据强弱，不能用来预测胜率或涨幅。满足样本、风格和行为条件后，45 分起为弱信号，65 分起为中信号，80 分起为强信号。方向冲突或裁决否决时保持观望。</p>
+      <p><b>极端恐惧</b> 仍关注但没行动、信心偏低、加仓人数少，分别最多贡献 30、35、20 分。买入规模最多贡献 15 分。每人新增多仓超出净值 5 个百分点的部分相加，超出越多，这项得分越低。单笔超限不抹去其他证据。</p>
+      <p><b>上涨后磨盘</b> 关注中观望、等回调、上涨后整理分别最多贡献 35、45、20 分。<b>无人问津</b> 看主动淡出比例，动态自选按原覆盖人数统计，同一人只记一次。</p>
+      <p>固定与动态规则来自独立账户。DeepSeek 只对蓝点日期的既有回答重新评分，没有为休息的人补写意见。</p>
+    </details>`;
+  }
   const crowdMeasures=[
     ['waiting','关注中观望'],['low','其中信心低'],['missed','其中等回调'],
     ['buyers','实际加多'],['small','其中小额加多'],['lost','失去兴趣']
@@ -537,15 +654,15 @@
     const entries=live?[rule]:[rule,model];
     return html`<table class="crowd-table">
       <thead><tr><th scope="col">${live?'行为分组':'当日人数'}</th>
-        ${entries.map((c,i)=>html`<th scope="col">${live?'有效样本':i?'DeepSeek':'探索规则'} ${c?tally(c.sample):'—'}</th>`)}</tr></thead>
+        ${entries.map((c,i)=>html`<th scope="col">${live?'有效样本':i?'DeepSeek':rule?.grade?'固定自选':'探索规则'} ${c?tally(c.sample):'—'}</th>`)}</tr></thead>
       <tbody>${crowdMeasures.map(([key,label])=>html`<tr class="${key}">
         <th scope="row">${label.startsWith('其中')?html`<span>${label}</span>`:label}</th>
         ${entries.map(c=>html`<td>${tally(c?.[key])}</td>`)}</tr>`)}
-        <tr class="crowd-total"><th scope="row">阶段判断</th>${entries.map(c=>html`<td>${crowdTag(c)}</td>`)}</tr>
+        <tr class="crowd-total"><th scope="row">${entries.some(c=>c?.grade)?'v0.3 严格判定':'阶段判断'}</th>${entries.map(c=>html`<td>${crowdTag(c)}</td>`)}</tr>
       </tbody></table>`;
   }
   function crowdGuide(key) {
-    return html`<details class="crowd-guide" data-preserve="${key}"><summary>${icon('right',14)}分组与识别条件</summary>
+    return html`<details class="crowd-guide" data-preserve="${key}"><summary>${icon('right',14)}v0.3 严格判定条件</summary>
       <p>有效样本至少 8 人。观望者仍在关注，剩余仓位至少为净值的 2%，未实质调仓且没有委托被仓位规则拦下。成交达到净值的 0.2% 才算实质调仓。主动回补空头不计为增加多仓。</p>
       <p><b>极端恐惧</b> 观望者过半。其中至少一半且至少 3 人信心低或担心再跌。至少 1 人且不超过全体三分之一加多，每人新增不超过净值的 5%。不要求当天或近五日下跌。</p>
       <p><b>上涨后磨盘</b> 前期确有上涨，近期高位整理。观望者过半，其中至少三分之一且至少 3 人等回调。这些人单独统计，不重复算入信心低的一组。</p>
@@ -559,8 +676,9 @@
     const source=c.engine==='mixed'?'个人自述与规则推演':c.engine==='rules'?'规则推演':'个人自述';
     return html`<section class="diagnostic window-live">
       <div class="cut"><h3>关注与信心</h3><small>${source} · 近 24 小时</small></div>
+      ${c.grade?html`<div class="live-grade"><small>偏多阶段评分 · 独立于最终方向</small>${gradeBreakdown(c.grade)}${gradeGuide()}</div>`:''}
       ${crowdReading(c,null,true)}
-      <p>${c.reason}</p>
+      <p>${c.grade?'v0.3 · ':''}${c.reason}</p>
       <small>行情上涨也可能出现极端恐惧。看好却等回调对应磨盘，失去兴趣看主动淡出人数。</small>
       ${crowdGuide('live-guide')}
     </section>`;
@@ -573,7 +691,7 @@
     const y=d=>max!==min&&finite(d.close)?90-80*(d.close-min)/(max-min):50;
     const poly=days.map((d,i)=>`${x(i)},${y(d)}`).join(' ');
     const labels=n<=8?days.map((_,i)=>i):[0,Math.floor((n-1)/4),Math.floor((n-1)/2),Math.floor((n-1)*3/4),n-1];
-    const title=d=>`${d.date} · 收盘 ${price(d.close,symbol)} · 探索规则 ${d.rule?.phase||'—'} · 新增回复 ${tally(d.freshComments)}${d.model?' · DeepSeek 抽样':''}`;
+    const title=d=>`${d.date} · 收盘 ${price(d.close,symbol)} · 固定自选 ${d.rule?.grade?.phase||d.rule?.phase||'—'} · 新增回复 ${tally(d.freshComments)}${d.model?' · DeepSeek 抽样':''}`;
     return html`<div class="window-chart" style="--days:${n};--cursor:${x(index)}%">
       <span class="window-axis" aria-hidden="true"><b>${price(max,symbol)}</b><span>收盘价</span><b>${price(min,symbol)}</b></span>
       <div class="window-plot" aria-hidden="true">
@@ -642,11 +760,15 @@
     const covered=days.filter(d=>finite(d.freshComments));
     const fresh=covered.reduce((sum,d)=>sum+d.freshComments,0);
     const quiet=covered.filter(d=>!d.freshComments).length;
-    const matched=days.filter(d=>d.rule?.phase===period.label);
-    const modelMatches=sampled.filter(d=>d.model?.phase===period.label);
+    const graded=days.some(d=>d.rule?.grade);
+    const meets=x=>(x?.grade?.phase||x?.phase)===period.label;
+    const matched=days.filter(d=>meets(d.rule));
+    const modelMatches=sampled.filter(d=>meets(d.model));
+    const autonomous=days.filter(d=>d.dynamic?.grade);
+    const autonomousMatches=autonomous.filter(d=>meets(d.dynamic));
     const step=(n,label)=>html`<button class="square" data-act="window-step" data-v="${n}" aria-label="${label}" title="${label}" ${days[index+n]?'':'disabled'}>${icon('right',15)}</button>`;
     return html`<section class="panel window-lab">
-      <div class="head">${heading('activity','阶段回放')}<small>${String(period.start).slice(0,4)} 年 · 交易日</small></div>
+      <div class="head">${heading('activity','阶段回放')}<small>${String(period.start).slice(0,4)} 年 · ${graded?'评分不代表胜率':'交易日'}</small></div>
       <div class="window-pick" role="group" aria-label="回放区间">
         ${periods.map((p,i)=>html`<button data-act="window-period" data-v="${i}" aria-pressed="${p===period}">
           ${coin(p.symbol,24)}<span><b>${p.symbol==='0100.HK'?'MiniMax':p.symbol} · ${p.label}</b>
@@ -658,15 +780,16 @@
           <div class="cut window-title">
             <div><h3>${tracking?'后续跟踪':'人工标注'} · ${period.label}</h3>
               <span>${days.length} 个交易日</span><span title="期末收盘相对区间前一交易日收盘">区间涨跌 <b class="${tone(period.ret)}">${pct(period.ret)}</b></span></div>
-            ${tracking?'':html`<div>符合标注<span>探索规则 <b>${matched.length} / ${days.length}</b> 天</span><span>DeepSeek <b>${sampled.length?modelMatches.length+' / '+sampled.length:'—'}</b> 天</span></div>`}
+            ${tracking?'':html`<div>符合标注<span>${graded?'固定自选':'探索规则'} <b>${matched.length} / ${days.length}</b> 天</span>${autonomous.length?html`<span>动态自选 <b>${autonomousMatches.length} / ${autonomous.length}</b> 天</span>`:''}<span>DeepSeek <b>${sampled.length?modelMatches.length+' / '+sampled.length:'—'}</b> 天</span></div>`}
           </div>
+          ${dayGrades(day)}
           ${windowChart(days,index,period.symbol)}
-          <div class="window-legend"><span>探索规则 · 前四行颜色越亮，人数占比越高</span><span>DeepSeek 抽样</span>
+          <div class="window-legend"><span>${graded?'固定自选':'探索规则'} · 前四行颜色越亮，人数占比越高</span><span>DeepSeek 抽样</span>
             ${sampled.map(d=>html`<button data-act="window-day" data-sample="true" data-v="${d.date}" aria-pressed="${day===d}">${md(d.date)}</button>`)}
             ${sampled.length?'':html`<small>无</small>`}
           </div>
           ${!tracking&&matched.length?html`<div class="window-matches" role="group" aria-label="探索规则符合标注的日期">
-            <span>探索规则符合标注日</span>
+            <span>${graded?'固定自选':'探索规则'}符合标注日</span>
             ${matched.map(d=>html`<button data-act="window-day" data-match="true" data-v="${d.date}" aria-pressed="${day===d}">${md(d.date)}</button>`)}
           </div>`:''}
           <div class="window-coverage">
@@ -682,9 +805,11 @@
               </select>${icon('down',13)}</label>${step(1,'下一个交易日')}</div>
             <div><strong>${price(day.close,period.symbol)}</strong><b class="${tone(day.ret1)}">${pct(day.ret1)}</b></div>
           </div>
+          ${openingCounts(day.dynamic)}
           ${crowdReading(day.rule,day.model)}
           <div class="window-why" aria-live="polite">
-            <p><b>探索规则</b>${day.rule?.reason||'缺少当日决策。'}${day.originalRule&&day.originalRule.phase!==day.rule?.phase?html`<span>初版为「${day.originalRule.phase}」。</span>`:''}</p>
+            ${graded?html`<small>以下为 v0.3 严格判断依据</small>`:''}
+            <p><b>${graded?'固定自选':'探索规则'}</b>${day.rule?.reason||'缺少当日决策。'}${day.originalRule&&day.originalRule.phase!==day.rule?.phase?html`<span>初版为「${day.originalRule.phase}」。</span>`:''}</p>
             <p><b>DeepSeek</b>${day.model?.reason||(sampled.length?'当天未抽样，请选择蓝点日期查看模型判断。':'此段尚无模型抽样。')}${day.model?.excluded?html`<span> 排除 ${tally(day.model.excluded)} 份，其中拒答 ${tally(day.model.refusals)} 份。</span>`:''}</p>
             ${day.relaxedModel&&day.relaxedModel.phase!==day.model?.phase?html`<p class="window-sensitive"><b>敏感性检查</b>另计缺少发言但交易字段完整的回答后，样本 ${tally(day.relaxedModel.sample)} 人 · ${day.relaxedModel.phase}。</p>`:''}
           </div>
@@ -699,10 +824,219 @@
       ${dailyVoices(day)}
       <div class="method window-note">
         <span>极端恐惧也可能出现在上涨日。观望者仍关心行情，淡出者已失去兴趣。人工标注只供对照。</span>
+        ${graded?gradeGuide():''}
         ${crowdGuide('window-guide')}
       </div>`:empty('区间内暂无交易日')}
     </section>`;
   }
+  // Price structure stays independent of the simulated traders' consensus.
+  const trendPick={period:0,candle:-1,event:-1,method:'metrics'};
+  const trendColor=d=>d==='up'?'up':d==='down'?'dn':'hold';
+  const medium=d=>d==='up'?'中期上行':d==='down'?'中期下行':'中期未定';
+  const mediumTag=d=>html`<span class="medium-tag ${trendColor(d)}">${medium(d)}</span>`;
+  const stageAt=(period,date)=>period.timeline?.find(s=>s.start<=date&&s.end>=date);
+  const priceMove=v=>finite(v)?pct(v/100):'—';
+  const weeklyRun=t=>t.weeksDown?`连阴 ${count(t.weeksDown)} 周`:t.weeksUp?`连阳 ${count(t.weeksUp)} 周`:'无连续方向';
+  const streakColor=t=>t.weeksDown?'dn':t.weeksUp?'up':'hold';
+  function trendDetail(a) {
+    const t=a.trend;
+    if(!t?.label) return '';
+    return html`<div class="trend-live">
+      <div class="cut"><h3>价格趋势 · <span class="${trendColor(t.direction)}">${t.label}</span></h3><small>${t.date} 收盘</small></div>
+      <div>${mediumTag(t.direction)}<span>近 5 日 <b class="${tone(t.ret5)}">${priceMove(t.ret5)}</b></span>
+        <span>近 20 日 <b class="${tone(t.ret20)}">${priceMove(t.ret20)}</b></span>
+        <span>完整周线 <b class="${streakColor(t)}">${weeklyRun(t)}</b></span>
+      </div>
+      <p>${t.detail}</p>${t.alertDetail?html`<p class="${trendColor(t.alert)}">${t.alertDetail}</p>`:""}<small>${t.liveNote||'价格趋势和散户共振独立判断，逆向共振不代表趋势已经反转。'}</small>
+    </div>`;
+  }
+  function chooseCandle(index,event=-1) {
+    trendPick.candle=index;
+    trendPick.event=event;
+    trends();
+  }
+  function trendCandles(period,index) {
+    const {bars,symbol,unit}=period, n=bars.length, b=bars[index];
+    const low=Math.min(...bars.map(b=>b.low)), high=Math.max(...bars.map(b=>b.high));
+    const step=1000/n,width=Math.min(47,step*.56);
+    const x=i=>(i+.5)*step, y=p=>12+216*(high-p)/(high-low||1);
+    const yAxis=[0,.25,.5,.75,1];
+    const labels=n<=9?bars.map((_,i)=>i):yAxis.map(p=>Math.round(p*(n-1)));
+    const desc=(b,i)=>`第 ${i+1} ${unit} · ${b.date} 开 ${price(b.open,symbol)} 高 ${price(b.high,symbol)} 低 ${price(b.low,symbol)} 收 ${price(b.close,symbol)}`;
+    const barMove=b=>b.open?b.close/b.open-1:null;
+    const next=(delta,label)=>html`<button data-act="trend-step" data-v="${delta}" data-step="${delta}" aria-label="${label}" class="square" ${bars[index+delta]?'':'disabled'}>${icon('right',16)}</button>`;
+    return html`<div class="trend-ohlc" aria-live="polite">
+        <div>${next(-1,'上一根 K 线')}<b>${b.date}</b>${next(1,'下一根 K 线')}</div>
+        ${[['开',b.open],['高',b.high],['低',b.low],['收',b.close]].map(([k,v])=>html`<span>${k} <b>${price(v,symbol)}</b></span>`)}
+        <strong class="${tone(barMove(b))}" title="收盘相对开盘">${pct(barMove(b))}</strong>
+      </div>
+      <div class="trend-chart">
+        <div class="trend-area">
+          <svg viewBox="0 0 1000 240" preserveAspectRatio="none" aria-hidden="true">
+            ${yAxis.map(p=>html`<line x1="0" y1="${12+p*216}" x2="1000" y2="${12+p*216}" stroke="var(--line)"/>`)}
+            <rect x="${step*index}" width="${step}" height="240" fill="var(--accent)" opacity=".055"/>
+            <line x1="${x(index)}" y1="0" x2="${x(index)}" y2="240" stroke="var(--accent)" stroke-dasharray="3 4" opacity=".55"/>
+            ${bars.map((bar,i)=>{
+              const a=y(bar.open),z=y(bar.close);
+              return html`<g class="${tone(bar.close-bar.open)}">
+                <line x1="${x(i)}" y1="${y(bar.high)}" x2="${x(i)}" y2="${y(bar.low)}" stroke="currentColor" stroke-width="1.4"/>
+                <rect x="${x(i)-width/2}" y="${Math.min(a,z)}" width="${width}" height="${Math.max(Math.abs(a-z),1)}" fill="currentColor"/>
+              </g>`;
+            })}
+          </svg>
+          <div class="trend-hits" role="group" aria-label="选择 K 线，可使用左右方向键">
+            ${bars.map((bar,i)=>html`<button data-act="trend-bar" data-v="${i}" data-chart="true" title="${desc(bar,i)}" aria-label="${desc(bar,i)}" aria-pressed="${index===i}" tabindex="${index===i?0:-1}"></button>`)}
+          </div>
+        </div>
+        <div class="trend-axis" aria-hidden="true">
+          ${yAxis.map(p=>html`<span style="top:${5+90*p}%">${decimal(high-p*(high-low),high>=10000?0:symbol==='PEPE'?8:2)}</span>`)}
+        </div>
+        <div class="trend-dates ${labels.length>5?'many':''}" aria-hidden="true">
+          ${labels.map(i=>html`<span class="${index===i?'chosen':''}" style="left:clamp(1.35em,${x(i)/10}%,100% - 1.35em)">${md(bars[i].date)}</span>`)}
+        </div>
+      </div>`;
+  }
+  function trendTrack(period,date) {
+    const timeline=period.timeline||[];
+    if(!timeline.length) return '';
+    const active=stageAt(period,date);
+    const total=timeline.reduce((sum,s)=>sum+s.days,0);
+    const text=s=>`${md(s.start)} – ${md(s.end)} · ${s.label} ${s.days} 日`;
+    return html`<div class="trend-track" aria-live="polite">
+      <div><span>中期方向</span>${[['up','上行'],['dn','下行'],['hold','未定']].map(([cls,label])=>html`<span><i class="dot ${cls}"></i>${label}</span>`)}
+        ${active?html`<b class="${trendColor(active.direction)}">${md(date)} · ${medium(active.direction)}</b>`:''}
+      </div>
+      <div aria-label="按交易日长度展示各阶段" role="img">
+        ${timeline.map(s=>html`<span class="${trendColor(s.direction)}" title="${text(s)}" style="flex:${count(s.days)}">${s.days/total>.12?html`<b>${s.days} 日</b>`:''}</span>`)}
+      </div>
+    </div>`;
+  }
+  function trendCase(period) {
+    const {symbol,unit,bars,events=[]}=period;
+    if(!bars?.length) return empty('区间内暂无已收盘 K 线');
+    const index=bars[trendPick.candle]?trendPick.candle:bars.length-1;
+    const asset=state.assets.find(a=>a.symbol===symbol);
+    // A weekly candle may contain several events with different daily directions.
+    const candleFor=e=>bars.findIndex(b=>b.date>=e.date);
+    const selectedEvent=events[trendPick.event]||events.find(e=>e.date===bars[index].date);
+    const date=selectedEvent?.date||bars[index].date;
+    const first=events.find(e=>e.label.endsWith('确认'));
+    return html`<div class="trend-main">
+      <div class="trend-inspect">
+        <div class="trend-caption"><h2>${symbol} · ${period.title}</h2>
+          <span>${bars.length} 根${unit}线${asset?.unit?' · '+asset.unit:''}</span>
+          ${first?html`<button class="trend-first" data-act="trend-bar" data-focus="first" data-v="${candleFor(first)}" data-event="${events.indexOf(first)}">
+            ${md(first.date)} 首次${first.label}${icon('right',13)}</button>`:''}
+          <div>区间涨跌 <b class="${tone(period.change)}">${priceMove(period.change)}</b></div>
+        </div>
+        ${trendCandles(period,index)}
+        ${trendTrack(period,date)}
+        <small>${unit==='周'?'图中为完整周线，按 UTC 周一开周，标注周日。周中信号仅使用当时已收盘的日线。':''}点击蜡烛查看开高低收，单根涨跌按开盘价计算。</small>
+      </div>
+      <aside class="trend-events">
+        <h3>${icon('activity',18)}信号记录 <small>点击查看当日依据</small></h3>
+        <p>${period.summary}</p>
+        ${period.crowdNote?html`<small class="trend-crowd">${period.crowdNote}</small>`:''}
+        <div>${events.map((e,j)=>{
+          const i=candleFor(e), stage=stageAt(period,e.date);
+          return html`<button data-act="trend-bar" data-v="${i}" data-event="${j}" aria-pressed="${e===selectedEvent}" ${i<0?'disabled':''}>
+            <b>${md(e.date)}</b><strong>${e.label}</strong>${stage?mediumTag(stage.direction):''}${icon('right',14)}
+            ${e===selectedEvent?html`<small>${e.detail}</small>`:''}
+          </button>`;
+        })}</div>
+      </aside>
+    </div>`;
+  }
+  function checkpoints(p) {
+    if(!p.checkpoints?.length) return '';
+    return html`<div class="trend-samples">
+      <div><h3>DeepSeek 抽查</h3><small>${p.symbol==='BTC'?'动态规则账户 · 人物只看行情与账户，不提供消息':'复用当日人物快照 · 重新复核'}。评分与方向分开保留。</small></div>
+      ${p.checkpoints.map(r=>html`<article>
+        <b>${md(r.date)} · ${r.price}</b>
+        <span>${r.valid} 人中 ${r.low} 人低信心观望，${r.buyers} 人增加多仓</span>
+        <div>${(r.observations||[]).map(o=>html`<span>${o.phase} ${points(o.score)} 分 ${levelBadge(o.level)}</span>`)}</div>
+        <strong>${r.review?'复核 · '+(directions[r.review.direction]||'无结果'):r.observations?.length>1?'方向冲突 · 观望':'观望'}</strong>
+        ${r.review?.modelNote?html`<details data-preserve="probe-${r.date}"><summary>复核原话</summary>
+          <small>模型可能误读成交或另加条件，应以账本和分级规则为准。</small><p>${r.review.modelNote}</p></details>`:''}
+      </article>`)}
+    </div>`;
+  }
+  function trendMetrics(data) {
+    const methods=[['metrics','趋势算法'],['fast','破位优先'],['tactical','整理暂停'],['baseline','仅看 MA20']].filter(([key])=>data[key]?.length);
+    const method=methods.find(([key])=>key===trendPick.method)?.[0]||'metrics';
+    const length=trendPick.length||20, scale=Math.sqrt(length/20);
+    const rows=(data.horizons?.[length]||data)[method];
+    if(!rows?.length) return '';
+    const ratio=(n,d)=>d>0&&finite(n)?decimal(n*100/d,1)+'%':'—';
+    const pair=(n,d,cls='')=>html`<div class="trend-rate"><b class="${cls}">${ratio(n,d)}</b><small>${tally(n)} / ${tally(d)}</small></div>`;
+    const fields=[
+      ['前半段已同向',r=>pair(r.early,r.windows,'early')],
+      ['同向超过 '+length/2+' 日',r=>pair(r.majority,r.windows)],
+      ['延迟中位数',r=>finite(r.lag)?r.lag+' 日':'—'],
+      ['反向误报',r=>pair(r.falseStarts,r.starts,'dn')],
+      ['顺向 / 反向 / 未决',r=>html`<span class="up">${tally(r.follow)}</span> / <span class="dn">${tally(r.falseStarts)}</span> / ${tally(r.pending)}`],
+      ['横盘定向占比',r=>ratio(r.rangeDays,length*r.rangeBlocks)],
+      ['每百根切换',r=>finite(r.flips)?decimal(r.flips,2)+' 次':'—']
+    ];
+    return html`<section class="panel trend-metrics">
+      <div class="head">${heading('chart','分时段检验')}
+        ${methods.length>1?html`<div class="grade-toggle" role="group" aria-label="对照方法">
+          ${methods.map(([key,label])=>html`<button data-act="trend-method" data-v="${key}" aria-pressed="${method===key}">${label}</button>`)}
+        </div>`:''}
+      </div>
+      ${data.horizons?html`<div class="trend-periods">
+        <div class="grade-toggle" role="group" aria-label="区间长度">
+          ${[10,20,40].map(n=>html`<button data-act="trend-length" data-v="${n}" aria-pressed="${length===n}">${n} 根</button>`)}
+        </div>
+        <small>每段 ${length} 根日线，前 ${length/2} 根内识别即计入前半段。反向误报固定观察确认后的 10 根。</small>
+      </div>`:''}
+      <div class="trend-table">
+        <div class="trend-labels"><span>时段 · 漏报</span>${fields.map(([label])=>html`<span>${label}</span>`)}</div>
+        ${rows.map(r=>html`<div class="trend-record">
+          <strong>${r.period}<small>漏报 ${finite(r.detected)?r.windows-r.detected:'—'} 段</small></strong>
+          ${fields.map(([label,value])=>html`<div><small>${label}</small>${value(r)}</div>`)}
+        </div>`)}
+      </div>
+      <div class="trend-footnotes">
+        <span>${method==='baseline'?'仅以收盘价在 MA20 上方或下方判断方向。':method==='fast'?'收盘突破此前 5 根的高低点且 3 日同向位移达 1 ATR 时，优先按预警方向判断，最多保留三根，收回边界即解除。':method==='tactical'?'短线整理时暂停方向信号，整理结束后按中期方向恢复。':'趋势算法保留短线整理期间的中期方向。'}每 ${length} 根日线划一个不重叠区间，事后选取净位移至少 ${decimal(3*scale)} ATR、占波动路径至少 40% 的单边行情。</span>
+        <span>延迟只统计出现过同向判断的区间，首日已同向计 0 日。全段均未同向计漏报。</span>
+        <span>每次确认后用当日平均真实波幅（ATR）的两倍作界线。之后 10 根日线的收盘价先逆向触及即记误报，两个方向均未触及记未决。跨年或后续数据不足时剔除。</span>
+        <span>横盘定向占比指在净位移不超过 ${decimal(scale)} ATR 且不超过波动路径 20% 的区间里，有方向判断的天数比例。每百根切换只计算方向反转。上述指标不能当作交易胜率。</span>
+      </div>
+    </section>`;
+  }
+  function liveTrends() {
+    const assets=state.assets.filter(a=>a.trend?.label);
+    if(!assets.length) return '';
+    return html`<section class="panel trend-scanner">
+      <div class="head">${heading('radar','最新收盘信号')}<small>点击查看实时看板</small></div>
+      <div>${assets.map(a=>{
+        const t=a.trend;
+        return html`<button data-act="asset" data-v="${a.symbol}" title="${t.detail}">
+          <span>${coin(a.symbol,24)}<b>${a.symbol}</b><small>${a.stale?'延迟 · ':''}${md(t.date)}</small></span>
+          <span><b>${t.label}</b>${t.alertDetail?html`<b class="${trendColor(t.alert)}">${t.alert==="down"?"短线下破":"短线上破"}</b>`:""}${mediumTag(t.direction)}<small>${weeklyRun(t)}</small></span>
+          <span>5 日 <b class="${tone(t.ret5)}">${priceMove(t.ret5)}</b>20 日 <b class="${tone(t.ret20)}">${priceMove(t.ret20)}</b></span>
+        </button>`;
+      })}</div>
+    </section>`;
+  }
+  function trends() {
+    const data=state.trends||{}, cases=data.cases||[], period=cases[trendPick.period]||cases[0];
+    render(trendPage,html`${titleLine('趋势追踪','价格与散户共振独立判断，逆向信号不代表趋势已经反转。')}
+      ${period?html`<section class="panel trend-panel">
+        <div class="head">${heading('watch','区间回放')}<small>${tally(data.symbols)} 个标的 · ${decimal(data.bars,0)} 根日线 · 截至 ${data.asof}</small></div>
+        <div class="window-pick trend-pick" role="group" aria-label="趋势区间">
+          ${cases.map((c,i)=>html`<button data-act="trend-case" data-v="${i}" aria-pressed="${c===period}">
+            ${coin(c.symbol,24)}<span><b>${c.symbol==='0100.HK'?'MiniMax':c.symbol} · ${c.title}</b>
+            <small>${String(c.start).slice(0,4)} · ${md(c.start)} – ${md(c.end)}</small></span>
+          </button>`)}
+        </div>
+        ${trendCase(period)}${checkpoints(period)}
+      </section>`:empty('尚无趋势回放','同步趋势报告后将显示历史样本。')}
+      ${trendMetrics(data)}
+      ${liveTrends()}`);
+  }
+
   function chooseDay(date) {
     windowPick.date=date;
     replay();
@@ -800,8 +1134,9 @@
       <div class="cut"><h3>当前持仓</h3><small>账户单位 · USD 等值</small></div>
       <div class="holdings"><div class="positions key"><span>标的</span><span>仓位</span><span>开仓均价</span><span>浮动收益率</span></div>
       ${positions.length?positions.map(p=>html`<div class="positions">${assetBtn(p.symbol)}<span>${weight(p.weight)}</span><span>${price(p.entry,p.symbol)}</span><b class="${tone(p.pnl)}">${pct(p.pnl)}</b></div>`):html`<p>当前空仓</p>`}</div>
+      ${watchDetail(t)}
       ${note(t.style,t.summary)}
-      ${detailList([['当前情绪',t.mood],['仓位上限',finite(t.risk)?`${bounded(t.risk*100)}%`:'—'],['决策间隔',`约 ${cadence(t.minutes)}`],['持有周期',`${t.horizon} 天`],['交易计划',t.plan?'有计划':'无固定计划'],['常用工具',t.tools?.join('、')],['上次决策',stamp(t.updated)],['下次决策',stamp(t.next)],['重置次数',count(t.cycles)],['关注标的',(t.symbols||[]).map(assetBtn)]])}
+      ${detailList([['当前情绪',t.mood],['仓位上限',finite(t.risk)?`${bounded(t.risk*100)}%`:'—'],['决策间隔',`约 ${cadence(t.minutes)}`],['持有周期',`${t.horizon} 天`],['交易计划',t.plan?'有计划':'无固定计划'],['常用工具',t.tools?.join('、')],['上次决策',stamp(t.updated)],['下次检查',stamp(t.next)],['重置次数',count(t.cycles)],['原始自选池',(t.symbols||[]).map(assetBtn)]])}
       ${t.last_reset?note('最近重置',`${stamp(t.last_reset.ts)} · ${t.last_reset.reason} · 重置前净值 ${decimal(t.last_reset.before)}`):''}`;
   }
   function profileHistory(t) {
@@ -837,26 +1172,27 @@
   }
   function technicals() {
     const a=current(), b=a.bars?.at(-1)||{};
-    return html`${note(b.trend||'趋势待定',b.pattern||'尚未识别到技术形态')}
+    return html`${trendDetail(a)}${note(b.trend||'趋势待定',b.pattern||'尚未识别到技术形态')}
       ${detailList([['交易日',b.date],['状态',a.stale?'数据延迟':b.complete===false?'当日未收盘':b.date?'已收盘':'等待行情'],
       ['开盘价',price(b.open)],['收盘 / 最新价',price(b.close)],['最高价',price(b.high)],['最低价',price(b.low)],['支撑位',price(b.support)],['阻力位',price(b.resistance)],['RSI 14',decimal(b.rsi)],['ATR 14',price(b.atr)],['MA 5 / 10',`${price(b.ma5)} / ${price(b.ma10)}`],['MA 20 / 60',`${price(b.ma20)} / ${price(b.ma60)}`],['布林带上轨',price(b.boll_up)],['布林带中轨',price(b.boll_mid)],['布林带下轨',price(b.boll_low)],['MACD',price(b.macd)],['行情来源',a.source],['更新时间',stamp(a.asof)]])}
       ${note('图表操作','滚轮或双指缩放，拖动平移，双击恢复区间。键盘方向键查看蜡烛，加减键缩放。形态标记采用后续两个交易日确认的局部高低点。')}`;
   }
   function signalDetail() {
     const a=current(),s=a.signal||{};
-    return html`<div class="cut"><h2 class="${s.direction}">${directions[s.direction]} · ${s.phase||'未定'} ${finite(s.score)?bounded(s.score)+'%':''}</h2>${modeTag(s.judge)}</div>
+    return html`<div class="cut signal-heading"><h2 class="${s.direction}">${directions[s.direction]} · ${s.phase||'未定'} ${s.crowd?.grade?points(s.score)+' 分':finite(s.score)?bounded(s.score)+'%':''} ${levelBadge(s.level)}</h2>${modeTag(s.judge)}</div>
       <small>${scoreLabel(s)} · 研判时间 ${stamp(s.ts)} ${a.stale?' · 行情延迟':''}</small>
-      ${note('裁决依据',s.reason)}${modelExplanation(s)}${note('失效条件',s.invalidation)}
+      ${rawEvidence(s)}${note('裁决依据',s.reason)}${modelExplanation(s)}${note('失效条件',s.invalidation)}
+      ${trendDetail(a)}
       ${liveCrowd(s.crowd)}
       ${flowDetails(s.flow,true)}
       ${opinionMeter(s.counts)}${phaseMeter(s,true)}
-      <small>极端高潮、阴跌显示量价与行为匹配度。极端恐惧、上涨后磨盘、无人问津依次显示低信心观望者、等回调者、淡出者占有效样本的比例。各项百分数均不代表胜率。</small>`;
+      <small>${s.crowd?.grade?'五个阶段以 100 分为满分。评分表示匹配程度，不能据此估算胜率或涨跌幅。':'极端高潮、阴跌显示量价与行为匹配度。极端恐惧、上涨后磨盘、无人问津依次显示低信心观望者、等回调者、淡出者占有效样本的比例。各项百分数均不代表胜率。'}</small>`;
   }
   function about() {
     const budget=state?.budget;
     return html`${detailList([['服务状态',error||state?.status||'连接中'],['运行模式',engine(state?.mode)],['实时人物提示',({classic:'原始提示',intent:'意愿与行动',order:'模拟委托单',attention:'关注与信心'})[state?.behavior]||'—'],['优先观察',state?.focus||'按自选轮换'],['数据更新时间',stamp(state?.updated)],['最近同步',stamp(lastPoll)],['模型任务 / 日上限',budget?`${budget.used} / ${budget.limit}`:'—'],['显示时区',Intl.DateTimeFormat().resolvedOptions().timeZone]])}
       ${note('数据与模拟','页面每 5 秒读取一次服务状态，行情、新闻和散户决策各自更新。日线按交易日标记，时间按浏览器所在时区显示。行情可能延迟，信息来源与时间可在行情图下方查看。')}
-      ${note('信号解读','散户账户、仓位和决策均为模拟。买入可能是平空，卖出也可能是开空。账户按美元等值记账，不计汇率变动。规则计算和模型输出会分别标注，偏空阶段显示量价与行为匹配度，偏多阶段显示关键行为人数占比，两者都不能当作胜率。')}
+      ${note('信号解读','散户账户、仓位和决策均为模拟。买入可能是平空，卖出也可能是开空。账户按美元等值记账，不计汇率变动。规则计算和模型输出会分别标注，评分用于区分证据强弱，不能当作胜率或价格预期。')}
       ${note('使用限制','本工具仅供研究，不连接真实交易账户。公开新闻和评论可能包含未经证实的说法，请核对原文。')}`;
   }
   function paintModal() {
@@ -908,6 +1244,7 @@
     if (page==='board') {
       watch(); market($('#board .market')); signal(); feed(); brief();
     }
+    if(page==='trends') trends();
     if(page==='profiles') profiles();
     if(page==='news') news();
     if(page==='replay') replay();
@@ -996,7 +1333,13 @@
         fullChart?.destroy(); fullChart=null;
         show('technicals');break;
       case 'signal':show('signal');break;
-      case 'window-period':windowPick.period=Number(v);chooseDay('');break;
+      case 'trend-length':trendPick.length=Number(v);trends();break;
+      case 'trend-method':trendPick.method=v;trends();break;
+      case 'trend-case':trendPick.period=Number(v);chooseCandle(-1);break;
+      case 'trend-bar':chooseCandle(Number(v),Number(el.dataset.event??-1));break;
+      case 'trend-step':chooseCandle(Number($('.trend-hits button[aria-pressed=true]').dataset.v)+Number(v));break;
+      case 'window-period':windowPick.period=Number(v);windowPick.source='model';chooseDay('');break;
+      case 'grade-source':windowPick.source=v;replay();break;
       case 'window-day':chooseDay(v);break;
       case 'window-step': {
         const select=$('[data-period-date]');
@@ -1032,6 +1375,16 @@
     }
   });
   document.addEventListener('keydown',e=>{
+    if(e.target.matches('.trend-hits button')) {
+      const end=$('.trend-hits').children.length-1;
+      const i=Number(e.target.dataset.v);
+      const next={ArrowLeft:i-1,ArrowRight:i+1,Home:0,End:end};
+      if(!Object.hasOwn(next,e.key)) return;
+      e.preventDefault();
+      chooseCandle(Math.max(0,Math.min(end,next[e.key])));
+      $('.trend-hits button[aria-pressed="true"]')?.focus({preventScroll:true});
+      return;
+    }
     if(!e.target.matches('.window-hits button')) return;
     const select=$('[data-period-date]');
     const change={ArrowLeft:-1,ArrowRight:1,Home:-select.selectedIndex,End:select.length-1-select.selectedIndex};

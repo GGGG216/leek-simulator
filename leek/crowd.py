@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from . import graded
 from .flow import MIN_ROOM, action, sign
 from .model import DAY
 
@@ -74,7 +75,7 @@ def style_count(votes):
     return len({v["archetype"] for v in votes if v.get("archetype")})
 
 
-def measure(votes, ts, *, rally=False, window=DAY, details=False, stale=False):
+def measure(votes, ts, *, rally=False, window=DAY, details=False, stale=False, removed=(), roster=None):
     latest = {}
     for v in votes:
         if 0 <= ts - v["ts"] <= window and (v["id"] not in latest or latest[v["id"]]["ts"] <= v["ts"]):
@@ -153,6 +154,7 @@ def measure(votes, ts, *, rally=False, window=DAY, details=False, stale=False):
         styleCounts=dict(low=style_count(low), missed=style_count(missed), lost=style_count(lost)),
         styles=style_count({FEAR: low, GRIND: missed, LOST: lost}.get(phase, [])),
     )
+    result["grade"] = graded.evaluate(result, group, stale=stale, removed=removed, roster=roster)
     if details:
         result["rows"] = [
             dict(

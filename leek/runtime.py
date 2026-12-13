@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from itertools import groupby
 from pathlib import Path
 
-from . import agents, crowd, flow, harness, market, news, technical
+from . import agents, crowd, flow, harness, market, news, technical, trend, watch
 from .model import (
     ASSETS,
     DAY,
@@ -105,8 +105,6 @@ def live_flow(persons, accounts, s, behavior, now, ret5, stale):
 def live_panel(persons, accounts, s, now, behavior, model_mode):
     if not accounts:
         return []
-    if behavior != "attention":
-        return collect(persons, accounts, s, now)
     result = []
     for p in persons:
         a = accounts[p["id"]]
@@ -114,17 +112,39 @@ def live_panel(persons, accounts, s, now, behavior, model_mode):
             v = latest_model(a, s, behavior)
         else:
             v = a["last"].get(s, {})
-            if v.get("engine") != "rules" or v.get("modelStatus") != "disabled":
+            if (
+                v.get("engine") != "rules"
+                or v.get("modelStatus") != "disabled"
+                or v.get("behavior", "classic") != behavior
+            ):
                 continue
         if v and 0 <= now - v["ts"] <= DAY:
             result.append(dict(v, id=p["id"], archetype=p["archetype"]))
     return result
 
 
+def withdrawals(persons, accounts, s, now, engine):
+    """Current removals only. Rest, snoozing and quota fallback cast no votes."""
+    result = []
+    for p in persons:
+        if p["id"] not in accounts or s not in p["symbols"]:
+            continue
+        a = accounts[p["id"]]
+        entry = a.get("watch", {}).get("states", {}).get(s, {})
+        if (
+            entry.get("state") == "removed"
+            and entry.get("source") == engine
+            and entry.get("since", now + 1) <= now < entry.get("until", 0)
+            and s not in a["lots"]
+        ):
+            result.append(dict(id=p["id"], archetype=p["archetype"]))
+    return result
+
+
 def reviewed_key(signal, votes):
     return agents.fingerprint(
         [
-            "attention-v3",
+            "graded-v4",
             signal.get("crowd"),
             signal["direction"],
             signal["phase"],
@@ -301,6 +321,9 @@ class Runtime:
         self.failures = set()
         self.last_note = ""
         self.last_signal = {}
+        self._price_cache = {}
+        report = ROOT / "docs/trends.json"
+        self.trend_report = json.loads(report.read_text(encoding="utf8")) if report.is_file() else None
         self.ai_backoff = 0
         self.call_status = "disabled"
         self.render()
@@ -398,6 +421,25 @@ class Runtime:
             self.sectors[k] = sector
             self.store.put("sectors", self.sectors)
 
+    def assess(self, s, rows, now, stale=False):
+        votes = live_panel(self.persons, self.accounts, s, now, self.behavior, self.limit)
+        removed = (
+            withdrawals(self.persons, self.accounts, s, now, "deepseek" if self.limit else "rules")
+            if self.behavior == "attention"
+            else []
+        )
+        size = sum(s in p["symbols"] for p in self.persons)
+        signal = judge(
+            votes,
+            rows[-1] if rows else {},
+            now,
+            rally=crowd.post_rally(rows),
+            stale=stale,
+            removed=removed,
+            roster=size,
+        )
+        return votes, signal
+
     def simulate(self, now):
         with self.lock:
             tape = self.tape.copy()
@@ -413,6 +455,7 @@ class Runtime:
             self.render()
         self.refresh_sectors(items, now)
         prices = {s: rows[-1]["close"] for s, rows in tape.items()}
+        available = {s for s in tape if s not in failed and now - tape[s][-1]["ts"] <= 4 * DAY}
         due = sorted(self.persons, key=lambda p: self.accounts[p["id"]]["next"])
         for p in due:
             if self.stop.is_set():
@@ -420,14 +463,13 @@ class Runtime:
             a = self.accounts[p["id"]]
             if a["next"] > now:
                 break
-            reset_if_due(p, a, prices, now)
-            active = [
-                s
-                for s in p["symbols"]
-                if s in prices and s not in failed and now - tape[s][-1]["ts"] <= 4 * DAY
-            ]
+            active = watch.before(p, a, now, available=available)
             if not active:
+                if a["next"] <= now:
+                    a["next"] = now + 60
+                self.store.put("accounts", self.accounts)
                 continue
+            reset_if_due(p, a, prices, now)
 
             # Cycle through less recently visited assets, plus a bonus for outsized moves.
             def priority(s):
@@ -456,6 +498,7 @@ class Runtime:
                 tape[s],
                 links,
                 self.sectors[k]["brief"],
+                live=True,
                 variant={"classic": False, "intent": True, "order": "order", "attention": "attention"}[
                     self.behavior
                 ],
@@ -471,16 +514,21 @@ class Runtime:
             event = execute(p, a, prices, s, decision, now, engine)
             if "attention" in event and engine == "rules":
                 event.update(crowd.explore(dict(event, archetype=p["archetype"]), tape[s][-1]))
+            watch.after(p, a, event)
             self.store.put("accounts", self.accounts)
             self.render()
         for s, rows in tape.items():
             if self.stop.is_set():
                 return
-            votes = live_panel(self.persons, self.accounts, s, now, self.behavior, self.limit)
-            signal = judge(votes, rows[-1], now, rally=crowd.post_rally(rows))
+            votes, signal = self.assess(s, rows, now)
             key = reviewed_key(signal, votes)
             prev = self.reviews.get(s, {})
-            if not votes or s in failed or now - rows[-1]["ts"] > 4 * DAY or signal["phase"] == "观察中":
+            if (
+                (not votes and not signal["crowd"]["grade"]["removed"])
+                or s in failed
+                or now - rows[-1]["ts"] > 4 * DAY
+                or signal["phase"] == "观察中"
+            ):
                 continue
             if prev.get("key") == key and now - prev["signal"]["ts"] < 1800:
                 continue
@@ -496,6 +544,15 @@ class Runtime:
                 self.reviews[s] = {"key": key, "signal": review}
                 self.store.put("reviews", self.reviews)
 
+    def price_context(self, s, rows, signal):
+        # Feed snapshots are replaced as a whole. Re-use closed-bar calculations
+        # across model decisions and renders until the feed replaces this list.
+        previous, point = self._price_cache.get(s, (None, None))
+        if rows is not previous:
+            point = trend.latest(s, rows)
+            self._price_cache[s] = (rows, point)
+        return trend.contextualize(point, signal)
+
     def render(self):
         now = int(time.time())
         with self.lock:
@@ -508,8 +565,7 @@ class Runtime:
             rows = tape.get(s, [])
             last = rows[-1] if rows else {}
             stale = not rows or s in failed or now - last["ts"] > 4 * DAY
-            votes = live_panel(self.persons, self.accounts, s, now, self.behavior, self.limit)
-            signal = judge(votes, last, now, rally=crowd.post_rally(rows), stale=stale)
+            votes, signal = self.assess(s, rows, now, stale)
             review = self.reviews.get(s, {})
             if (
                 self.limit
@@ -520,7 +576,15 @@ class Runtime:
                 signal.update(
                     {
                         field: approved[field]
-                        for field in ("direction", "judge", "reason", "invalidation", "ts", "modelNote")
+                        for field in (
+                            "direction",
+                            "level",
+                            "judge",
+                            "reason",
+                            "invalidation",
+                            "ts",
+                            "modelNote",
+                        )
                         if field in approved
                     }
                 )
@@ -529,8 +593,14 @@ class Runtime:
             )
             if stale:
                 signal.update(direction="wait", reason="行情未同步或缓存失效，暂停方向判断。")
-            ident = (signal["direction"], signal["phase"], signal["judge"], signal["flow"]["watch"])
-            if votes and ident != self.last_signal.get(s):
+            ident = (
+                signal["direction"],
+                signal["phase"],
+                signal["judge"],
+                signal.get("level"),
+                signal["flow"]["watch"],
+            )
+            if (votes or signal["crowd"]["grade"]["removed"]) and ident != self.last_signal.get(s):
                 self.store.log(s, signal)
                 self.last_signal[s] = ident
             assets.append(
@@ -544,6 +614,7 @@ class Runtime:
                     source=last.get("source", "等待同步"),
                     stale=stale,
                     bars=rows[-260:],
+                    trend=None if stale else self.price_context(s, rows, signal),
                     signal=signal,
                 )
             )
@@ -564,12 +635,16 @@ class Runtime:
             budget=dict(used=used, limit=self.limit),
             assets=assets,
             traders=[
-                present(p, self.accounts[p["id"]], prices)
+                dict(
+                    present(p, self.accounts[p["id"]], prices),
+                    watch=watch.present(p, self.accounts[p["id"]], now),
+                )
                 for p in self.persons
                 if p["id"] in self.accounts
             ],
             news=public_items(items, now),
             sectors=[self.sectors.get(k, agents.sector(k, [], now)) for k in SECTORS],
+            trends=self.trend_report,
             report=report_at(self.store.directory),
             experiment=experiment_at(self.store.directory),
             windows=windows_at(self.store.directory, self.private_windows),

@@ -142,11 +142,35 @@ bias 严格选自 {pack(MOODS)}，描述自己的主要反应。'恐慌'和'踏�
     return prompt
 
 
-def trader(p, a, s, prices, rows, items, brief="", ask=harness.ask, masked=False, variant=False):
+def watch_choice(raw):
+    """Accept an explicit enum, labelled action or choice followed by a sentence."""
+    if isinstance(raw, dict):
+        raw = raw.get("action")
+    if not isinstance(raw, str):
+        return None
+    match = re.match(r"^(常看|移除|搁置|休息)(?:$|[。，,！!])", raw.strip())
+    if not match:
+        return None
+    # Do not manufacture an opt-out from a vague sentence or multiple selections.
+    choice = match[1]
+    if any(k != choice and k in raw for k in ("常看", "移除", "搁置", "休息")):
+        return None
+    return choice
+
+
+def trader(
+    p, a, s, prices, rows, items, brief="", ask=harness.ask, masked=False, variant=False, live=False
+):
     prompt = trader_prompt(p, a, s, prices, rows, items, brief, masked, variant)
+    if live and variant == "attention":
+        extra = (ROOT / "skills/watch/SKILL.md").read_text(encoding="utf8")
+        prompt = extra + "\n" + prompt
     out = ask(prompt)
     if variant == "attention":
-        return awareness_decision(p, out, weight(a, prices, s))
+        decision = awareness_decision(p, out, weight(a, prices, s))
+        if live and (choice := watch_choice(out.get("nextWatch"))):
+            decision["nextWatch"] = choice
+        return decision
     if variant == "order":
         return order_decision(p, out, weight(a, prices, s))
     return decode(p, out, variant)
@@ -223,7 +247,8 @@ def decode(p, out, variant=False):
 
 
 def review(signal, votes, features, brief, ask=harness.ask, live=False):
-    if not votes or signal.get("phase") not in PHASES:
+    withdrawals = live and signal.get("crowd", {}).get("grade", {}).get("removed")
+    if (not votes and not withdrawals) or signal.get("phase") not in PHASES:
         return signal
     reviewer = "judge-live" if live else "judge"
     prompt = (ROOT / "skills" / reviewer / "SKILL.md").read_text(encoding="utf8")
@@ -266,6 +291,9 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
     )
     if live:
         details["crowd"] = signal.get("crowd")
+        details["level"] = signal.get("level")
+        for person, v in zip(feed, votes):
+            person["nextWatch"] = v.get("nextWatch")
     out = ask(
         PREAMBLE
         + prompt
@@ -279,6 +307,7 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
             signal,
             judge="deepseek",
             direction="wait",
+            **({"level": "无"} if live else {}),
             reason="复核与行为门槛不一致，保留观察。" + signal["reason"],
         )
     # The model can confuse a positive residual position with a fresh buy.
@@ -299,7 +328,7 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
         f"其中 {bought} 人买入，{sold} 人卖出，{len(related) - bought - sold} 人未动。" + action
     )
     if live and signal["phase"] in PHASES[2:] and signal.get("crowd"):
-        reason = signal["crowd"]["reason"] + (
+        reason = signal["crowd"].get("grade", signal["crowd"])["reason"] + (
             "复核否决方向，保留观察。" if out["direction"] == "wait" else "复核保留方向。"
         )
     elif live:
@@ -310,6 +339,7 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
         signal,
         direction=out["direction"],
         judge="deepseek",
+        **({"level": "无" if out["direction"] == "wait" else signal.get("level", "无")} if live else {}),
         reason=reason,
         modelNote=clean(out.get("reason"), 720),
         invalidation=clean(out.get("invalidation"), 400),
