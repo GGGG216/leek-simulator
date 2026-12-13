@@ -3,12 +3,15 @@
   'use strict';
   const $ = (selector,scope=document) => scope.querySelector(selector);
   const dialog = $('#detail');
-  const tabs = {board:'实时看板',trends:'趋势追踪',profiles:'散户档案',news:'情报库',replay:'历史回放'};
-  const tabIcons = {board:'board',trends:'watch',profiles:'people',news:'news',replay:'replay'};
+  const tabs = {board:'实时看板',trends:'趋势追踪',social:'市场情绪',profiles:'散户档案',news:'情报库',replay:'历史回放'};
+  const tabIcons = {board:'board',trends:'watch',social:'chat',profiles:'people',news:'news',replay:'replay'};
   const trendPage=document.createElement('section');
   trendPage.id='trends';
   trendPage.setAttribute('aria-label',tabs.trends);
-  $('#replay').before(trendPage);
+  const socialPage=document.createElement('section');
+  socialPage.id='social';
+  socialPage.setAttribute('aria-label',tabs.social);
+  $('#profiles').before(trendPage,socialPage);
   const directions = {long:'看多',short:'看空',wait:'观望'};
   const actions = {buy:'买入',hold:'未动',sell:'卖出'};
   const sectors = {crypto:'加密货币',gold:'黄金',hk:'港股',chips:'半导体',us:'美股'};
@@ -338,6 +341,183 @@
     render('#stories',stories.length?html`${stories.slice(0,f.newsLimit).map(n=>article(n))}${stories.length>f.newsLimit?html`<button class="more" data-act="more-news">加载更多${icon('down',15)}</button>`:''}`:empty('暂无相关情报','仅显示有可核实来源的公开讨论'));
   }
 
+
+
+  // The chart uses all eligible accounts. Filters only narrow the supplied examples.
+  const socialDefaults={socialMetric:'',socialSource:'',socialKind:'',socialQuery:'',socialLimit:8};
+  Object.assign(f,socialDefaults);
+  let socialSymbol, compareSocial=false;
+  const socialPct=v=>finite(v)?decimal(v,1)+'%':'—';
+  const socialWidth=v=>finite(v)?Math.max(0,Math.min(v,100)):0;
+  function socialSnapshot(s) {
+    const stats=[['有效消息',s.sample],['独立账号',s.authors],['有标签账号',s.classified],['无标签账号',s.unknown]];
+    return html`<div>
+      <div class="social-verdict">${coin(selected,23)}<h2>${selected}</h2>
+        <span class="badge ${s.status==='多源样本'?'up':'warn'}">${s.status||'缺测'}</span>
+        <small>${s.quality||'尚无可统计的公开讨论，无法判断关注度。'}</small></div>
+      ${s.contrast?html`<p><b>与模拟对照</b>${s.contrast}</p>`:''}
+    </div><div class="social-totals">${stats.map(([name,n])=>html`<div><small>${name}</small><b>${tally(n)}</b></div>`)}</div>`;
+  }
+  function socialChart(s) {
+    const metrics=s.metrics||[];
+    const ready=metrics.some(m=>finite(m.delta));
+    const compare=compareSocial&&ready;
+    const head=html`<div class="head">${heading('chart','情绪与行为')}
+      ${ready?html`<div class="switch" role="group" aria-label="统计口径">
+        <button data-act="social-compare" data-v="current" aria-pressed="${!compare}">全部账号</button>
+        <button data-act="social-compare" data-v="history" aria-pressed="${compare}">对比前期</button>
+      </div>`:''}</div>`;
+    if (!s.authors||!metrics.length) return html`${head}${empty('暂无可分析的公开讨论','缺测不代表无人关注。请检查采集状态或切换标的。')}`;
+    return html`${head}<div class="social-chart-body ${compare?'comparing':''}">
+      <p>${compare?'只比较有发布时间的消息。细线标出前期基准，差值单位为百分点。':'按平台内独立账号计算，含无标签账号。同一账号每项只计一次，可同时命中多项。'}</p>
+      <div class="social-measure social-key"><span>点击查看原文</span><span></span>
+        ${compare?html`<span>本期</span><span>前期</span><span>差值</span>`:html`<span>账号数</span><span>占比</span>`}</div>
+      ${metrics.map(m=>{
+        const value=compare?m.publishedPct:m.pct;
+        return html`<button class="social-measure" data-act="social-metric" data-v="${m.key}" aria-pressed="${m.key===f.socialMetric}" aria-controls="social-examples">
+          <span>${m.label}</span>
+          <span class="social-track" aria-hidden="true"><i style="width:${socialWidth(value)}%"></i>
+            ${compare&&finite(m.baseline)?html`<u style="left:${socialWidth(m.baseline)}%"></u>`:''}
+          </span>
+          ${compare?html`<b>${socialPct(value)}</b><span>${socialPct(m.baseline)}</span><span>${m.delta>0?'+':''}${decimal(m.delta,1)}</span>`:
+            html`<span>${tally(m.count)}</span><b>${socialPct(value)}</b>`}
+        </button>`;
+      })}
+      <small>此前 21 天中有 ${tally(s.baselineDays)} 天可比。${ready?'前期基准取可比的 72 小时区间均值，按本期平台构成加权。':'可比样本不足，暂不计算差值。'}标签来自文字规则及作者自选的看涨或看跌标记，不能验证实际成交。</small>
+    </div>`;
+  }
+  function socialFeed(row) {
+    const success=['已同步','已导入'].includes(row.status);
+    const style=success?'up':row.status?.includes('失败')?'dn':row.status==='未启用'?'muted':'warn';
+    const received=finite(row.count)&&(success||row.status==='无可用样本');
+    return html`<div class="social-feed">
+      <div class="cut"><b>${row.source}</b>
+        <span class="${style}"><i class="dot"></i>${row.status}</span>
+      </div>
+      ${row.ts?html`<small>${stamp(row.ts)}${received?' · 收录 '+count(row.count)+' 条':''}</small>`:''}
+      ${row.note?html`<small>${row.note}</small>`:''}
+    </div>`;
+  }
+  function socialCoverage(s) {
+    const sources=s.sources||[], feeds=s.feeds||[];
+    return html`<div class="head">${heading('globe','样本来源')}
+      <div class="social-split">${[['post','原帖',s.posts],['reply','回复',s.replies]].map(([kind,name,n])=>html`<button
+        data-act="social-kind" data-v="${kind}" aria-pressed="${kind===f.socialKind}" aria-controls="social-examples">
+        <i class="dot"></i>${name} ${tally(n)}</button>`)}</div></div>
+      <div class="social-breakdown">
+        ${sources.map(row=>html`<button data-act="social-source" data-v="${row.source}" aria-pressed="${row.source===f.socialSource}" aria-controls="social-examples">
+          <span class="cut"><b>${row.source}</b><small>${tally(row.authors)} 个账号 · ${tally(row.classified)} 个有标签</small></span>
+          <span class="social-stack" aria-hidden="true"><i style="width:${socialWidth(row.posts*100/s.sample)}%"></i><i style="width:${socialWidth(row.replies*100/s.sample)}%"></i></span>
+          <span class="cut"><small>原帖 ${tally(row.posts)} · 回复 ${tally(row.replies)}</small><strong>${tally(row.sample)} 条 · ${socialPct(row.sample*100/s.sample)}</strong></span>
+        </button>`)}
+        ${sources.length?html`<small>条长表示占全部有效消息的比例。点击来源、原帖或回复可筛选原文。</small>`:html`<small>近 72 小时暂无有效消息，无法计算来源占比。</small>`}
+      </div>
+      <div class="social-feeds"><div class="cut"><h3>采集状态</h3><small>各来源最近一次采集</small></div>
+        ${feeds.length?feeds.map(socialFeed):html`<small>尚无采集记录</small>`}
+      </div>
+      <details data-preserve="social-method"><summary>${icon('right',14)}筛选明细与 X 数据接入</summary>
+        <p>近 72 小时共 ${tally(s.raw)} 条，排除重复 ${tally(s.duplicates)} 条、广告 ${tally(s.spam)} 条、匿名 ${tally(s.anonymous)} 条。无发布时间时按首次采集时间纳入，实际发表可能更早。</p>
+        <p>X 联网搜索可能产生费用。开启需设置 <code>LEEK_X_ENABLE=1</code> 和 <code>X_BEARER_TOKEN</code>，默认仅 BTC。可用 <code>LEEK_X_SYMBOLS</code> 指定多个标的，使用英文逗号分隔。</p>
+        <p>也可将获授权的 X API 公开数据按标的放入 <code>--data</code> 指定的数据目录，例如 <code>private-x/BTC.json</code>。</p>
+      </details>`;
+  }
+  function socialExample(row,labels) {
+    const reply=row.kind==='reply';
+    // A text fragment can help locate a comment. A synthetic comment ID only deduplicates records.
+    const fragment=row.parentUrl&&row.url?.startsWith(row.parentUrl+'#');
+    const thread=reply&&(row.linkBasis==='thread'||fragment||row.source==='Binance Square'||!row.url||row.url===row.parentUrl);
+    const target=thread&&row.parentUrl&&!row.url?.startsWith(row.parentUrl+'#:~:text=')?row.parentUrl:row.url;
+    const author=/^[0-9a-f]{16}$/i.test(row.author)?'账号 '+row.author.slice(0,8):row.author;
+    const body=html`<p dir="auto">${row.text}</p>`;
+    return html`<article>
+      <div class="byline"><span class="social-type ${reply?'reply':''}">${reply?'回复':'原帖'}</span>
+        <b>${author}</b><span>${row.source}</span>
+        ${row.declared==='bullish'?html`<span class="up">作者标记看涨</span>`:row.declared==='bearish'?html`<span class="dn">作者标记看跌</span>`:''}
+        <time>${row.timeBasis==='observed'?'首次采集':'发布'} · ${stamp(row.ts)}</time>
+      </div>
+      ${reply&&(row.parentTitle||(!thread&&row.parentUrl))?html`<div class="social-parent">回复 ${thread?row.parentTitle:link(row.parentUrl,row.parentTitle||'原帖')}</div>`:''}
+      ${row.text?.length>240?html`<details class="social-long" data-preserve="public-${row.url}">
+        <summary><span dir="auto">${Array.from(row.text).slice(0,150).join('')}…</span>
+          <small>${icon('right',13)}<span>展开正文</span><span>收起正文</span></small></summary>${body}
+      </details>`:body}
+      <div class="social-tags">
+        ${row.tags?.length?row.tags.map(k=>html`<button data-act="social-metric" data-v="${k}" aria-pressed="${f.socialMetric===k}">${labels.get(k)||k}</button>`):html`<small>未识别标签</small>`}
+        ${target?link(target,thread?'原帖评论区':reply?'查看回复':'查看原帖','soft'):''}
+      </div>
+    </article>`;
+  }
+  function socialExamples(s) {
+    const labels=new Map((s.metrics||[]).map(m=>[m.key,m.label]));
+    const q=f.socialQuery.trim().toLowerCase(), all=s.examples||[], seen=new Map();
+    // Interleave sources and post types. Undated replies often share the same first-seen second.
+    const rows=all.filter(row=>(!f.socialMetric||row.tags?.includes(f.socialMetric))
+      &&(!f.socialSource||f.socialSource===row.source)&&(!f.socialKind||f.socialKind===row.kind)
+      &&(!q||[row.author,row.text,row.parentTitle].join(' ').toLowerCase().includes(q)))
+      .sort((a,b)=>b.ts-a.ts).map(row=>{
+        const key=row.source+'/'+row.kind, rank=seen.get(key)||0;
+        seen.set(key,rank+1);
+        return {row,rank};
+      }).sort((a,b)=>a.rank-b.rank);
+    render('#social-count',html`匹配 ${rows.length} / ${all.length} 条样本`);
+    render('#social-list',rows.length?html`${rows.slice(0,f.socialLimit).map(({row})=>socialExample(row,labels))}
+      ${rows.length>f.socialLimit?html`<button class="more" data-act="social-more">加载更多${icon('down',15)}</button>`:''}`:
+      all.length?empty('没有匹配的展示样本','筛选仅作用于展示的原文，可清除条件后重试。'):empty('暂无原文样本','请检查采集状态或切换标的。'));
+  }
+  function social() {
+    const s=current().social||{};
+    if (!$('#social-assets')) {
+      render(socialPage,html`<div class="page-head"><h1>市场情绪</h1><span>近 72 小时 · 公开原帖与回复</span><small id="social-time"></small></div>
+        <div id="social-assets" role="group" aria-label="情绪标的"></div>
+        <section class="panel" id="social-snapshot"></section>
+        <div class="social-grid">
+          <section class="panel" id="social-chart"></section>
+          <section class="panel" id="social-coverage"></section>
+        </div>
+        <section class="panel" id="social-examples" tabindex="-1">
+          <div class="head">${heading('chat','原帖与回复')}<small id="social-count" role="status"></small>
+            <button class="soft" data-act="social-back">${icon('upper',14)}返回图表</button>
+          </div>
+          <div class="filters" id="social-filters">${search('socialQuery','搜索账号编号或原文')}<div id="social-options" class="filters"></div>
+            <button class="soft" data-act="social-reset">清除筛选</button>
+          </div>
+          <small>展示 ${tally(s.examples?.length)} / ${tally(s.sample)} 条有效消息，按来源和类型交错排列。筛选不影响图表。账号编号已脱敏，原文可能节选，公开言论未经核实。</small>
+          <div id="social-list"></div>
+        </section>`);
+    }
+    const changed=socialSymbol!==selected;
+    if (changed) {
+      socialSymbol=selected;
+      compareSocial=false;
+      Object.assign(f,socialDefaults);
+    }
+    const metrics=new Map((s.metrics||[]).map(m=>[m.key,m.label]));
+    const sources=new Map((s.sources||[]).map(r=>[r.source,r.source]));
+    if (!metrics.has(f.socialMetric)) f.socialMetric='';
+    if (!sources.has(f.socialSource)) f.socialSource='';
+    render('#social-time',s.cutoff?html`本地时间 ${stamp(s.start).slice(0,16)} – ${stamp(s.cutoff).slice(0,16)}`:'等待同步');
+    const assets=$('#social-assets'), offset=assets.scrollLeft;
+    render(assets,html`${state.assets.map(a=>html`<button data-act="social-asset" data-v="${a.symbol}" aria-pressed="${a.symbol===selected}" title="${a.name}">
+      ${coin(a.symbol,24)}<span><b>${a.symbol}</b><small>${a.social?.authors?count(a.social.authors)+' 个账号':'缺测'}</small></span></button>`)}`);
+    assets.scrollLeft=offset;
+    if (changed) $('[aria-pressed=true]',assets)?.scrollIntoView({block:'nearest',inline:'nearest'});
+    render('#social-snapshot',socialSnapshot(s));
+    render('#social-chart',socialChart(s));
+    render('#social-coverage',socialCoverage(s));
+    const query=$('[data-search=socialQuery]');
+    if (query.value!==f.socialQuery) query.value=f.socialQuery;
+    render('#social-options',html`${select('socialMetric','情绪与行为',{'':'全部指标',...Object.fromEntries(metrics)})}
+      ${select('socialSource','消息来源',{'':'全部来源',...Object.fromEntries(sources)})}
+      ${select('socialKind','消息类型',{'':'全部类型',post:'原帖',reply:'回复'})}`);
+    socialExamples(s);
+  }
+  function socialFilter(key,value) {
+    f[key]=f[key]===value?'':value;
+    f.socialLimit=socialDefaults.socialLimit;
+    social();
+    const target=$('#social-examples');
+    target.focus({preventScroll:true});
+    target.scrollIntoView({block:'start'});
+  }
 
   // Diagnostics describe observed behaviour. They never override a direction or alter the ledger.
   const tally=n=>finite(n)?count(n):'—';
@@ -830,7 +1010,7 @@
     </section>`;
   }
   // Price structure stays independent of the simulated traders' consensus.
-  const trendPick={period:0,candle:-1,event:-1,method:'metrics'};
+  const trendPick={major:'live',period:0,candle:-1,event:-1,method:'metrics'};
   const trendColor=d=>d==='up'?'up':d==='down'?'dn':'hold';
   const medium=d=>d==='up'?'中期上行':d==='down'?'中期下行':'中期未定';
   const mediumTag=d=>html`<span class="medium-tag ${trendColor(d)}">${medium(d)}</span>`;
@@ -921,12 +1101,14 @@
     const selectedEvent=events[trendPick.event]||events.find(e=>e.date===bars[index].date);
     const date=selectedEvent?.date||bars[index].date;
     const first=events.find(e=>e.label.endsWith('确认'));
+    const match=state.majorReport?.cases?.find(c=>c.symbol===symbol&&c.start===period.start&&c.end===period.end);
+    const target=match?.direction==='up'?'上行':'下行';
     return html`<div class="trend-main">
       <div class="trend-inspect">
         <div class="trend-caption"><h2>${symbol} · ${period.title}</h2>
           <span>${bars.length} 根${unit}线${asset?.unit?' · '+asset.unit:''}</span>
           ${first?html`<button class="trend-first" data-act="trend-bar" data-focus="first" data-v="${candleFor(first)}" data-event="${events.indexOf(first)}">
-            ${md(first.date)} 首次${first.label}${icon('right',13)}</button>`:''}
+            ${md(first.date)} 中期首次${first.label}${icon('right',13)}</button>`:''}
           <div>区间涨跌 <b class="${tone(period.change)}">${priceMove(period.change)}</b></div>
         </div>
         ${trendCandles(period,index)}
@@ -935,6 +1117,7 @@
       </div>
       <aside class="trend-events">
         <h3>${icon('activity',18)}信号记录 <small>点击查看当日依据</small></h3>
+        ${match?html`<small class="trend-scale">区间首次${target} · MA20 ${md(match.baseline.first)} · 中期 ${md(match.medium.first)} · 40 根大趋势 ${match.major.first?md(match.major.first):'未确认'}。同向 ${match.major.days} / ${match.bars} 根日线。</small>`:''}
         <p>${period.summary}</p>
         ${period.crowdNote?html`<small class="trend-crowd">${period.crowdNote}</small>`:''}
         <div>${events.map((e,j)=>{
@@ -964,7 +1147,7 @@
   function trendMetrics(data) {
     const methods=[['metrics','趋势算法'],['fast','破位优先'],['tactical','整理暂停'],['baseline','仅看 MA20']].filter(([key])=>data[key]?.length);
     const method=methods.find(([key])=>key===trendPick.method)?.[0]||'metrics';
-    const length=trendPick.length||20, scale=Math.sqrt(length/20);
+    const length=trendPick.length||(data.horizons?.[40]?40:20), scale=Math.sqrt(length/20);
     const rows=(data.horizons?.[length]||data)[method];
     if(!rows?.length) return '';
     const ratio=(n,d)=>d>0&&finite(n)?decimal(n*100/d,1)+'%':'—';
@@ -1023,6 +1206,7 @@
   function trends() {
     const data=state.trends||{}, cases=data.cases||[], period=cases[trendPick.period]||cases[0];
     render(trendPage,html`${titleLine('趋势追踪','价格与散户共振独立判断，逆向信号不代表趋势已经反转。')}
+      ${new Safe(window.MajorPanel?.render(state,selected,trendPick.major)||'')}
       ${period?html`<section class="panel trend-panel">
         <div class="head">${heading('watch','区间回放')}<small>${tally(data.symbols)} 个标的 · ${decimal(data.bars,0)} 根日线 · 截至 ${data.asof}</small></div>
         <div class="window-pick trend-pick" role="group" aria-label="趋势区间">
@@ -1245,6 +1429,7 @@
       watch(); market($('#board .market')); signal(); feed(); brief();
     }
     if(page==='trends') trends();
+    if(page==='social') social();
     if(page==='profiles') profiles();
     if(page==='news') news();
     if(page==='replay') replay();
@@ -1333,6 +1518,10 @@
         fullChart?.destroy(); fullChart=null;
         show('technicals');break;
       case 'signal':show('signal');break;
+      case 'major-mode':trendPick.major=v;trends();break;
+      case 'major-symbol':
+        if (state.assets.some(a=>a.symbol===v)) {selected=v; f.limit=12; trends()}
+        break;
       case 'trend-length':trendPick.length=Number(v);trends();break;
       case 'trend-method':trendPick.method=v;trends();break;
       case 'trend-case':trendPick.period=Number(v);chooseCandle(-1);break;
@@ -1372,6 +1561,18 @@
         news();break;
       case 'story':show('story',{id:v});break;
       case 'more-news':f.newsLimit+=16; news();break;
+      case 'social-asset':
+        if (state.assets.some(a=>a.symbol===v)) {selected=v; f.limit=12; social()}
+        break;
+      case 'social-compare':compareSocial=v==='history';social();break;
+      case 'social-metric':socialFilter('socialMetric',v);break;
+      case 'social-source':socialFilter('socialSource',v);break;
+      case 'social-kind':socialFilter('socialKind',v);break;
+      case 'social-reset':Object.assign(f,socialDefaults);social();break;
+      case 'social-more':f.socialLimit+=8;socialExamples(current().social||{});break;
+      case 'social-back':
+        ($('#social-chart button.social-measure[aria-pressed=true]')||$('#social-chart button.social-measure')||$('#social-assets [aria-pressed=true]'))?.focus({preventScroll:true});
+        $('#social-chart').scrollIntoView({block:'start'});break;
     }
   });
   document.addEventListener('keydown',e=>{
@@ -1411,6 +1612,12 @@
     const key=e.target.dataset.filter;
     if(!key||!Object.hasOwn(f,key)) return;
     f[key]=e.target.value;
+    if (key.startsWith('social')) {
+      f.socialLimit=socialDefaults.socialLimit;
+      social();
+      $(`[data-filter="${key}"]`)?.focus({preventScroll:true});
+      return;
+    }
     f.limit=12;f.newsLimit=16;
     draw();
   });
@@ -1418,6 +1625,11 @@
     const key=e.target.dataset.search;
     if(!key||!Object.hasOwn(f,key)) return;
     f[key]=e.target.value;
+    if(key==='socialQuery') {
+      f.socialLimit=socialDefaults.socialLimit;
+      socialExamples(current().social||{});
+      return;
+    }
     f.newsLimit=16;
     if(key==='query') profiles(); else news();
   });

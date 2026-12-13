@@ -40,9 +40,13 @@ def evidence(items, n=6):
     ]
 
 
-def sector(sector_id, items, now, ask=None):
+def sector(sector_id, items, now, ask=None, *, public_mood=""):
     """The digest is restricted to attributed, paired sources."""
     observations = evidence(items, 10)
+    if public_mood:
+        observations.append(
+            dict(publicMood=public_mood[:1100], scope="公开讨论抽样与新闻分开，账号自述未经证实。")
+        )
     result = dict(
         id=sector_id,
         name=SECTORS[sector_id],
@@ -51,8 +55,10 @@ def sector(sector_id, items, now, ask=None):
         digest=fingerprint(observations),
         ids=[n["id"] for n in items[:10]],
     )
-    if not items:
+    if not items and not public_mood:
         return dict(result, brief="暂无可核对的新闻与原帖回复，等待数据源更新。")
+    if not ask and public_mood and not items:
+        return dict(result, brief="未收录配对新闻。" + public_mood[:165])
     if not ask:
         return dict(
             result, brief=f"收录 {len(items)} 条带回复的消息。最新一条为「{items[0]['title'][:85]}」。"
@@ -159,12 +165,28 @@ def watch_choice(raw):
 
 
 def trader(
-    p, a, s, prices, rows, items, brief="", ask=harness.ask, masked=False, variant=False, live=False
+    p,
+    a,
+    s,
+    prices,
+    rows,
+    items,
+    brief="",
+    ask=harness.ask,
+    masked=False,
+    variant=False,
+    live=False,
+    public_mood="",
 ):
     prompt = trader_prompt(p, a, s, prices, rows, items, brief, masked, variant)
     if live and variant == "attention":
         extra = (ROOT / "skills/watch/SKILL.md").read_text(encoding="utf8")
         prompt = extra + "\n" + prompt
+    if live and public_mood:
+        prompt += (
+            "\n补充的公开讨论统计只代表抽样表态。不能把它当作你的成交，也不要跟着多数人作答。"
+            + pack({"publicMood": public_mood})
+        )
     out = ask(prompt)
     if variant == "attention":
         decision = awareness_decision(p, out, weight(a, prices, s))
@@ -246,7 +268,7 @@ def decode(p, out, variant=False):
     )
 
 
-def review(signal, votes, features, brief, ask=harness.ask, live=False):
+def review(signal, votes, features, brief, ask=harness.ask, live=False, public_mood=""):
     withdrawals = live and signal.get("crowd", {}).get("grade", {}).get("removed")
     if (not votes and not withdrawals) or signal.get("phase") not in PHASES:
         return signal
@@ -290,6 +312,9 @@ def review(signal, votes, features, brief, ask=harness.ask, live=False):
         sector=brief,
     )
     if live:
+        if public_mood:
+            details["publicMood"] = public_mood
+            prompt += "\npublicMood 是独立的市场抽样。只作交叉核对，不是模拟票或新增成交。"
         details["crowd"] = signal.get("crowd")
         details["level"] = signal.get("level")
         for person, v in zip(feed, votes):

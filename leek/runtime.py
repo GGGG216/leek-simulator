@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from itertools import groupby
 from pathlib import Path
 
-from . import agents, crowd, flow, harness, market, news, technical, trend, watch
+from . import agents, crowd, flow, harness, major, market, news, social, technical, trend, watch
 from .model import (
     ASSETS,
     DAY,
@@ -141,10 +141,11 @@ def withdrawals(persons, accounts, s, now, engine):
     return result
 
 
-def reviewed_key(signal, votes):
+def reviewed_key(signal, votes, public_mood=""):
     return agents.fingerprint(
         [
-            "graded-v4",
+            "graded-v5",
+            public_mood,
             signal.get("crowd"),
             signal["direction"],
             signal["phase"],
@@ -153,7 +154,7 @@ def reviewed_key(signal, votes):
     )
 
 
-def warmup(persons, series, now, depth=22):
+def warmup(persons, series, now, depth=22, *, live=False):
     """Generate seed positions from past closed bars only, in global close order."""
     accounts = {p["id"]: new_account(p, now) for p in persons}
     tape = sorted(
@@ -177,7 +178,7 @@ def warmup(persons, series, now, depth=22):
                 if ts - seen.get((pid, s), 0) < p["minutes"] * 60:
                     continue
                 seen[pid, s] = ts
-                d = fallback(p, a, prices, s, row, ts, [])
+                d = fallback(p, a, prices, s, row, ts, [], discussion={} if live else None)
                 execute(p, a, prices, s, d, ts, schedule=False)
     for p in persons:
         a = accounts[p["id"]]
@@ -306,6 +307,7 @@ def report_at(folder):
 class Runtime:
     def __init__(self, folder, limit=48, behavior="attention", focus=None, private_windows=False):
         self.store = Storage(folder)
+        self.discussions = social.Hub(self.store)
         self.behavior = behavior
         self.focus = focus
         self.private_windows = private_windows
@@ -324,6 +326,16 @@ class Runtime:
         self._price_cache = {}
         report = ROOT / "docs/trends.json"
         self.trend_report = json.loads(report.read_text(encoding="utf8")) if report.is_file() else None
+        major_path = ROOT / "docs/major-results.json"
+        self.major_report = (
+            json.loads(major_path.read_text(encoding="utf8")) if major_path.is_file() else None
+        )
+        audit = ROOT / "docs/social-replay.json"
+        self.discussion_audit = json.loads(audit.read_text(encoding="utf8")) if audit.is_file() else None
+        semantic = ROOT / "docs/semantic.json"
+        self.semantic_report = (
+            json.loads(semantic.read_text(encoding="utf8")) if semantic.is_file() else None
+        )
         self.ai_backoff = 0
         self.call_status = "disabled"
         self.render()
@@ -405,19 +417,32 @@ class Runtime:
                 if self.stop.wait(900):
                     break
 
-    def refresh_sectors(self, items, now):
+    def collect_discussion(self):
+        while not self.stop.is_set():
+            try:
+                self.discussions.run(self.stop)
+            except Exception as exc:
+                print("讨论更新失败，稍后重试", type(exc).__name__, flush=True)
+                self.stop.wait(60)
+
+    def refresh_sectors(self, items, now, reports=None):
         for k in SECTORS:
             if self.stop.is_set():
                 return
             related = valid_items(items, k, now)
-            sector = agents.sector(k, related, now)
+            overview = " ".join(
+                f"{code} {m}"
+                for code, report in (reports or {}).items()
+                if ASSETS[code][2] == k and (m := social.public_summary(report))
+            )
+            sector = agents.sector(k, related, now, public_mood=overview)
             old = self.sectors.get(k, {})
             if sector["digest"] == old.get("digest") and (
                 old["engine"] == "deepseek" or not self.limit or now - old["updated"] < 3600
             ):
                 continue
-            if related:
-                sector = self.call(agents.sector, k, related, now) or sector
+            if related or overview:
+                sector = self.call(agents.sector, k, related, now, public_mood=overview) or sector
             self.sectors[k] = sector
             self.store.put("sectors", self.sectors)
 
@@ -450,10 +475,11 @@ class Runtime:
         if not self.accounts:
             if len(tape) + len(failed.intersection(ASSETS)) < len(ASSETS):
                 return
-            self.accounts = warmup(self.persons, tape, now)
+            self.accounts = warmup(self.persons, tape, now, live=True)
             self.store.put("accounts", self.accounts)
             self.render()
-        self.refresh_sectors(items, now)
+        reports = self.discussions.snapshot()
+        self.refresh_sectors(items, now, reports)
         prices = {s: rows[-1]["close"] for s, rows in tape.items()}
         available = {s for s in tape if s not in failed and now - tape[s][-1]["ts"] <= 4 * DAY}
         due = sorted(self.persons, key=lambda p: self.accounts[p["id"]]["next"])
@@ -499,12 +525,15 @@ class Runtime:
                 links,
                 self.sectors[k]["brief"],
                 live=True,
+                public_mood=social.public_summary(reports.get(s)),
                 variant={"classic": False, "intent": True, "order": "order", "attention": "attention"}[
                     self.behavior
                 ],
             )
             if decision is None:
-                decision = fallback(p, a, prices, s, tape[s][-1], now, links)
+                decision = fallback(
+                    p, a, prices, s, tape[s][-1], now, links, discussion=reports.get(s, {})
+                )
                 if self.behavior == "attention" and not self.limit:
                     decision = crowd.proxy(p, decision)
                 engine = "rules"
@@ -521,7 +550,8 @@ class Runtime:
             if self.stop.is_set():
                 return
             votes, signal = self.assess(s, rows, now)
-            key = reviewed_key(signal, votes)
+            mood = social.public_summary(reports.get(s))
+            key = reviewed_key(signal, votes, mood)
             prev = self.reviews.get(s, {})
             if (
                 (not votes and not signal["crowd"]["grade"]["removed"])
@@ -538,7 +568,13 @@ class Runtime:
             if signal["direction"] == "wait" and not any(v["engine"] == "deepseek" for v in votes):
                 continue
             review = self.call(
-                agents.review, signal, votes, rows[-1], self.sectors[ASSETS[s][2]]["brief"], live=True
+                agents.review,
+                signal,
+                votes,
+                rows[-1],
+                self.sectors[ASSETS[s][2]]["brief"],
+                live=True,
+                public_mood=mood,
             )
             if review:
                 self.reviews[s] = {"key": key, "signal": review}
@@ -549,7 +585,12 @@ class Runtime:
         # across model decisions and renders until the feed replaces this list.
         previous, point = self._price_cache.get(s, (None, None))
         if rows is not previous:
-            point = trend.latest(s, rows)
+            readings = trend.series(s, rows)
+            point = (
+                dict(readings[-1], major=major.latest(s, rows, readings=readings))
+                if readings and readings[-1]["ready"]
+                else None
+            )
             self._price_cache[s] = (rows, point)
         return trend.contextualize(point, signal)
 
@@ -561,15 +602,17 @@ class Runtime:
             failed = self.failures.copy()
         prices = {s: rows[-1]["close"] for s, rows in tape.items()}
         assets = []
+        reports = self.discussions.snapshot()
         for s, (name, unit, k) in ASSETS.items():
             rows = tape.get(s, [])
             last = rows[-1] if rows else {}
             stale = not rows or s in failed or now - last["ts"] > 4 * DAY
             votes, signal = self.assess(s, rows, now, stale)
+            report = reports[s]
             review = self.reviews.get(s, {})
             if (
                 self.limit
-                and review.get("key") == reviewed_key(signal, votes)
+                and review.get("key") == reviewed_key(signal, votes, social.public_summary(report))
                 and 0 <= now - review["signal"]["ts"] < 1800
             ):
                 approved = review["signal"]
@@ -603,6 +646,8 @@ class Runtime:
             if (votes or signal["crowd"]["grade"]["removed"]) and ident != self.last_signal.get(s):
                 self.store.log(s, signal)
                 self.last_signal[s] = ident
+            price = None if stale else self.price_context(s, rows, signal)
+            major_point = (price or {}).get("major")
             assets.append(
                 dict(
                     symbol=s,
@@ -614,7 +659,9 @@ class Runtime:
                     source=last.get("source", "等待同步"),
                     stale=stale,
                     bars=rows[-260:],
-                    trend=None if stale else self.price_context(s, rows, signal),
+                    trend=price,
+                    major=major_point,
+                    social=dict(report, contrast=social.context(report, signal, major_point)),
                     signal=signal,
                 )
             )
@@ -645,6 +692,9 @@ class Runtime:
             news=public_items(items, now),
             sectors=[self.sectors.get(k, agents.sector(k, [], now)) for k in SECTORS],
             trends=self.trend_report,
+            majorReport=self.major_report,
+            discussionAudit=self.discussion_audit,
+            semanticReport=self.semantic_report,
             report=report_at(self.store.directory),
             experiment=experiment_at(self.store.directory),
             windows=windows_at(self.store.directory, self.private_windows),
@@ -663,5 +713,5 @@ class Runtime:
                     print("模拟周期失败，稍后重试", type(exc).__name__, flush=True)
                 self.stop.wait(5)
 
-        for fn in (self.feeds, self.information, loop):
+        for fn in (self.feeds, self.information, self.collect_discussion, loop):
             threading.Thread(target=fn, daemon=True, name=fn.__name__).start()

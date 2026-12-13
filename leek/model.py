@@ -196,7 +196,7 @@ def clip(x):
     return min(1.0, max(0.0, x))
 
 
-def fallback(p, a, prices, s, x, ts, articles):
+def fallback(p, a, prices, s, x, ts, articles, *, discussion=None):
     """A deterministic, labelled proxy for warmup, offline sessions and quota limits."""
     w = weight(a, prices, s)
     ident = int(p["id"][1:])
@@ -209,6 +209,13 @@ def fallback(p, a, prices, s, x, ts, articles):
     daily = (x["ret1"] or 0) / scale
     heat = math.log1p(sum(len(n["comments"]) for n in articles))
     attn = heat + (x["vol_ratio"] or 0)
+    # Archived controls omit discussion. Missing live feeds never simulate loss of interest.
+    social_ready = (
+        discussion and discussion.get("authors", 0) >= 8 and discussion.get("classified", 0) >= 3
+    )
+    voice = {r["key"]: r.get("pct") or 0 for r in discussion["metrics"]} if social_ready else {}
+    if social_ready:
+        attn = max(attn, 1.9)
     eps = noise(p["id"], s, ts // DAY)
     bias, mood, target, phrase = "中性", "平静", w, "价格还没走到我想要的地方。"
     if cat == "chase":
@@ -249,9 +256,13 @@ def fallback(p, a, prices, s, x, ts, articles):
         elif 0.32 < pos < 0.58 and daily > 0:
             target, mood, phrase = risk * 0.5, "试探", "回踩稳住了，先拿一点。"
     elif cat == "herd":
-        if attn < 1.1 + eps * 0.65:
+        if discussion is not None and voice.get("abandon", 0) >= 35 and week < 0.5:
+            bias, mood, target, phrase = "冷淡", "无聊", 0, "好几个人都说不看了，我也换个自选。"
+        elif discussion is not None and voice.get("fear", 0) >= 30 and week < 0:
+            target, bias, mood, phrase = 0, "恐慌", "焦虑", "讨论里担心再跌的人不少，我还是先缓缓。"
+        elif discussion is None and attn < 1.1 + eps * 0.65:
             bias, mood, target, phrase = "冷淡", "无聊", 0, "都没人聊了，我换个自选看。"
-        elif week > 0.55:
+        elif week > 0.55 and (discussion is None or social_ready or heat >= 1):
             target, bias, mood, phrase = risk, "追涨", "兴奋", "人气有了，先跟点再说。"
         elif week < -0.8:
             target, bias, mood, phrase = 0, "恐慌", "焦虑", "这走势没人敢接，我也撤。"

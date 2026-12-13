@@ -1,0 +1,1535 @@
+[
+  {
+    "symbol": "GOLD",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "单一来源",
+    "raw": 19,
+    "sample": 19,
+    "authors": 16,
+    "classified": 4,
+    "declared": 3,
+    "posts": 17,
+    "replies": 2,
+    "duplicates": 0,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 12,
+    "sources": [
+      {
+        "source": "Stocktwits",
+        "sample": 19,
+        "authors": 16,
+        "posts": 17,
+        "replies": 2,
+        "classified": 4
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 2,
+        "pct": 12.5,
+        "publishedPct": 12.5,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 2,
+        "pct": 12.5,
+        "publishedPct": 12.5,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "Stocktwits",
+        "status": "已同步",
+        "ts": 1797181555,
+        "count": 39,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "BTC",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "多源样本",
+    "raw": 70,
+    "sample": 69,
+    "authors": 55,
+    "classified": 25,
+    "declared": 9,
+    "posts": 61,
+    "replies": 8,
+    "duplicates": 0,
+    "spam": 1,
+    "anonymous": 0,
+    "unknown": 30,
+    "sources": [
+      {
+        "source": "Binance Square",
+        "sample": 44,
+        "authors": 40,
+        "posts": 39,
+        "replies": 5,
+        "classified": 17
+      },
+      {
+        "source": "Stocktwits",
+        "sample": 25,
+        "authors": 15,
+        "posts": 22,
+        "replies": 3,
+        "classified": 8
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 8,
+        "pct": 14.5,
+        "publishedPct": 16.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 9,
+        "pct": 16.4,
+        "publishedPct": 18.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 2,
+        "pct": 3.6,
+        "publishedPct": 2.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 1,
+        "pct": 1.8,
+        "publishedPct": 2.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 7,
+        "pct": 12.7,
+        "publishedPct": 14.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 3,
+        "pct": 5.5,
+        "publishedPct": 4.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 3,
+        "pct": 5.5,
+        "publishedPct": 6.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 1,
+        "pct": 1.8,
+        "publishedPct": 2.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 1,
+        "pct": 1.8,
+        "publishedPct": 2.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "Binance Square",
+        "status": "已同步",
+        "ts": 1797181552,
+        "count": 44,
+        "note": "热门回复按首次采集记时"
+      },
+      {
+        "source": "Stocktwits",
+        "status": "已同步",
+        "ts": 1797181552,
+        "count": 26,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "3690.HK",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "样本不足",
+    "raw": 5,
+    "sample": 5,
+    "authors": 5,
+    "classified": 0,
+    "declared": 0,
+    "posts": 5,
+    "replies": 0,
+    "duplicates": 0,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 5,
+    "sources": [
+      {
+        "source": "老虎社区",
+        "sample": 5,
+        "authors": 5,
+        "posts": 5,
+        "replies": 0,
+        "classified": 0
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "老虎社区",
+        "status": "已同步",
+        "ts": 1797181553,
+        "count": 10,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "新浪股市汇",
+        "status": "无可用样本",
+        "ts": 1797181555,
+        "count": 0,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "Stocktwits",
+        "status": "无可用样本",
+        "ts": 1797181553,
+        "count": 0,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "0100.HK",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "样本不足",
+    "raw": 34,
+    "sample": 33,
+    "authors": 21,
+    "classified": 2,
+    "declared": 0,
+    "posts": 25,
+    "replies": 8,
+    "duplicates": 1,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 19,
+    "sources": [
+      {
+        "source": "新浪股市汇",
+        "sample": 28,
+        "authors": 16,
+        "posts": 21,
+        "replies": 7,
+        "classified": 1
+      },
+      {
+        "source": "老虎社区",
+        "sample": 5,
+        "authors": 5,
+        "posts": 4,
+        "replies": 1,
+        "classified": 1
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 1,
+        "pct": 4.8,
+        "publishedPct": 4.8,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 1,
+        "pct": 4.8,
+        "publishedPct": 4.8,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "老虎社区",
+        "status": "已同步",
+        "ts": 1797181557,
+        "count": 10,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "新浪股市汇",
+        "status": "已同步",
+        "ts": 1797181564,
+        "count": 28,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "Stocktwits",
+        "status": "无可用样本",
+        "ts": 1797181556,
+        "count": 0,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "PEPE",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "多源样本",
+    "raw": 57,
+    "sample": 57,
+    "authors": 47,
+    "classified": 14,
+    "declared": 6,
+    "posts": 53,
+    "replies": 4,
+    "duplicates": 0,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 33,
+    "sources": [
+      {
+        "source": "Binance Square",
+        "sample": 44,
+        "authors": 39,
+        "posts": 40,
+        "replies": 4,
+        "classified": 11
+      },
+      {
+        "source": "Stocktwits",
+        "sample": 13,
+        "authors": 8,
+        "posts": 13,
+        "replies": 0,
+        "classified": 3
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 10,
+        "pct": 21.3,
+        "publishedPct": 22.7,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 1,
+        "pct": 2.1,
+        "publishedPct": 2.3,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 1,
+        "pct": 2.1,
+        "publishedPct": 2.3,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 1,
+        "pct": 2.1,
+        "publishedPct": 2.3,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 2,
+        "pct": 4.3,
+        "publishedPct": 4.5,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 1,
+        "pct": 2.1,
+        "publishedPct": 2.3,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 1,
+        "pct": 2.1,
+        "publishedPct": 2.3,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "Binance Square",
+        "status": "已同步",
+        "ts": 1797181558,
+        "count": 44,
+        "note": "热门回复按首次采集记时"
+      },
+      {
+        "source": "Stocktwits",
+        "status": "已同步",
+        "ts": 1797181557,
+        "count": 13,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "MU",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "单一来源",
+    "raw": 27,
+    "sample": 27,
+    "authors": 21,
+    "classified": 8,
+    "declared": 11,
+    "posts": 22,
+    "replies": 5,
+    "duplicates": 0,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 13,
+    "sources": [
+      {
+        "source": "Stocktwits",
+        "sample": 27,
+        "authors": 21,
+        "posts": 22,
+        "replies": 5,
+        "classified": 8
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 8,
+        "pct": 38.1,
+        "publishedPct": 38.1,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "Stocktwits",
+        "status": "已同步",
+        "ts": 1797181560,
+        "count": 27,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "QQQ",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "样本不足",
+    "raw": 15,
+    "sample": 15,
+    "authors": 12,
+    "classified": 0,
+    "declared": 0,
+    "posts": 11,
+    "replies": 4,
+    "duplicates": 0,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 12,
+    "sources": [
+      {
+        "source": "Stocktwits",
+        "sample": 15,
+        "authors": 12,
+        "posts": 11,
+        "replies": 4,
+        "classified": 0
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "Stocktwits",
+        "status": "已同步",
+        "ts": 1797181560,
+        "count": 15,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "AAPL",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "单一来源",
+    "raw": 34,
+    "sample": 34,
+    "authors": 28,
+    "classified": 6,
+    "declared": 6,
+    "posts": 28,
+    "replies": 6,
+    "duplicates": 0,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 22,
+    "sources": [
+      {
+        "source": "Stocktwits",
+        "sample": 34,
+        "authors": 28,
+        "posts": 28,
+        "replies": 6,
+        "classified": 6
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 3,
+        "pct": 10.7,
+        "publishedPct": 10.7,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 3,
+        "pct": 10.7,
+        "publishedPct": 10.7,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "Stocktwits",
+        "status": "已同步",
+        "ts": 1797181561,
+        "count": 34,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  },
+  {
+    "symbol": "KO",
+    "cutoff": 1797181564,
+    "start": 1796922364,
+    "status": "样本不足",
+    "raw": 7,
+    "sample": 7,
+    "authors": 6,
+    "classified": 2,
+    "declared": 2,
+    "posts": 7,
+    "replies": 0,
+    "duplicates": 0,
+    "spam": 0,
+    "anonymous": 0,
+    "unknown": 4,
+    "sources": [
+      {
+        "source": "Stocktwits",
+        "sample": 7,
+        "authors": 6,
+        "posts": 7,
+        "replies": 0,
+        "classified": 2
+      }
+    ],
+    "metrics": [
+      {
+        "key": "bullish",
+        "label": "看涨",
+        "count": 1,
+        "pct": 16.7,
+        "publishedPct": 16.7,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bearish",
+        "label": "看跌",
+        "count": 1,
+        "pct": 16.7,
+        "publishedPct": 16.7,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "chase",
+        "label": "追涨",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "dip",
+        "label": "抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "technicalDip",
+        "label": "技术抄底",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "fear",
+        "label": "恐惧或低信心",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "wait",
+        "label": "观望",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "pullback",
+        "label": "嫌贵或等回调",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "exit",
+        "label": "卖出或离场",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "abandon",
+        "label": "不再关注",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "plan",
+        "label": "计划买入",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "bought",
+        "label": "自述已买",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      },
+      {
+        "key": "unfilled",
+        "label": "自述未买成",
+        "count": 0,
+        "pct": 0.0,
+        "publishedPct": 0.0,
+        "baseline": null,
+        "delta": null
+      }
+    ],
+    "baselineDays": 0,
+    "feeds": [
+      {
+        "source": "Stocktwits",
+        "status": "已同步",
+        "ts": 1797181563,
+        "count": 16,
+        "note": "抽样记录，不代表平台总量"
+      },
+      {
+        "source": "X",
+        "status": "未启用",
+        "ts": null,
+        "count": 0,
+        "note": "需单独启用官方接口，默认不发起计费请求"
+      }
+    ]
+  }
+]

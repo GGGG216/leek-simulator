@@ -1,0 +1,107 @@
+{
+  "symbol": "BTC",
+  "source": "Stocktwits",
+  "records": [
+    {
+      "date": "2026-06-28",
+      "digest": "9ebf6315558ebf3b5329af6fdc0d4ffe9fdf481a7b778d6d7affd658fc86b851",
+      "n": 15,
+      "model": {
+        "authors": 0,
+        "counts": {}
+      },
+      "rules": {
+        "authors": 1,
+        "counts": {
+          "bullish": 1
+        }
+      },
+      "sameLabel": {
+        "authors": 0,
+        "counts": {}
+      }
+    },
+    {
+      "date": "2026-10-15",
+      "digest": "6caf6c632e4bb88b72e79a52decd6d41d6800bffe781c0f7587226b07f643474",
+      "n": 24,
+      "model": {
+        "authors": 8,
+        "counts": {
+          "bearish": 3,
+          "bullish": 4,
+          "plan": 1
+        }
+      },
+      "rules": {
+        "authors": 3,
+        "counts": {
+          "bearish": 2,
+          "plan": 1
+        }
+      },
+      "sameLabel": {
+        "authors": 3,
+        "counts": {
+          "bearish": 2,
+          "plan": 1
+        }
+      }
+    },
+    {
+      "date": "2026-10-25",
+      "digest": "b36a409a935ab2e7c1422f5508e712e8268484041ca42af5135a530e80c59601",
+      "n": 22,
+      "model": {
+        "authors": 14,
+        "counts": {
+          "bearish": 9,
+          "bullish": 3,
+          "plan": 1,
+          "pullback": 1,
+          "wait": 3
+        }
+      },
+      "rules": {
+        "authors": 4,
+        "counts": {
+          "bearish": 2,
+          "bullish": 1,
+          "dip": 1,
+          "plan": 1
+        }
+      },
+      "sameLabel": {
+        "authors": 3,
+        "counts": {
+          "bearish": 2,
+          "plan": 1
+        }
+      }
+    },
+    {
+      "date": "2026-12-04",
+      "digest": "caaa950b154413d8adc82b8057a67d1f54c457f1465cf7671518e4869568a367",
+      "n": 24,
+      "model": {
+        "authors": 5,
+        "counts": {
+          "bearish": 2,
+          "bought": 1,
+          "bullish": 1,
+          "dip": 1
+        }
+      },
+      "rules": {
+        "authors": 1,
+        "counts": {
+          "plan": 1
+        }
+      },
+      "sameLabel": {
+        "authors": 0,
+        "counts": {}
+      }
+    }
+  ]
+}

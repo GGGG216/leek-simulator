@@ -1,0 +1,588 @@
+{
+  "records": [
+    {
+      "symbol": "BTC",
+      "date": "2026-06-28",
+      "cutoff": 1782691200,
+      "status": "单一来源",
+      "raw": 31,
+      "sample": 31,
+      "authors": 25,
+      "classified": 13,
+      "posts": 27,
+      "replies": 4,
+      "declared": 14,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 31,
+          "authors": 25,
+          "posts": 27,
+          "replies": 4,
+          "classified": 13
+        }
+      ],
+      "counts": {
+        "bullish": 9,
+        "bearish": 4,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "491b0d298391137f1460948ff5f30d5f242afc8e138771e74a83c5e1820ef9d1"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-06-30",
+      "cutoff": 1782864000,
+      "status": "单一来源",
+      "raw": 24,
+      "sample": 24,
+      "authors": 19,
+      "classified": 5,
+      "posts": 22,
+      "replies": 2,
+      "declared": 5,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 24,
+          "authors": 19,
+          "posts": 22,
+          "replies": 2,
+          "classified": 5
+        }
+      ],
+      "counts": {
+        "bullish": 2,
+        "bearish": 3,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "ee87fd9210f53b6115f5b3b87fb3f980576236fca7d81be516f15c85f470a97f"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-07-27",
+      "cutoff": 1785196800,
+      "status": "单一来源",
+      "raw": 24,
+      "sample": 24,
+      "authors": 15,
+      "classified": 8,
+      "posts": 21,
+      "replies": 3,
+      "declared": 6,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 24,
+          "authors": 15,
+          "posts": 21,
+          "replies": 3,
+          "classified": 8
+        }
+      ],
+      "counts": {
+        "bullish": 3,
+        "bearish": 4,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 1,
+        "wait": 1,
+        "pullback": 1,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "91ab20afbbdd6c3cc60636e9f5a6fed0c7ace19701a7195868f248770b06ddcf"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-08-17",
+      "cutoff": 1787011200,
+      "status": "单一来源",
+      "raw": 19,
+      "sample": 19,
+      "authors": 11,
+      "classified": 7,
+      "posts": 19,
+      "replies": 0,
+      "declared": 7,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 19,
+          "authors": 11,
+          "posts": 19,
+          "replies": 0,
+          "classified": 7
+        }
+      ],
+      "counts": {
+        "bullish": 6,
+        "bearish": 2,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "fddc12425509ca326c28bcee0d41223c841c772d5bd160340fed24ffcecbfa71"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-09-04",
+      "cutoff": 1788566400,
+      "status": "单一来源",
+      "raw": 18,
+      "sample": 18,
+      "authors": 14,
+      "classified": 3,
+      "posts": 16,
+      "replies": 2,
+      "declared": 4,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 18,
+          "authors": 14,
+          "posts": 16,
+          "replies": 2,
+          "classified": 3
+        }
+      ],
+      "counts": {
+        "bullish": 2,
+        "bearish": 1,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "6cc3dcb5b16e99e409061ba225a70dc2f3cc7b76859177007844fe8370566198"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-09-16",
+      "cutoff": 1789603200,
+      "status": "单一来源",
+      "raw": 22,
+      "sample": 22,
+      "authors": 18,
+      "classified": 11,
+      "posts": 21,
+      "replies": 1,
+      "declared": 11,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 22,
+          "authors": 18,
+          "posts": 21,
+          "replies": 1,
+          "classified": 11
+        }
+      ],
+      "counts": {
+        "bullish": 8,
+        "bearish": 3,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "07fe08262e52ceaa2d12e8bbf69d3e456c5c62bdf87f05315bdcb27bf1bf109b"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-10-15",
+      "cutoff": 1792108800,
+      "status": "单一来源",
+      "raw": 31,
+      "sample": 31,
+      "authors": 27,
+      "classified": 13,
+      "posts": 28,
+      "replies": 3,
+      "declared": 15,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 31,
+          "authors": 27,
+          "posts": 28,
+          "replies": 3,
+          "classified": 13
+        }
+      ],
+      "counts": {
+        "bullish": 9,
+        "bearish": 3,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 1,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "e4f0a0cda054eeac63d8543bb23a3af90817783fea62b0a0309f3c0bb82ad0b7"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-10-25",
+      "cutoff": 1792972800,
+      "status": "单一来源",
+      "raw": 27,
+      "sample": 27,
+      "authors": 21,
+      "classified": 12,
+      "posts": 23,
+      "replies": 4,
+      "declared": 9,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 27,
+          "authors": 21,
+          "posts": 23,
+          "replies": 4,
+          "classified": 12
+        }
+      ],
+      "counts": {
+        "bullish": 5,
+        "bearish": 6,
+        "chase": 0,
+        "dip": 1,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 1,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "4318d08777efcf1040ff414a68cea3f6b0e4b52244c7b27f3b773eddeae9f254"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-11-01",
+      "cutoff": 1793577600,
+      "status": "单一来源",
+      "raw": 29,
+      "sample": 29,
+      "authors": 20,
+      "classified": 10,
+      "posts": 27,
+      "replies": 2,
+      "declared": 10,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 29,
+          "authors": 20,
+          "posts": 27,
+          "replies": 2,
+          "classified": 10
+        }
+      ],
+      "counts": {
+        "bullish": 8,
+        "bearish": 2,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "c0d7acc43aec16a0aea3ef7bc5d81d80dd2d3e35051201c1aa620110cabc2741"
+    },
+    {
+      "symbol": "BTC",
+      "date": "2026-12-04",
+      "cutoff": 1796428800,
+      "status": "单一来源",
+      "raw": 23,
+      "sample": 23,
+      "authors": 21,
+      "classified": 8,
+      "posts": 22,
+      "replies": 1,
+      "declared": 8,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 23,
+          "authors": 21,
+          "posts": 22,
+          "replies": 1,
+          "classified": 8
+        }
+      ],
+      "counts": {
+        "bullish": 4,
+        "bearish": 4,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "317f5e7683ba35275354cd39dae995820b452fd51df8d0fd8e499c5991794f46"
+    },
+    {
+      "symbol": "0100.HK",
+      "date": "2026-11-26",
+      "cutoff": 1795680600,
+      "status": "样本不足",
+      "raw": 6,
+      "sample": 6,
+      "authors": 5,
+      "classified": 0,
+      "posts": 5,
+      "replies": 1,
+      "declared": 0,
+      "sources": [
+        {
+          "source": "新浪股市汇",
+          "sample": 6,
+          "authors": 5,
+          "posts": 5,
+          "replies": 1,
+          "classified": 0
+        }
+      ],
+      "counts": {
+        "bullish": 0,
+        "bearish": 0,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "95d66c8cbc0a9303ed99ba0a4f04933717e5fa252cf124271aa3f5320cebeee9"
+    },
+    {
+      "symbol": "0100.HK",
+      "date": "2026-12-01",
+      "cutoff": 1796112600,
+      "status": "缺测",
+      "raw": 0,
+      "sample": 0,
+      "authors": 0,
+      "classified": 0,
+      "posts": 0,
+      "replies": 0,
+      "declared": 0,
+      "sources": [],
+      "counts": {
+        "bullish": 0,
+        "bearish": 0,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+    },
+    {
+      "symbol": "0100.HK",
+      "date": "2026-12-11",
+      "cutoff": 1796976600,
+      "status": "样本不足",
+      "raw": 23,
+      "sample": 22,
+      "authors": 16,
+      "classified": 2,
+      "posts": 18,
+      "replies": 4,
+      "declared": 0,
+      "sources": [
+        {
+          "source": "新浪股市汇",
+          "sample": 18,
+          "authors": 12,
+          "posts": 15,
+          "replies": 3,
+          "classified": 1
+        },
+        {
+          "source": "老虎社区",
+          "sample": 4,
+          "authors": 4,
+          "posts": 3,
+          "replies": 1,
+          "classified": 1
+        }
+      ],
+      "counts": {
+        "bullish": 1,
+        "bearish": 0,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 1,
+        "abandon": 0,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "ade06fac0ae0088b22afaad0a222e358a0b995737325283be68e583201a4e3bf"
+    },
+    {
+      "symbol": "MU",
+      "date": "2026-10-08",
+      "cutoff": 1791489600,
+      "status": "单一来源",
+      "raw": 31,
+      "sample": 30,
+      "authors": 27,
+      "classified": 8,
+      "posts": 26,
+      "replies": 4,
+      "declared": 5,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 30,
+          "authors": 27,
+          "posts": 26,
+          "replies": 4,
+          "classified": 8
+        }
+      ],
+      "counts": {
+        "bullish": 4,
+        "bearish": 3,
+        "chase": 0,
+        "dip": 1,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 0,
+        "abandon": 0,
+        "plan": 1,
+        "bought": 1,
+        "unfilled": 0
+      },
+      "hash": "e40be47eb66c921fb72749eb93e5ddb9d96c4cb787111f1c773ae03eb8894f1f"
+    },
+    {
+      "symbol": "MU",
+      "date": "2026-10-20",
+      "cutoff": 1792526400,
+      "status": "单一来源",
+      "raw": 20,
+      "sample": 20,
+      "authors": 15,
+      "classified": 3,
+      "posts": 17,
+      "replies": 3,
+      "declared": 1,
+      "sources": [
+        {
+          "source": "Stocktwits",
+          "sample": 20,
+          "authors": 15,
+          "posts": 17,
+          "replies": 3,
+          "classified": 3
+        }
+      ],
+      "counts": {
+        "bullish": 1,
+        "bearish": 1,
+        "chase": 0,
+        "dip": 0,
+        "technicalDip": 0,
+        "fear": 0,
+        "wait": 0,
+        "pullback": 0,
+        "exit": 1,
+        "abandon": 1,
+        "plan": 0,
+        "bought": 0,
+        "unfilled": 0
+      },
+      "hash": "f281d9d220db8e958c252792db2cde0f6b9a062414c4e84cd07af527d743d702"
+    }
+  ]
+}
