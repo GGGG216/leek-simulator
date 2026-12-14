@@ -140,7 +140,7 @@
     if (!bars.length || !window.LeekChart) {
       (expanded?fullChart:chart)?.destroy();
       if (expanded) fullChart=null; else chart=null;
-      render(plot,empty(bars.length?'图表加载失败':'等待日线行情','下次同步时将自动更新'));
+      render(plot,bars.length?empty('图表加载失败'):offline()?empty('本地暂无日线行情','联网启动后可同步行情'):empty('等待日线行情','下次同步时将自动更新'));
     } else {
       if (!plot.querySelector('canvas')) {
         plot.replaceChildren(); delete plot._rendered;
@@ -149,7 +149,8 @@
       }
       (expanded?fullChart:chart).set({...chartOpts,bars,currency:a.unit,symbol:a.symbol});
     }
-    render($('.foot',root),html`<span title="${a.source} · ${stamp(a.asof)}" class="source"><i class="dot ${a.stale||!a.asof?'warn':''}"></i>${a.stale?'延迟 · ':''}${a.source||'等待行情'}<time>${a.asof?stamp(a.asof).slice(5,16):''}</time></span>
+    const source=offline()&&!a.asof?'暂无缓存':a.source||'等待行情';
+    render($('.foot',root),html`<span title="${source} · ${stamp(a.asof)}" class="source"><i class="dot ${a.stale||!a.asof?'warn':''}"></i>${a.stale&&a.asof?offline()?'缓存 · ':'延迟 · ':''}${source}<time>${a.asof?stamp(a.asof).slice(5,16):''}</time></span>
       <button class="soft" data-act="technicals" title="查看行情和技术结构">${a.trend?.label?html`<span class="${trendColor(a.trend.direction)}">${a.trend.consolidating?medium(a.trend.direction)+' · ':''}${a.trend.label}</span>`:b.trend||'技术结构'}${icon('right',14)}</button>`);
   }
   function gauge(score,label,graded=false) {
@@ -225,7 +226,7 @@
         <span class="holding">${weight(h.weight)}</span><span class="mood">${h.mood||'—'}</span>
         ${time(h.ts)}${icon('right',15)}</button>`)}
         ${rows.length>f.limit?html`<button class="more" data-act="more">查看更多${icon('down',15)}</button>`:''}`:
-        empty('暂无符合条件的动态','可以切换标的或选择全部操作') );
+        !state.traders.length?noAccounts():empty('暂无符合条件的动态','可以切换标的或选择全部操作') );
   }
   function brief() {
     const stories=state.news.filter(n=>n.symbols?.includes(selected)).slice(0,5);
@@ -233,7 +234,7 @@
       ${stories.length?stories.map(n=>html`<button class="story" data-act="story" data-v="${n.id}">
         <span class="byline"><span>${n.source}</span>${time(n.ts)}</span>
         <span class="clamp">${n.title}</span>
-        ${n.comments?.length?html`<span class="byline">${icon('chat',13)}${n.comments.length} 条评论</span>`:''}</button>`):empty('暂无关联情报',`${selected} · 等待公开来源更新`)}`);
+        ${n.comments?.length?html`<span class="byline">${icon('chat',13)}${n.comments.length} 条评论</span>`:''}</button>`):empty('暂无关联情报',`${selected} · ${offline()?'本地暂无缓存':'等待公开来源更新'}`)}`);
   }
 
 
@@ -305,7 +306,7 @@
       ${watchSummary(t.watch)}
       <span class="cut"><span class="portraits">${activeList(t).length?activeList(t).map(s=>html`<span title="${s}">${coin(s,26)}</span>`):html`<small>当前无自选</small>`}</span>
         <small>${t.watch?.nextOpen?html`下次打开 ${stamp(t.watch.nextOpen).slice(5,16)}`:t.updated?html`上次决策 ${time(t.updated)}`:'等待首轮决策'}</small></span>
-    </button>`)}`:empty('没有找到符合条件的散户'));
+    </button>`)}`:state.traders.length?empty('没有找到符合条件的散户'):noAccounts());
   }
   const findArticle=id=>state.news.find(n=>String(n.id)===id);
   const inSector=(n,id)=>!id||n.sector===id||n.sectors?.includes(id)||state.sectors.some(s=>s.id===id&&s.ids?.includes(n.id));
@@ -1323,10 +1324,69 @@
       ${detailList([['当前情绪',t.mood],['仓位上限',finite(t.risk)?`${bounded(t.risk*100)}%`:'—'],['决策间隔',`约 ${cadence(t.minutes)}`],['持有周期',`${t.horizon} 天`],['交易计划',t.plan?'有计划':'无固定计划'],['常用工具',t.tools?.join('、')],['上次决策',stamp(t.updated)],['下次检查',stamp(t.next)],['重置次数',count(t.cycles)],['原始自选池',(t.symbols||[]).map(assetBtn)]])}
       ${t.last_reset?note('最近重置',`${stamp(t.last_reset.ts)} · ${t.last_reset.reason} · 重置前净值 ${decimal(t.last_reset.before)}`):''}`;
   }
+  function ledgerNav(book) {
+    return html`<div class="ledger-nav">
+      <button data-act="ledger-previous" ${!book.page||book.pending?'disabled':''}>上一页</button>
+      <span tabindex="-1">第 ${book.page+1} 页 · ${book.events.length} 条</span>
+      <button data-act="ledger-next" ${!book.next||book.pending?'disabled':''}>下一页</button>
+    </div>`;
+  }
+  async function loadLedger(page=0,latest=false) {
+    const owner=modal;
+    if(owner?.kind!=='profile'||!/^p\d{2}$/.test(owner.id)) return;
+    const book=owner.book??={page:0,cursors:[null],events:[]};
+    if(book.pending||page<0) return;
+    const cursor=latest?null:book.cursors[page];
+    if(page>0&&!Number.isSafeInteger(cursor)) return;
+    book.pending=true;
+    book.failed=null;
+    paintModal();
+    dialog.scrollTop=0;
+    try {
+      const r=await fetch('/api/history/'+owner.id+(cursor?'?before='+cursor:''),{cache:'no-store',signal:AbortSignal.timeout(10000)});
+      if(!r.ok) throw new Error();
+      const {rows,next}=await r.json();
+      if(owner!==modal||owner.book!==book) return;
+      if(!Array.isArray(rows)||rows.some((v,i)=>v.pid!==owner.id||!v.event?.symbol||!Number.isSafeInteger(v.id)
+        ||v.id<=0||v.id>=(i?rows[i-1].id:cursor??Infinity))
+        ||(next!==null&&(!rows.length||next!==rows.at(-1).id))) throw new Error();
+      // Fix the upper bound when returning to page one while new decisions arrive.
+      if(!page) book.cursors[0]=rows.length?rows[0].id+1:null;
+      book.page=page;
+      book.events=rows.map(v=>v.event);
+      book.next=next;
+      book.cursors.splice(page+1,Infinity,next);
+      owner.symbol='';
+    } catch {
+      book.failed=page;
+      book.retryLatest=latest;
+    } finally {
+      book.pending=false;
+      if(owner===modal&&owner.book===book&&owner.tab==='history') {
+        paintModal();
+        const target=book.failed===null?'.ledger-nav span':'[data-act="ledger-retry"]';
+        $(target,dialog)?.focus({preventScroll:true});
+      }
+    }
+  }
   function profileHistory(t) {
-    const history=t.history||[], sym=modal.symbol;
+    const book=modal.book, history=book?book.events:t.history||[], sym=modal.symbol;
     const shown=history.filter(h=>!sym||sym===h.symbol);
-    return html`<div class="history-filter">${['',...new Set(history.map(h=>h.symbol))].map(s=>html`<button data-act="history-filter" data-v="${s}" aria-pressed="${(sym||'')===s}">${s||'全部'}</button>`)}</div>
+    return html`<div class="ledger-bar">
+      <div class="switch">
+        <button data-act="ledger-recent" aria-pressed="${!book}">最近记录</button>
+        <button data-act="ledger-all" aria-pressed="${!!book}">完整记录</button>
+      </div>
+      ${book?html`<button data-act="ledger-refresh" class="soft" ${book.pending?'disabled':''}>${icon('refresh',14)}读取最新</button>`:html`<small>最近 ${history.length} 条${error||paused()?'':' · 自动更新'}</small>`}
+    </div>
+    ${book?html`<small class="ledger-hint">按保存顺序从新到旧，含未成交的决策。标的筛选仅限本页。</small>
+      ${book.pending?html`<div class="ledger-feedback" role="status">正在读取本地记录…</div>`:book.failed!==null?html`
+        <div class="ledger-feedback warn" role="status">
+          <span>第 ${book.failed+1} 页读取失败。${book.events.length?'已保留原记录。':'请检查本地服务。'}</span>
+          <button data-act="ledger-retry">重试</button>
+        </div>`:''}
+      ${book.events.length?ledgerNav(book):''}`:''}
+      ${history.length?html`<div class="history-filter">${['',...new Set(history.map(h=>h.symbol))].map(s=>html`<button data-act="history-filter" data-v="${s}" aria-pressed="${(sym||'')===s}">${s||'全部'}</button>`)}</div>`:''}
       ${shown.length?shown.map(h=>html`<article class="decision">
         <div class="cut"><div class="byline">${badge(h.action)}${assetBtn(h.symbol)}<span>${stamp(h.ts)}</span></div>${modeTag(h.engine)}</div>
         <p>${h.text||'暂无观点'}</p>
@@ -1334,7 +1394,9 @@
         ${finite(h.longDelta)?html`<div class="byline"><span>操作前 · ${pct(h.before)}</span><span>目标 · ${pct(h.target)}</span><span>多仓变化 · ${decimal(h.longDelta*100)} 个百分点</span></div>`:''}
         ${h.plan?html`<p class="plan">计划 · ${h.plan}</p>`:''}
         <div class="byline"><span>情绪 · ${h.mood||'—'}</span><span>价格 · ${price(h.price,h.symbol)}</span><span>仓位 · ${weight(h.weight)}</span></div>
-      </article>`):empty('暂无决策记录')}`;
+        ${book?html`<div class="byline"><span>${h.seed?'预热推演 · ':''}账户第 ${count(h.cycle)+1} 个周期</span><span>模拟成交额 · ${decimal(h.turnover)} USD</span></div>`:''}
+      </article>`):book&&(book.pending||book.failed!==null)?'':empty('暂无决策记录')}
+      ${book&&shown.length>3?ledgerNav(book):''}`;
   }
   async function loadSkill(id) {
     if(!/^p\d+$/.test(id)) return;
@@ -1372,12 +1434,38 @@
       ${opinionMeter(s.counts)}${phaseMeter(s,true)}
       <small>${s.crowd?.grade?'五个阶段以 100 分为满分。评分表示匹配程度，不能据此估算胜率或涨跌幅。':'极端高潮、阴跌显示量价与行为匹配度。极端恐惧、上涨后磨盘、无人问津依次显示低信心观望者、等回调者、淡出者占有效样本的比例。各项百分数均不代表胜率。'}</small>`;
   }
+  const healthNames={starting:'等待同步',paused:'模拟暂停',offline:'离线查看',partial:'部分暂停',online:'运行中'};
+  const offline=()=>state?.health?.state==='offline';
+  const paused=()=>['starting','paused','offline'].includes(state?.health?.state);
+  const noAccounts=()=>empty('本地暂无模拟账户',offline()?'联网启动并同步行情后可建立账户':'等待行情同步和账户初始化');
+  const savedText=h=>`已保存 ${decimal(h.decisions,0)} 条决策`;
+  const serviceNote=()=>state?.status&&state.status!=='本地同步中'&&state.status!==state.health?.message?state.status:'';
   function about() {
-    const budget=state?.budget;
-    return html`${detailList([['服务状态',error||state?.status||'连接中'],['运行模式',engine(state?.mode)],['实时人物提示',({classic:'原始提示',intent:'意愿与行动',order:'模拟委托单',attention:'关注与信心'})[state?.behavior]||'—'],['优先观察',state?.focus||'按自选轮换'],['数据更新时间',stamp(state?.updated)],['最近同步',stamp(lastPoll)],['模型任务 / 日上限',budget?`${budget.used} / ${budget.limit}`:'—'],['显示时区',Intl.DateTimeFormat().resolvedOptions().timeZone]])}
-      ${note('数据与模拟','页面每 5 秒读取一次服务状态，行情、新闻和散户决策各自更新。日线按交易日标记，时间按浏览器所在时区显示。行情可能延迟，信息来源与时间可在行情图下方查看。')}
+    const budget=state?.budget,h=state?.health;
+    return html`${h||error?html`<div class="runtime-info ${!error&&h.state==='online'?'recovered':''}" role="status">
+      <h3>${error?'连接中断':healthNames[h.state]} ${h?'· '+savedText(h):''}</h3>
+      <p>${error?error+'，正在重连。'+(state?'以下为上次读取的状态。':''):h.message}</p>
+      ${!error&&offline()?html`<p>要运行模拟，请关闭本地服务，去掉 <code>--offline</code> 参数后重新启动。</p>`:''}
+      ${!error&&h.state==='partial'&&h.failed?.length?html`<p>暂停标的 · ${h.failed.join('、')}</p>`:''}
+      ${!error&&serviceNote()?html`<p>${serviceNote()}</p>`:''}
+    </div>`:''}
+    ${detailList([...(h?[
+      ['可运行标的',`${count(h.available)} / ${state.assets.length}`],['行情同步',stamp(h.lastSync)],
+      ['上次保存',stamp(h.lastSaved)],['其中预热推演',decimal(h.seeds,0)+' 条'],
+      ['启动时账户',h.restored?'已从本地恢复':'无旧记录'],[['paused','partial'].includes(h.state)?'下次重试':'下次同步',h.state==='offline'?'已关闭':stamp(h.retryAt)]
+    ]:[]),['本地服务',error?'连接中断':state?'已连接':'连接中'],['运行模式',paused()?'暂停决策':engine(state?.mode)],['实时人物提示',({classic:'原始提示',intent:'意愿与行动',order:'模拟委托单',attention:'关注与信心'})[state?.behavior]||'—'],['优先观察',state?.focus||'按自选轮换'],['本地快照',stamp(state?.updated)],['页面读取',stamp(lastPoll)],['模型任务 / 日上限',budget?`${budget.used} / ${budget.limit}`:'—'],['显示时区',Intl.DateTimeFormat().resolvedOptions().timeZone]])}
+      ${h?note('本地记录','在散户档案的「决策记录」中选择「完整记录」可查看本地历史。预热推演用于建立起始仓位。') : ''}
+      ${note('数据与模拟','页面可见时每 5 秒读取一次本地服务状态。联网运行时，行情、新闻和散户决策各自更新。日线按交易日标记，时间按浏览器所在时区显示。行情可能延迟，信息来源与时间可在行情图下方查看。')}
       ${note('信号解读','散户账户、仓位和决策均为模拟。买入可能是平空，卖出也可能是开空。账户按美元等值记账，不计汇率变动。规则计算和模型输出会分别标注，评分用于区分证据强弱，不能当作胜率或价格预期。')}
       ${note('使用限制','本工具仅供研究，不连接真实交易账户。公开新闻和评论可能包含未经证实的说法，请核对原文。')}`;
+  }
+  function modalStatus() {
+    const strip=$('.runtime-strip',dialog);
+    if(!strip) return;
+    const h=state?.health;
+    render(strip,error?'连接中断，正在重连。当前显示上次读取的结果。':
+      h?.state==='partial'?`部分暂停 · ${h.failed.join('、')}`:
+      paused()?`${healthNames[h.state]} · ${h.state==='starting'?'正在验证行情':'仅显示本地缓存'}`:'');
   }
   function paintModal() {
     if(!modal) return;
@@ -1385,8 +1473,9 @@
     if(kind==='expand') {
       dialog.className='fullscreen';
       if(!$('.market',dialog)) {
-        render(dialog,html`<section class="market"><h2 class="sr-only" id="detail-title">${selected} 行情图表</h2><div class="quote"></div><div class="controls"></div><div class="plot"></div><div class="foot"></div></section>`);
+        render(dialog,html`<div class="runtime-strip" role="status"></div><section class="market"><h2 class="sr-only" id="detail-title">${selected} 行情图表</h2><div class="quote"></div><div class="controls"></div><div class="plot"></div><div class="foot"></div></section>`);
       }
+      modalStatus();
       market($('.market',dialog),true);
       return;
     }
@@ -1401,7 +1490,8 @@
     if(kind==='technicals') contents=technicals();
     if(kind==='about') contents=about();
     if(kind==='compare') contents=behaviorComparison(state.experiment?.rows);
-    render(dialog,html`<div class="head"><h2 id="detail-title">${title}</h2>${button('close','close','关闭')}</div><div class="modal-body">${contents||empty('记录已更新')}</div>`);
+    render(dialog,html`<div class="head"><h2 id="detail-title">${title}</h2>${button('close','close','关闭')}</div>${kind==='about'?'':html`<div class="runtime-strip" role="status"></div>`}<div class="modal-body">${contents||empty('记录已更新')}</div>`);
+    modalStatus();
   }
   function show(kind,options={}) {
     modal={kind,...options};
@@ -1411,16 +1501,48 @@
   }
 
 
+  let lastPhase, recoveryUntil=0, recovery='';
   function status() {
-    const online=state&&!error, rules=state?.mode==='rules';
-    render('#connection',html`<i class="dot ${online?'buy':error?'sell':'warn'}"></i>${error?'连接中断':online?(rules?'规则模拟':engine(state.mode)+' 模拟'):'连接中'}`);
-    render('#synced',lastPoll?html`同步于 ${stamp(lastPoll).slice(11)}`:'');
-    const warning=state?.status&&state.status!=='本地同步中'?state.status:'';
-    $('#notice').hidden=!error&&!warning;
-    render('#notice',error?html`${icon('info',16)}${error}${state?'，保留上次读取结果。':'。'} 5 秒后自动重试。<button class="soft" data-act="refresh">立即重试</button>`:warning?html`${icon('info',16)}${warning}`:'');
+    const h=state?.health, phase=error?'disconnected':h?.state||(state?'online':'starting');
+    const active=['online','partial'].includes(phase);
+    const isWarning=phase!=='online';
+    const label=error?'连接中断':isWarning?healthNames[phase]:state.mode==='rules'?'规则模拟':engine(state.mode)+' 模拟';
+    render('#connection',html`<i class="dot ${error?'sell':isWarning?'warn':'buy'}"></i>${label}`);
+    const synced=stamp(h?h.lastSync:lastPoll);
+    const today=synced.slice(0,10)===stamp(Date.now()/1000).slice(0,10);
+    render('#synced',synced!=='—'?html`${h?'行情':'读取'} ${today?synced.slice(11):synced.slice(0,10)}`:h?'尚未同步':'');
+    $('#synced').title=`${h?'上次行情同步':'上次页面读取'} · ${synced}`;
+    $('#connection').title=h?`运行状态与说明 · ${savedText(h)} · 上次保存 ${stamp(h.lastSaved)}`:'运行状态与说明';
+    if(lastPhase!==phase) {
+      recovery=lastPhase==='disconnected'&&!error?'本地服务已重连':
+        active&&['paused','offline'].includes(lastPhase)?phase==='partial'?'部分行情已恢复':'行情已恢复，继续模拟':
+        (!lastPhase||lastPhase==='starting')&&active&&h?.restored?'已从本地恢复账户':
+        phase==='online'&&lastPhase==='partial'?'全部标的已恢复同步':'';
+      recoveryUntil=Date.now()+15000;
+      lastPhase=phase;
+    }
+    const info=Date.now()<recoveryUntil?recovery:'';
+    const warning=serviceNote();
+    const notice=$('#notice');
+    notice.hidden=!(isWarning||info||warning);
+    notice.classList.toggle('recovered',!warning&&!isWarning);
+    if(error) {
+      render(notice,html`${icon('info',16)}<span>${error}。${state?'已保留上次读取的结果。':''}每 5 秒自动重连。</span><button class="soft" data-act="refresh">立即重试</button>`);
+    } else {
+      render(notice,html`${icon('info',16)}
+        <span class="runtime-message">${info?html`<strong>${info}。</strong>`:''}
+          ${phase==='offline'?html`<span class="offline-note">${h.message}。去掉 <code>--offline</code> 重启可运行模拟。</span>`:isWarning?h?.message||label:''}
+          ${phase==='partial'&&h?.failed?.length?html`<span>暂停标的 · ${h.failed.join('、')}</span>`:''}
+          ${['partial','paused'].includes(phase)&&h.retryAt?html`<span>下次重试 ${stamp(h.retryAt).slice(11)}</span>`:''}
+          ${warning?html`<span>${warning}</span>`:''}
+        </span>
+        ${h?html`<button class="soft health-records" data-act="about">${savedText(h)}${icon('right',14)}</button>`:''}`);
+    }
+    modalStatus();
     $('#loading').hidden=!!state||!!error;
     $('#refresh').classList.toggle('syncing',loading);
     $('#refresh').disabled=loading;
+    if(error) $('#notice button').disabled=loading;
   }
   function draw() {
     if (!state) return;
@@ -1450,9 +1572,11 @@
     if(loading) return;
     loading=true;
     $('#refresh').disabled=true;
+    if(error) $('#notice button').disabled=true;
     let revised=false;
     try {
-      const response=await fetch('/api/state',{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+      const response=await fetch('/api/state',{cache:'no-cache',signal:AbortSignal.timeout(10000)});
+      if(response.status===304&&!state) throw new Error();
       if(response.status!==304) {
         if(!response.ok) throw new Error();
         const raw=await response.text();
@@ -1467,13 +1591,13 @@
       }
       error='';
       lastPoll=Math.floor(Date.now()/1000);
-    } catch {error='暂时无法读取模拟状态'}
+    } catch (e) {error=e.name==='TimeoutError'?'本地服务响应超时':'无法读取本地服务状态'}
     loading=false;
     status();
     if(revised) draw();
     else {
       document.querySelectorAll('time[data-ts]').forEach(el=>{el.textContent=relative(Number(el.dataset.ts))});
-      if(modal?.kind==='about') paintModal();
+      if(modal?.kind==='about'||modal?.tab==='history'&&!modal.book) paintModal();
     }
   }
   function setAsset(value) {
@@ -1545,6 +1669,12 @@
       case 'person-tab':modal.tab=v; modal.symbol=''; paintModal();break;
       case 'retry-skill':void loadSkill(modal.id);break;
       case 'history-filter':modal.symbol=v; paintModal();break;
+      case 'ledger-recent':delete modal.book;modal.symbol='';paintModal();break;
+      case 'ledger-all':if(!modal.book) void loadLedger();break;
+      case 'ledger-refresh':void loadLedger(0,true);break;
+      case 'ledger-previous':void loadLedger(modal.book.page-1);break;
+      case 'ledger-next':void loadLedger(modal.book.page+1);break;
+      case 'ledger-retry':void loadLedger(modal.book.failed,modal.book.retryLatest);break;
       case 'sector':f.sector=v; f.newsLimit=16; news();break;
       case 'allnews': {
         f.newsQuery=f.sector=f.comments='';
@@ -1650,5 +1780,6 @@
   void poll();
   setInterval(()=>{if(!document.hidden) void poll()},5000);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden) void poll()});
+  window.addEventListener('online',()=>void poll());
 
 })();

@@ -69,7 +69,19 @@ nav a[aria-current="page"]::after {content:"";position:absolute;bottom:-1px;left
 @keyframes spin {to {transform:rotate(360deg)}}
 .loading {display:grid;place-items:center;align-content:center;gap:14px;color:var(--muted);min-height:55vh}
 .loading::before {content:"";width:30px;height:30px;border:3px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:spin 1s linear infinite}
-#notice {display:flex;align-items:center;background:#332d22;color:#ebc17d;font-size:13px;gap:8px;padding:9px 14px;flex-wrap:wrap;margin-bottom:var(--gap);border-radius:8px}
+#notice,.runtime-info,.runtime-strip {background:#332d22;color:#ebc17d;font-size:13px;overflow-wrap:anywhere}
+#notice.recovered,.runtime-info.recovered {color:#a6e5c9;background:#173029}
+#notice {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:4px 9px;padding:7px 14px;margin-bottom:var(--gap);border-radius:8px}
+#notice .soft {color:inherit;font-weight:600;min-height:30px;gap:4px}
+#notice .soft:hover {color:var(--text)}
+#notice .soft:disabled {opacity:.6}
+.runtime-message {display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 12px}
+.runtime-message>span:not(.offline-note) {font-size:12px}
+.runtime-message code,.runtime-info code {font-size:12px;white-space:nowrap}
+.runtime-info {border-radius:9px;padding:13px 15px;line-height:1.65}
+.runtime-info p {margin-top:5px}
+.runtime-strip {position:sticky;top:var(--head);z-index:1;padding:7px var(--pad);font-size:12px}
+.runtime-strip:empty {display:none}
 .soft {gap:5px;font-size:12px;color:var(--muted);line-height:1.5}
 .soft:hover,.link:hover {color:var(--accent)}
 .empty {grid-column:1/-1;display:flex;align-items:center;justify-content:center;flex-direction:column;color:var(--muted);gap:8px;min-height:190px;padding:25px;text-align:center;flex:1}
@@ -316,7 +328,9 @@ dialog {padding:0;margin:auto;color:var(--text);width:min(660px,94vw);max-height
 dialog::backdrop {background:#020405b8;backdrop-filter:blur(4px)}
 dialog>.head {position:sticky;top:0;background:var(--panel);z-index:1}
 dialog.fullscreen {width:96vw;max-height:96dvh;height:96dvh;overflow:hidden}
-dialog.fullscreen .market {height:100%}
+dialog.fullscreen[open] {display:flex;flex-direction:column}
+dialog.fullscreen .runtime-strip {position:static}
+dialog.fullscreen .market {flex:1;min-height:0}
 .modal-body {display:grid;grid-template-columns:minmax(0,1fr);padding:20px var(--pad) 26px;gap:18px}
 .modal-body .opinion,.modal-body .phases {display:grid;gap:10px}
 .modal-body .opinion,.modal-body .phases,.note+.note {border-top:1px solid var(--line);padding-top:14px}
@@ -338,6 +352,17 @@ dd {font-size:13px;text-align:right;color:#e1e6ea}
 .positions :first-child {justify-self:start}
 .history-filter {gap:6px}
 .history-filter button {padding-inline:8px}
+.ledger-bar,.ledger-nav,.ledger-feedback {display:flex;align-items:center;justify-content:space-between;gap:6px 10px;flex-wrap:wrap;font-size:12px}
+.ledger-bar button {min-height:30px}
+.ledger-bar .soft {color:var(--soft)}
+.ledger-hint {margin-top:-8px}
+.ledger-nav {color:var(--soft);font-variant-numeric:tabular-nums}
+.ledger-nav button,.ledger-feedback button {border:1px solid var(--border);border-radius:6px;padding:0 12px;min-height:32px;background:#1e2327}
+.ledger-nav button:enabled:hover,.ledger-feedback button:hover,.ledger-bar .soft:enabled:hover {color:var(--accent);border-color:#475349}
+.ledger-nav button:disabled,.ledger-bar button:disabled {color:var(--muted);opacity:.55;cursor:default}
+.ledger-feedback {padding:9px 12px;border-radius:7px;background:#1b2024}
+.ledger-feedback.warn {background:#332d22}
+.ledger-feedback span {flex:1}
 .decision {border-top:1px solid var(--line);padding-top:16px}
 .decision .byline {gap:8px}
 .decision .byline:last-child {margin-top:10px;gap:15px}
@@ -451,6 +476,9 @@ dd {font-size:13px;text-align:right;color:#e1e6ea}
   .decision .cut {flex-wrap:wrap}
 }
 @media (max-width:555px) {
+  #notice {grid-template-columns:auto minmax(0,1fr);padding:10px 12px 6px;align-items:start}
+  #notice>.ico {margin-top:2px}
+  #notice .soft {grid-column:2;justify-self:start}
   .signal-body {display:flex;flex-direction:column}
   .signal-body .opinion {border-top:1px solid var(--line)}
   .signal-body .verdict {justify-content:space-evenly}
@@ -458,6 +486,9 @@ dd {font-size:13px;text-align:right;color:#e1e6ea}
   nav .ico {display:none}
 }
 @media (max-width:400px) {
+  .ledger-nav button {padding:0 9px}
+  .ledger-bar {column-gap:5px}
+  .subnav {gap:12px}
   .status,.brand {gap:5px}
   .brand {font-size:17px}
   #connection {font-size:11px;gap:6px}

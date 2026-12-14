@@ -272,9 +272,15 @@ class Hub:
         with self.lock:
             return self.latest.copy()
 
-    def run(self, stop):
+    def run(self, stop, *, wait_online=None):
+        def scan_if_online(symbol, name, fn):
+            if not stop.is_set() and (wait_online is None or wait_online()):
+                self.scan(symbol, name, fn, int(time.time()))
+
         with ThreadPoolExecutor(max_workers=4) as pool:
             while not stop.is_set():
+                if wait_online is not None and not wait_online():
+                    return
                 now = int(time.time())
                 jobs = {}
                 for s in ASSETS:
@@ -286,7 +292,7 @@ class Hub:
                             X_COOLDOWN if name == "X" else REFRESH
                         ):
                             continue
-                        jobs[pool.submit(self.scan, s, name, fn, now)] = s
+                        jobs[pool.submit(scan_if_online, s, name, fn)] = s
                 for future in as_completed(jobs):
                     if stop.is_set():
                         return

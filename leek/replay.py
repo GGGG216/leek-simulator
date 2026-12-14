@@ -48,11 +48,17 @@ def cached(path, producer, offline):
     return result
 
 
-def inputs(folder, offline=False):
+def _check_stop(stop):
+    if stop is not None and stop.is_set():
+        raise harness.Cancelled("回放已停止")
+
+
+def inputs(folder, offline=False, *, stop=None):
     """Save immutable source snapshots locally. Never include user credentials."""
     dates = ("2026-01-01", "2026-12-11")
 
     def load(s):
+        _check_stop(stop)
         return cached(folder / "bars" / f"{s}.json", lambda: market.fetch_history(s, *dates), offline)
 
     with ThreadPoolExecutor(max_workers=5) as pool:
@@ -60,6 +66,7 @@ def inputs(folder, offline=False):
         bars = dict(zip(assets, pool.map(load, assets)))
 
     def paired(c):
+        _check_stop(stop)
         pre = prefix(bars[c.symbol], c.cutoff)
         ts = pre[-1]["ts"]
         path = folder / "news" / f"{c.symbol}.json"
@@ -84,8 +91,9 @@ def panel(s):
     return [dict(p, symbols=[s]) for p in people() if proxy in p["symbols"]]
 
 
-def observe(s, rows, items, sector_id, ask=None):
+def observe(s, rows, items, sector_id, ask=None, *, stop=None):
     """Only sliced inputs enter the agents. No forward candles or expected sign."""
+    _check_stop(stop)
     now = rows[-1]["ts"]
     prices = {s: rows[-1]["close"]}
     group = panel(s)
@@ -94,6 +102,7 @@ def observe(s, rows, items, sector_id, ask=None):
     desk = agents.sector(sector_id, paired, now, ask)
 
     def decide(p):
+        _check_stop(stop)
         a = accounts[p["id"]]
         if now - a["updated"] < p["minutes"] * 60:
             return
@@ -101,10 +110,12 @@ def observe(s, rows, items, sector_id, ask=None):
             d = agents.trader(p, a, s, prices, rows, paired, desk["brief"], ask=ask, masked=True)
         else:
             d = fallback(p, a, prices, s, rows[-1], now, paired)
+        _check_stop(stop)
         execute(p, a, prices, s, d, now, "deepseek" if ask else "rules")
 
     with ThreadPoolExecutor(max_workers=3) as pool:
         list(pool.map(decide, group))
+    _check_stop(stop)
     votes = collect(group, accounts, s, now)
     candidate = judge(votes, rows[-1], now, legacy=True)
     final = agents.review(candidate, votes, rows[-1], desk["brief"], ask=ask) if ask else candidate
@@ -179,7 +190,7 @@ def score(case, record, marks):
     )
 
 
-def baseline(s, bars):
+def baseline(s, bars, *, stop=None):
     """Walk one daily tape. Ignore news and API entirely. One position at a time."""
     rows = observed([b for b in bars if b["complete"]])
     group = panel(s)
@@ -188,6 +199,7 @@ def baseline(s, bars):
     picks = []
     samples = 0
     for i, row in enumerate(rows):
+        _check_stop(stop)
         if row["ret20"] is None:
             continue
         now = row["ts"]
@@ -220,33 +232,37 @@ def baseline(s, bars):
     )
 
 
-def run(folder, models=True, offline=False):
+def run(folder, models=True, offline=False, *, stop=None):
+    _check_stop(stop)
     folder = Path(folder)
     cache = folder / "replay"
 
     def ask(prompt):
+        _check_stop(stop)
         key = agents.fingerprint([harness.DSH_VERSION, harness.PATCH.read_text(encoding="utf8"), prompt])
         path = cache / "answers" / f"{key}.json"
-        return cached(path, lambda: harness.ask(prompt), offline)
+        return cached(path, lambda: harness.ask(prompt, stop=stop), offline)
 
     if models and not offline and not harness.available():
         raise SystemExit("请先配置 dsh 及密钥，或使用 --rules 运行不含模型的对照实验")
     print("读取截断回放资料…", flush=True)
-    bars, media = inputs(cache, offline)
+    bars, media = inputs(cache, offline, stop=stop)
     cases = []
     label = "deepseek" if models else "rules"
     for case in CASES:
+        _check_stop(stop)
         s = case.symbol
         old = prefix(bars[s], case.cutoff)
         print(f"{s} {case.cutoff} · {len(old)} 根日线 · {label}", flush=True)
-        record = observe(s, observed(old), media[s], case.sector, ask if models else None)
+        record = observe(s, observed(old), media[s], case.sector, ask if models else None, stop=stop)
+        _check_stop(stop)
         save(cache / label / f"{s}.json", record)
         result = score(case, record, mark(bars[s], case.cutoff))
         if s == "SOXX":
             result["mu"] = mark(bars["MU"], case.cutoff)["ret"]
         cases.append(result)
         print(s, result["direction"], result["phase"], result["score"], result["ret"], flush=True)
-    controls = [baseline(s, bars[s]) for s in ASSETS]
+    controls = [baseline(s, bars[s], stop=stop) for s in ASSETS]
     n = sum(x["passed"] for x in cases)
     summary = (
         (
@@ -264,6 +280,7 @@ def run(folder, models=True, offline=False):
         baseline=controls,
         created=int(time.time()),
     )
+    _check_stop(stop)
     save(folder / "report.json", report)
     save(cache / label / "report.json", report)
     print(summary, flush=True)

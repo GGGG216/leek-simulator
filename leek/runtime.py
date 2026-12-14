@@ -7,11 +7,14 @@ import sqlite3
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
+from copy import deepcopy
 from datetime import datetime, timezone
+from functools import partial
 from itertools import groupby
 from pathlib import Path
 
 from . import agents, crowd, flow, harness, major, market, news, social, technical, trend, watch
+from .ledger import Ledger
 from .model import (
     ASSETS,
     DAY,
@@ -154,7 +157,7 @@ def reviewed_key(signal, votes, public_mood=""):
     )
 
 
-def warmup(persons, series, now, depth=22, *, live=False):
+def warmup(persons, series, now, depth=22, *, live=False, seed_log=None):
     """Generate seed positions from past closed bars only, in global close order."""
     accounts = {p["id"]: new_account(p, now) for p in persons}
     tape = sorted(
@@ -179,7 +182,11 @@ def warmup(persons, series, now, depth=22, *, live=False):
                     continue
                 seen[pid, s] = ts
                 d = fallback(p, a, prices, s, row, ts, [], discussion={} if live else None)
-                execute(p, a, prices, s, d, ts, schedule=False)
+                entry = execute(p, a, prices, s, d, ts, schedule=False)
+                if live:
+                    entry["seed"] = True
+                    if seed_log is not None:
+                        seed_log.append((pid, entry))
     for p in persons:
         a = accounts[p["id"]]
         a["next"] = now + int(noise(p["id"], now) * min(720, p["minutes"] * 60))
@@ -189,13 +196,22 @@ def warmup(persons, series, now, depth=22, *, live=False):
 
 
 class Storage:
-    def __init__(self, directory):
+    def __init__(self, directory, *, offline=False):
         self.directory = Path(directory)
         self.directory.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.lock = threading.RLock()
-        self.db = sqlite3.connect(self.directory / "local.sqlite", timeout=15, check_same_thread=False)
+        path = self.directory / "local.sqlite"
+        self.db = sqlite3.connect(":memory:" if offline else path, timeout=3, check_same_thread=False)
+        if offline and path.is_file():
+            # A read-only connection also sees committed pages in a WAL left by an interrupted writer.
+            source = sqlite3.connect(path.resolve().as_uri() + "?mode=ro", uri=True, timeout=3)
+            try:
+                source.backup(self.db)
+            finally:
+                source.close()
         with self.db:
             self.db.execute("PRAGMA journal_mode = WAL")
+            self.db.execute("PRAGMA synchronous = FULL")
             self.db.execute("CREATE TABLE IF NOT EXISTS kv (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
             self.db.execute(
                 "CREATE TABLE IF NOT EXISTS articles (sector TEXT,id TEXT,ts INTEGER,value TEXT NOT NULL,PRIMARY KEY(sector,id))"
@@ -235,11 +251,31 @@ class Storage:
                 for (v,) in self.db.execute("SELECT value FROM articles ORDER BY ts DESC LIMIT 2500")
             ]
 
-    def log(self, s, signal):
+    def log(self, s, signal, identity=None):
         with self.lock, self.db:
             self.db.execute(
                 "INSERT OR REPLACE INTO signals VALUES (?,?,?)", (s, signal["ts"], agents.pack(signal))
             )
+
+            if identity is not None:
+                self.db.execute(
+                    "INSERT OR REPLACE INTO kv VALUES (?,?)", ("signal:last:" + s, agents.pack(identity))
+                )
+
+    def last_identity(self, s):
+        identity = self.get("signal:last:" + s, None)
+        if identity is not None:
+            return tuple(identity)
+        # v0.5 did not store the identity alongside the signal. Compare against
+        # the most recent saved signal once instead of re-logging it at startup.
+        with self.lock:
+            row = self.db.execute(
+                "SELECT value FROM signals WHERE symbol=? ORDER BY ts DESC LIMIT 1", (s,)
+            ).fetchone()
+        if not row:
+            return ()
+        signal = json.loads(row[0])
+        return signal_identity(signal)
 
     def claim(self, now, limit):
         day = datetime.fromtimestamp(now, timezone.utc).date().isoformat()
@@ -254,6 +290,16 @@ class Storage:
 
     def used(self, now):
         return self.get("requests:" + datetime.fromtimestamp(now, timezone.utc).date().isoformat(), 0)
+
+
+def signal_identity(signal):
+    return (
+        signal.get("direction"),
+        signal.get("phase"),
+        signal.get("judge"),
+        signal.get("level"),
+        signal.get("flow", {}).get("watch"),
+    )
 
 
 def experiment_at(folder):
@@ -305,13 +351,17 @@ def report_at(folder):
 
 
 class Runtime:
-    def __init__(self, folder, limit=48, behavior="attention", focus=None, private_windows=False):
-        self.store = Storage(folder)
+    def __init__(
+        self, folder, limit=48, behavior="attention", focus=None, private_windows=False, *, offline=False
+    ):
+        self.offline = offline
+        self.store = Storage(folder, offline=offline)
+        self.ledger = Ledger(self.store)
         self.discussions = social.Hub(self.store)
         self.behavior = behavior
         self.focus = focus
         self.private_windows = private_windows
-        self.limit = limit if harness.available() else 0
+        self.limit = limit if not offline and limit and harness.available() else 0
         self.persons = people()
         self.accounts = self.store.get("accounts", {})
         self.sectors = self.store.get("sectors", {})
@@ -319,10 +369,24 @@ class Runtime:
         self.tape = {s: observed(lst) for s in ASSETS if (lst := self.store.get("bars:" + s, []))}
         self.articles = self.store.articles()
         self.lock = threading.RLock()
+        self._workers = []
+        self._closed = False
+        self._restored = bool(self.accounts)
+        self._pending = set(self.tape)
+        self._checked = 0
+        self._last_sync = self.store.get("market:lastSync", None)
+        self._retry_at = None
+        self._consecutive = 0
+        self._epoch = 0
+        self._updated = threading.Event()
+        self._redraw = threading.Event()
+        self._online = threading.Event()
         self.stop = threading.Event()
+        self._cancel_task = threading.Event()
+        self._write_retry = 0
         self.failures = set()
         self.last_note = ""
-        self.last_signal = {}
+        self.last_signal = {s: self.store.last_identity(s) for s in ASSETS}
         self._price_cache = {}
         report = ROOT / "docs/trends.json"
         self.trend_report = json.loads(report.read_text(encoding="utf8")) if report.is_file() else None
@@ -336,70 +400,213 @@ class Runtime:
         self.semantic_report = (
             json.loads(semantic.read_text(encoding="utf8")) if semantic.is_file() else None
         )
-        self.ai_backoff = 0
+        self.ai_backoff = self.store.get("model:backoff", 0)
+        if self.limit and self.ai_backoff > time.time():
+            self.last_note = "模型暂不可用，已恢复上次重试安排"
         self.call_status = "disabled"
         self.render()
 
     def call(self, fn, *args, **kwargs):
         now = int(time.time())
-        if self.ai_backoff > now:
+        with self.lock:
+            cancel = self._cancel_task
+            inactive = self._checked and not self._available(now)
+        if self.stop.is_set() or self.offline or inactive:
+            self.call_status = "cancelled"
+            return None
+        if self.limit and self.ai_backoff > now:
             self.call_status = "backoff"
             return None
         if not self.limit or not self.store.claim(now, self.limit):
             self.call_status = "quota" if self.limit else "disabled"
             return None
         try:
-            result = fn(*args, ask=harness.ask, **kwargs)
+            result = fn(*args, ask=partial(harness.ask, stop=cancel), **kwargs)
+            if cancel.is_set():
+                raise harness.Cancelled()
             self.call_status = "ok"
             self.last_note = ""
             return result
+        except harness.Cancelled:
+            self.call_status = "cancelled"
+            return None
         except harness.ExplicitRefusal:
             self.call_status = "refusal"
             self.last_note = "检测到模型拒答，当前任务改用规则并排除出反向观察"
             return None
         except (ValueError, RuntimeError, KeyError, TypeError, OSError):
+            if cancel.is_set():
+                self.call_status = "cancelled"
+                return None
             self.call_status = "error"
-            self.ai_backoff = now + 180
-            self.last_note = "模型暂未返回有效结果，使用规则模拟"
+            self.ai_backoff = int(time.time()) + 180
+            self.store.put("model:backoff", self.ai_backoff)
+            self.last_note = "模型请求失败，暂停待处理决策，3 分钟后自动重试"
             return None
 
-    def feeds(self):
-        cycle = 0
+    def _available(self, now):
+        # Cached prices can be displayed after a restart, but only a successful
+        # poll in this process can re-enable them. Also expire a stalled poll
+        # (including after system sleep) independently of the trading calendar.
+        if (
+            self.offline
+            or self.stop.is_set()
+            or self._write_retry > now
+            or (self._checked and not 0 <= now - self._checked <= 120)
+        ):
+            return set()
+        return {
+            s
+            for s, rows in self.tape.items()
+            if rows
+            and s not in self.failures
+            and s not in self._pending
+            and 0 <= now - rows[-1]["ts"] <= 4 * DAY
+        }
 
-        def read(s):
-            prev = self.store.get("bars:" + s, [])
-            if cycle % 30 == 0 or len(prev) < 65:
-                bars = market.fetch(s)
-            else:
-                bar = market.quote(s)
-                if bar["date"] != prev[-1]["date"]:
-                    bars = market.fetch(s)
-                else:
-                    bars = prev[:-1] + [bar]
-            if len(bars) < 25 or (prev and bars[-1]["ts"] < prev[-1]["ts"]):
-                raise ValueError("行情倒退或样本过短")
+    def _current(self, epoch, symbols=(), *, now=None):
+        # Some decisions can outlive an entire polling cycle.
+        with self.lock:
+            at = int(time.time()) if self._checked or now is None else now
+            if self._checked and now is not None and not 0 <= at - now <= 120:
+                return False
+            available = self._available(at)
+            return epoch == self._epoch and bool(available) and available.issuperset(symbols)
+
+    def _health(self, now):
+        available = self._available(now)
+        if self.offline:
+            state, message = "offline", "离线查看缓存，模拟和联网同步已关闭"
+        elif self._write_retry > now:
+            state, message = (
+                "paused",
+                "本地记录写入失败，已暂停模拟。请检查磁盘空间和数据库权限，稍后自动重试",
+            )
+        elif not self._checked and not available:
+            state, message = "starting", "正在验证行情，确认前暂停模拟"
+        elif not available:
+            state, message = "paused", "暂无有效行情，已暂停模拟，恢复同步后自动继续"
+        elif len(available) < len(ASSETS):
+            state, message = (
+                "partial",
+                f"{len(available)}/{len(ASSETS)} 个标的可用，未同步标的及持有它们的账户暂停",
+            )
+        else:
+            state, message = "online", "行情正常，按个人节奏模拟"
+        return dict(
+            state=state,
+            message=message,
+            available=len(available),
+            restored=self._restored,
+            lastSync=self._last_sync,
+            retryAt=self._write_retry if self._write_retry > now else self._retry_at,
+            failed=sorted(set(ASSETS) - available),
+            **self.ledger.summary(),
+        )
+
+    def _read_market(self, s, full):
+        if self.stop.is_set():
+            return None
+        prev = self.store.get("bars:" + s, [])
+        if full or len(prev) < 65:
+            bars = market.fetch(s)
+        else:
+            bar = market.quote(s)
+            bars = market.fetch(s) if bar["date"] != prev[-1]["date"] else prev[:-1] + [bar]
+        now = int(time.time())
+        if (
+            len(bars) < 25
+            or not 0 <= now - bars[-1]["ts"] <= 4 * DAY
+            or (prev and bars[-1]["ts"] < prev[-1]["ts"])
+            or any(a["date"] >= b["date"] for a, b in zip(bars, bars[1:]))
+        ):
+            raise ValueError("行情倒退、过期或样本过短")
+        rows = observed(bars)
+        if not self.stop.is_set():
             self.store.put("bars:" + s, bars)
-            return observed(bars)
+            return rows
 
+    def poll_market(self, pool, cycle):
+        """Publish successes and failures atomically. Never expose a half-recovered basket."""
+        with self.lock:
+            retry = self.failures.copy()
+        futures = {s: pool.submit(self._read_market, s, cycle % 30 == 0 or s in retry) for s in ASSETS}
+        ready = {}
+        for s, future in futures.items():
+            if self.stop.is_set():
+                return 0
+            try:
+                if rows := future.result():
+                    ready[s] = rows
+            except sqlite3.Error:
+                raise
+            except Exception:
+                continue
+        if self.stop.is_set():
+            return 0
+        now = int(time.time())
+        with self.lock:
+            failed = set(ASSETS) - ready.keys()
+            if (failed - self.failures) or (self._checked and not 0 <= now - self._checked <= 120):
+                self._epoch += 1
+                self._cancel_task.set()
+                self._cancel_task = threading.Event()
+            self.failures.difference_update(ASSETS)
+            self.failures.update(failed)
+            self.tape.update(ready)
+            self._pending.clear()
+            self._checked = now
+            if ready:
+                self._last_sync = now
+                self._online.set()
+                self._consecutive = 0
+                delay = 60
+            else:
+                self._online.clear()
+                self._consecutive = min(5, self._consecutive + 1)
+                delay = min(60, 5 * 2 ** (self._consecutive - 1))
+            self._retry_at = now + delay
+        self._updated.set()
+        self._redraw.set()
+        if ready:
+            self.store.put("market:lastSync", now)
+        return delay
+
+    def feeds(self):
         with ThreadPoolExecutor(max_workers=6) as pool:
+            cycle = 0
             while not self.stop.is_set():
-                futures = {s: pool.submit(read, s) for s in ASSETS}
-                for s, f in futures.items():
-                    try:
-                        result = f.result()
-                        with self.lock:
-                            self.tape[s] = result
-                            self.failures.discard(s)
-                    except Exception:
-                        with self.lock:
-                            self.failures.add(s)
+                try:
+                    delay = self.poll_market(pool, cycle)
+                except sqlite3.Error:
+                    self._storage_pause()
+                    delay = 30
                 cycle += 1
-                if self.stop.wait(60):
+                if self.stop.wait(delay):
                     break
+
+    def _storage_pause(self):
+        with self.lock:
+            self._write_retry = int(time.time()) + 30
+            self._epoch += 1
+            self._cancel_task.set()
+            self._cancel_task = threading.Event()
+        self._redraw.set()
+
+    def _wait_online(self):
+        while not self.stop.is_set():
+            if self._online.wait(0.5):
+                with self.lock:
+                    if self._available(int(time.time())):
+                        return True
+                    self._online.clear()
+        return False
 
     def information(self):
         with ThreadPoolExecutor(max_workers=3) as pool:
             while not self.stop.is_set():
+                if not self._wait_online():
+                    return
                 futures = {k: pool.submit(news.fetch, k) for k in SECTORS}
                 for k, future in futures.items():
                     try:
@@ -414,26 +621,32 @@ class Runtime:
                     except Exception:
                         with self.lock:
                             self.failures.add(k)
-                if self.stop.wait(900):
+                if self.stop.wait(60 if self.failures.intersection(SECTORS) else 900):
                     break
 
     def collect_discussion(self):
         while not self.stop.is_set():
             try:
-                self.discussions.run(self.stop)
+                self.discussions.run(self.stop, wait_online=self._wait_online)
             except Exception as exc:
                 print("讨论更新失败，稍后重试", type(exc).__name__, flush=True)
                 self.stop.wait(60)
 
-    def refresh_sectors(self, items, now, reports=None):
+    def refresh_sectors(self, items, now, reports=None, *, epoch=None, available=None):
         for k in SECTORS:
             if self.stop.is_set():
                 return
+            if epoch is not None and not self._current(epoch, now=now):
+                return
+            if available is not None and not any(ASSETS[s][2] == k for s in available):
+                continue
             related = valid_items(items, k, now)
             overview = " ".join(
                 f"{code} {m}"
                 for code, report in (reports or {}).items()
-                if ASSETS[code][2] == k and (m := social.public_summary(report))
+                if (available is None or code in available)
+                and ASSETS[code][2] == k
+                and (m := social.public_summary(report))
             )
             sector = agents.sector(k, related, now, public_mood=overview)
             old = self.sectors.get(k, {})
@@ -443,8 +656,13 @@ class Runtime:
                 continue
             if related or overview:
                 sector = self.call(agents.sector, k, related, now, public_mood=overview) or sector
-            self.sectors[k] = sector
-            self.store.put("sectors", self.sectors)
+                if epoch is not None and not self._current(epoch, now=now):
+                    return
+                if self.call_status in ("error", "backoff", "cancelled") and old:
+                    continue
+            sectors = {**self.sectors, k: sector}
+            self.store.put("sectors", sectors)
+            self.sectors = sectors
 
     def assess(self, s, rows, now, stale=False):
         votes = live_panel(self.persons, self.accounts, s, now, self.behavior, self.limit)
@@ -465,35 +683,70 @@ class Runtime:
         )
         return votes, signal
 
+    def _commit(self, accounts, epoch, required, now, *, pid=None, event=None, seeds=None):
+        """Publish changes only after SQLite commits the ledger and the matching next visit."""
+        with self.lock:
+            if not self._current(epoch, required, now=now):
+                return False
+            if not self.ledger.save(accounts, pid=pid, event=event, at=now, seeds=seeds):
+                self.accounts = self.store.get("accounts", {})
+                return False
+            # Keep account references stable for schedule observers; never
+            # change the published account until its durable write succeeded.
+            for owner, value in accounts.items():
+                if owner in self.accounts and value is not self.accounts[owner]:
+                    self.accounts[owner].clear()
+                    self.accounts[owner].update(value)
+                    accounts[owner] = self.accounts[owner]
+            self.accounts = accounts
+            return True
+
     def simulate(self, now):
         with self.lock:
-            tape = self.tape.copy()
-            items = self.articles
-            failed = self.failures.copy()
-        if not tape:
-            return
-        if not self.accounts:
-            if len(tape) + len(failed.intersection(ASSETS)) < len(ASSETS):
+            available = self._available(now)
+            if not available:
                 return
-            self.accounts = warmup(self.persons, tape, now, live=True)
-            self.store.put("accounts", self.accounts)
+            epoch = self._epoch
+            tape = {s: rows for s, rows in self.tape.items() if s in available}
+            items = self.articles
+        if not self.accounts:
+            if not self._checked and len(available) < len(ASSETS):
+                return
+            seeds = []
+            initial = warmup(self.persons, tape, now, live=True, seed_log=seeds)
+            if not self._commit(initial, epoch, available, now, seeds=seeds):
+                return
             self.render()
+        if self.limit and self.ai_backoff > now:
+            return
+        if self.ai_backoff and self.ai_backoff <= now:
+            self.ai_backoff = 0
+            self.last_note = ""
         reports = self.discussions.snapshot()
-        self.refresh_sectors(items, now, reports)
+        self.refresh_sectors(items, now, reports, epoch=epoch, available=available)
+        if self.limit and self.ai_backoff > now:
+            return
         prices = {s: rows[-1]["close"] for s, rows in tape.items()}
-        available = {s for s in tape if s not in failed and now - tape[s][-1]["ts"] <= 4 * DAY}
         due = sorted(self.persons, key=lambda p: self.accounts[p["id"]]["next"])
         for p in due:
-            if self.stop.is_set():
+            if not self._current(epoch, now=now):
                 return
-            a = self.accounts[p["id"]]
-            if a["next"] > now:
+            pid = p["id"]
+            original = self.accounts[pid]
+            if original["next"] > now:
                 break
+            required = set(original["lots"])
+            # Never value a missing holding at its entry price to decide a reset or a trade.
+            if required - available or not available.intersection(p["symbols"]):
+                continue
+            a = deepcopy(original)
             active = watch.before(p, a, now, available=available)
             if not active:
-                if a["next"] <= now:
-                    a["next"] = now + 60
-                self.store.put("accounts", self.accounts)
+                # Only the person's own pause may advance their schedule. A failed
+                # source leaves the pending visit due for the first healthy quote.
+                if a["next"] > now:
+                    if not self._commit({**self.accounts, pid: a}, epoch, required, now):
+                        return
                 continue
             reset_if_due(p, a, prices, now)
 
@@ -515,6 +768,9 @@ class Runtime:
                     s = self.focus
             k = ASSETS[s][2]
             links = valid_items(items, k, now, s)
+            required.add(s)
+            if not self._current(epoch, required, now=now):
+                return
             decision = self.call(
                 agents.trader,
                 p,
@@ -530,6 +786,10 @@ class Runtime:
                     self.behavior
                 ],
             )
+            if self.call_status in {"cancelled", "error", "backoff"} or not self._current(
+                epoch, required, now=now
+            ):
+                return
             if decision is None:
                 decision = fallback(
                     p, a, prices, s, tape[s][-1], now, links, discussion=reports.get(s, {})
@@ -544,10 +804,11 @@ class Runtime:
             if "attention" in event and engine == "rules":
                 event.update(crowd.explore(dict(event, archetype=p["archetype"]), tape[s][-1]))
             watch.after(p, a, event)
-            self.store.put("accounts", self.accounts)
+            if not self._commit({**self.accounts, pid: a}, epoch, required, now, pid=pid, event=event):
+                return
             self.render()
         for s, rows in tape.items():
-            if self.stop.is_set():
+            if not self._current(epoch, [s], now=now):
                 return
             votes, signal = self.assess(s, rows, now)
             mood = social.public_summary(reports.get(s))
@@ -555,7 +816,6 @@ class Runtime:
             prev = self.reviews.get(s, {})
             if (
                 (not votes and not signal["crowd"]["grade"]["removed"])
-                or s in failed
                 or now - rows[-1]["ts"] > 4 * DAY
                 or signal["phase"] == "观察中"
             ):
@@ -576,9 +836,10 @@ class Runtime:
                 live=True,
                 public_mood=mood,
             )
-            if review:
-                self.reviews[s] = {"key": key, "signal": review}
-                self.store.put("reviews", self.reviews)
+            if review and self._current(epoch, [s], now=now):
+                reviews = {**self.reviews, s: {"key": key, "signal": review}}
+                self.store.put("reviews", reviews)
+                self.reviews = reviews
 
     def price_context(self, s, rows, signal):
         # Feed snapshots are replaced as a whole. Re-use closed-bar calculations
@@ -595,18 +856,23 @@ class Runtime:
         return trend.contextualize(point, signal)
 
     def render(self):
-        now = int(time.time())
         with self.lock:
-            tape = self.tape.copy()
-            items = self.articles
-            failed = self.failures.copy()
+            self._render_locked()
+
+    def _render_locked(self):
+        now = int(time.time())
+        health = self._health(now)
+        available = self._available(now)
+        tape = self.tape
+        items = self.articles
+        failed = self.failures
         prices = {s: rows[-1]["close"] for s, rows in tape.items()}
         assets = []
         reports = self.discussions.snapshot()
         for s, (name, unit, k) in ASSETS.items():
             rows = tape.get(s, [])
             last = rows[-1] if rows else {}
-            stale = not rows or s in failed or now - last["ts"] > 4 * DAY
+            stale = s not in available
             votes, signal = self.assess(s, rows, now, stale)
             report = reports[s]
             review = self.reviews.get(s, {})
@@ -636,15 +902,13 @@ class Runtime:
             )
             if stale:
                 signal.update(direction="wait", reason="行情未同步或缓存失效，暂停方向判断。")
-            ident = (
-                signal["direction"],
-                signal["phase"],
-                signal["judge"],
-                signal.get("level"),
-                signal["flow"]["watch"],
-            )
-            if (votes or signal["crowd"]["grade"]["removed"]) and ident != self.last_signal.get(s):
-                self.store.log(s, signal)
+            ident = signal_identity(signal)
+            if (
+                not stale
+                and (votes or signal["crowd"]["grade"]["removed"])
+                and ident != self.last_signal.get(s)
+            ):
+                self.store.log(s, signal, ident)
                 self.last_signal[s] = ident
             price = None if stale else self.price_context(s, rows, signal)
             major_point = (price or {}).get("major")
@@ -667,16 +931,17 @@ class Runtime:
             )
         used = self.store.used(now)
         status = []
-        if len(tape) < len(ASSETS):
-            status.append(f"已同步 {len(tape)}/9")
-        if failed:
-            status.append("数据待重试 " + "、".join(sorted(failed)))
+        if failed.intersection(SECTORS):
+            status.append(
+                "资讯待重试 " + "、".join(SECTORS[k] for k in sorted(failed.intersection(SECTORS)))
+            )
         if self.last_note:
             status.append(self.last_note)
         if used >= self.limit > 0:
             status.append("已达今日模型调用上限，转规则模拟")
         state = dict(
             updated=now,
+            health=health,
             mode="deepseek" if self.limit and used < self.limit and not self.last_note else "rules",
             status=" · ".join(status) or "本地同步中",
             budget=dict(used=used, limit=self.limit),
@@ -704,14 +969,54 @@ class Runtime:
         self.snapshot = state
 
     def start(self):
+        if self._workers or self.offline or self.stop.is_set():
+            return
+
         def loop():
             while not self.stop.is_set():
+                self._updated.clear()
                 try:
                     self.simulate(int(time.time()))
-                    self.render()
+                except sqlite3.Error:
+                    self._storage_pause()
                 except Exception as exc:
-                    print("模拟周期失败，稍后重试", type(exc).__name__, flush=True)
-                self.stop.wait(5)
+                    print("模拟周期失败，保留上次提交，稍后重试", type(exc).__name__, flush=True)
+                self._redraw.set()
+                self._updated.wait(5)
 
-        for fn in (self.feeds, self.information, self.collect_discussion, loop):
-            threading.Thread(target=fn, daemon=True, name=fn.__name__).start()
+        def refresh():
+            # A slow model request must not leave a healthy-looking stale page.
+            while not self.stop.is_set():
+                self._redraw.clear()
+                try:
+                    self.render()
+                except sqlite3.Error:
+                    self._storage_pause()
+                    self.stop.wait(1)
+                except Exception as exc:
+                    print("页面刷新失败，稍后重试", type(exc).__name__, flush=True)
+                self._redraw.wait(5)
+
+        for fn in (self.feeds, self.information, self.collect_discussion, loop, refresh):
+            worker = threading.Thread(target=fn, daemon=True, name=fn.__name__)
+            self._workers.append(worker)
+            worker.start()
+
+    def close(self, timeout=3):
+        """Stop issuing work now. Never close a shared connection under an active writer."""
+        if self._closed:
+            return True
+        self.stop.set()
+        self._cancel_task.set()
+        self._online.set()
+        self._redraw.set()
+        self._updated.set()
+        deadline = time.monotonic() + timeout
+        for worker in self._workers:
+            worker.join(max(0, deadline - time.monotonic()))
+        if any(worker.is_alive() for worker in self._workers):
+            return False
+        with self.store.lock:
+            self.store.db.close()
+            self._closed = True
+        return True

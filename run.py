@@ -3,15 +3,19 @@
 from __future__ import annotations
 
 import argparse
+import errno
 import getpass
 import gzip
 import http.server
 import mimetypes
 import os
 import re
+import signal
+import sqlite3
 import sys
 import threading
 import webbrowser
+from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -19,6 +23,38 @@ from leek import harness
 from leek.agents import pack
 from leek.model import ASSETS, ROOT, skill
 from leek.runtime import Runtime
+
+
+class DirectoryBusy(RuntimeError):
+    """Another server owns this local database."""
+
+
+@contextmanager
+def directory_lock(folder):
+    """Keep one kernel lock through startup, operation and final database shutdown."""
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    flags = os.O_CREAT | os.O_RDWR | getattr(os, "O_NOFOLLOW", 0)
+    fd = os.open(folder / ".runtime.lock", flags, 0o600)
+    try:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                # The lock region can extend past EOF. No owner info or PID is stored.
+                msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            if exc.errno in (errno.EAGAIN, errno.EACCES, errno.EDEADLK):
+                raise DirectoryBusy from None
+            raise
+        yield
+    finally:
+        # Closing also unlocks on abrupt process death. Removing the file would
+        # race a new opener and could allow two writers on different inodes.
+        os.close(fd)
 
 
 def handler(app):
@@ -53,6 +89,19 @@ def handler(app):
                 encoding = "gzip" if "gzip" in self.headers.get("Accept-Encoding", "") else None
                 body = state[2 if encoding else 1]
                 mime = "application/json"
+            elif re.fullmatch(r"/api/history/p(?:0[1-9]|1[0-9]|2[0-4])", path):
+                pid = path.rsplit("/", 1)[1]
+                query = re.fullmatch(re.escape(path) + r"(?:\?before=([1-9][0-9]{0,18}))?", self.path)
+                if not query or (query[1] and int(query[1]) >= 2**63):
+                    return self.send_error(400, "Invalid history cursor")
+                before = int(query[1]) if query[1] else None
+                try:
+                    rows = app.ledger.recent(pid, limit=51, before=before)
+                except sqlite3.Error:
+                    return self.send_error(503, "History temporarily unavailable")
+                cursor = rows[49]["id"] if len(rows) > 50 else None
+                body = pack({"rows": rows[:50], "next": cursor}).encode()
+                mime = "application/json"
             elif re.fullmatch(r"/api/skill/p[0-9]{2}", path):
                 try:
                     body = skill(path.split("/")[-1]).encode()
@@ -72,7 +121,8 @@ def handler(app):
             self.send_header("Content-Type", (mime or "application/octet-stream") + "; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
             self.send_header("X-Content-Type-Options", "nosniff")
-            self.send_header("Cache-Control", "private, no-cache")
+            cache = "private, no-store" if path.startswith("/api/history/") else "private, no-cache"
+            self.send_header("Cache-Control", cache)
             self.send_header("Referrer-Policy", "no-referrer")
             self.send_header(
                 "Content-Security-Policy",
@@ -92,6 +142,104 @@ def handler(app):
     return Handler
 
 
+def serve(args, server):
+    stopping = False
+
+    def stop_requested(*_):
+        nonlocal stopping
+        stopping = True
+
+    previous = {sig: signal.signal(sig, stop_requested) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        app = Runtime(
+            args.data,
+            0 if args.rules or args.offline else args.budget,
+            args.behavior,
+            args.focus,
+            args.private_windows,
+            offline=args.offline,
+        )
+        opener = None
+        try:
+            if stopping:
+                return
+            server.RequestHandlerClass = handler(app)
+            server.timeout = 0.25
+            addr = f"http://127.0.0.1:{server.server_port}/"
+            if args.offline:
+                mode = "离线查看 · 仅使用本地缓存，暂停模拟和联网。去掉 --offline 重启即可同步。"
+            else:
+                mode = (
+                    f"DeepSeek Flash · 每日 {app.limit} 次任务上限"
+                    if app.limit
+                    else "规则模式 · 不调用模型"
+                )
+                app.start()
+            print("韭菜模拟器", addr, "\n" + mode, "\n仅限模拟研究。按 Ctrl+C 停止。", flush=True)
+            if not args.no_open:
+                opener = threading.Timer(0.6, lambda: webbrowser.open(addr))
+                opener.daemon = True
+                opener.start()
+            while not stopping:
+                server.handle_request()
+        finally:
+            if opener:
+                opener.cancel()
+            server.server_close()
+            if app.close(timeout=3) is False:
+                # Python waits for ThreadPoolExecutor workers even in daemon
+                # threads. Never release the writer lock to a second process
+                # while an unresponsive network worker is still running.
+                print(
+                    "等待后台任务超时，停止进程。重启将从最后一次提交恢复。", file=sys.stderr, flush=True
+                )
+                os._exit(0)
+    finally:
+        for sig, target in previous.items():
+            signal.signal(sig, target)
+
+
+def run_replay(args):
+    from leek.replay import run
+
+    stop = threading.Event()
+    finished = threading.Event()
+    interrupted = None
+
+    def stop_requested(sig, _frame):
+        nonlocal interrupted
+        if interrupted is None:
+            interrupted = sig
+            stop.set()
+
+    def watchdog():
+        # Model processes can be cancelled, but a pending network read can keep
+        # ThreadPoolExecutor.shutdown() waiting indefinitely.
+        stop.wait()
+        if interrupted is not None and not finished.wait(3):
+            os._exit(128 + interrupted)
+
+    watcher = threading.Thread(target=watchdog, name="replay-stop", daemon=True)
+    previous = {sig: signal.signal(sig, stop_requested) for sig in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        watcher.start()
+        run(args.data, models=not args.rules, offline=args.offline, stop=stop)
+    except (ValueError, OSError, RuntimeError) as exc:
+        if interrupted is None:
+            print("回放中断，已完成的请求仍在本地。", exc, file=sys.stderr)
+            raise SystemExit(1) from None
+    finally:
+        finished.set()
+        for sig, target in previous.items():
+            signal.signal(sig, target)
+        stop.set()
+        if watcher.ident is not None:
+            watcher.join()
+    if interrupted is not None:
+        print("回放已停止，已完成的请求仍在本地。", file=sys.stderr)
+        raise SystemExit(128 + interrupted)
+
+
 def main():
     p = argparse.ArgumentParser(description="韭菜模拟器 · 本地虚拟交易实验室")
     p.add_argument("--port", type=int, default=8765, help="默认本机 8765")
@@ -107,13 +255,15 @@ def main():
         help="实时人物提示，默认分开记录关注度、信心与模拟委托",
     )
     p.add_argument("--focus", choices=tuple(ASSETS), help="关注该品种的人物，每天首次看盘优先观察它")
-    p.add_argument("--offline", action="store_true", help="回放只用本地快照与已有模型回答")
+    p.add_argument(
+        "--offline",
+        action="store_true",
+        help="只查看本地缓存并暂停联网和模拟，配合 --replay 时只用已有快照与模型回答",
+    )
     p.add_argument("--private-windows", action="store_true", help="显示另行生成的本地评论阶段回放")
     args = p.parse_args()
     if args.private_windows and not (args.data / "private-windows/report.json").is_file():
         p.error("请先运行 python3 -m leek.windows --with-comments --rules 生成本地报告")
-    if args.offline and not args.replay:
-        p.error("--offline 仅用于 --replay")
     if not 0 <= args.port <= 65535:
         p.error("无效的本地端口")
     if not 0 <= args.budget <= 1000:
@@ -131,43 +281,31 @@ def main():
         else:
             args.rules = True
     if args.replay:
-        from leek.replay import run
-
-        try:
-            run(args.data, models=not args.rules, offline=args.offline)
-        except (ValueError, OSError, RuntimeError) as exc:
-            print("回放中断，已完成的请求仍在本地。", exc, file=sys.stderr)
-            raise SystemExit(1) from None
-        return
+        return run_replay(args)
     try:
-        server = http.server.ThreadingHTTPServer(
-            ("127.0.0.1", args.port), http.server.BaseHTTPRequestHandler
-        )
+        with directory_lock(args.data):
+            try:
+                server = http.server.ThreadingHTTPServer(
+                    ("127.0.0.1", args.port), http.server.BaseHTTPRequestHandler
+                )
+            except OSError:
+                p.error("启动失败，端口可能已占用，请用 --port 指定其他端口")
+            with server:
+                serve(args, server)
+    except DirectoryBusy:
+        p.error("此数据目录已有运行中的实例。请先关闭旧实例，或用 --data 选择独立目录。")
+    except sqlite3.DatabaseError as exc:
+        if "locked" in str(exc).lower() or "busy" in str(exc).lower():
+            p.error("本地数据库被占用。请关闭其他写入程序后重试。")
+        p.error("本地数据库无法读取，可能损坏。请保留整个数据目录并从备份恢复，不要删除日志文件。")
     except OSError:
-        p.error("启动失败，端口可能已占用，请用 --port 指定其他端口")
-    app = Runtime(
-        args.data, 0 if args.rules else args.budget, args.behavior, args.focus, args.private_windows
-    )
-    server.RequestHandlerClass = handler(app)
-    addr = f"http://127.0.0.1:{server.server_port}/"
-    print(
-        "韭菜模拟器",
-        addr,
-        f"\nDeepSeek Flash · 每日 {app.limit} 次任务上限" if app.limit else "\n规则模式 · 不调用模型",
-        "\n仅限模拟研究。按 Ctrl+C 停止。",
-        flush=True,
-    )
-    app.start()
-    if not args.no_open:
-        threading.Timer(0.6, lambda: webbrowser.open(addr)).start()
-    try:
-        server.serve_forever()
-    except KeyboardInterrupt:
-        pass
-    finally:
-        app.stop.set()
-        server.server_close()
+        p.error("无法访问本地数据，请检查目录的读写权限及剩余磁盘空间。")
+    except (ValueError, KeyError, TypeError):
+        p.error("本地记录格式异常。请备份整个数据目录，检查数据库和回放报告的版本。")
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        raise SystemExit(130) from None

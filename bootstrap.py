@@ -6,6 +6,7 @@ import importlib
 import os
 import re
 import shutil
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -181,7 +182,13 @@ def main(args):
                 args = ["--rules", *args]
     cmd = [sys.executable, "-X", "utf8", "run.py", *args]
     if os.name == "nt":
-        return subprocess.call(cmd)
+        # Console Ctrl+C reaches both processes. Let run.py finish its own
+        # database shutdown instead of subprocess.call killing it mid-write.
+        previous = signal.signal(signal.SIGINT, lambda *_: None)
+        try:
+            return subprocess.call(cmd)
+        finally:
+            signal.signal(signal.SIGINT, previous)
     os.execv(sys.executable, cmd)
 
 

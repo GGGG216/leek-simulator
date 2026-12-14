@@ -10,6 +10,10 @@
 
 正常启动后浏览器会打开 [127.0.0.1:8765](http://127.0.0.1:8765/)。首次启动时若终端提示输入密钥，输入内容不会回显。直接回车可进入规则模式。关闭网页后服务仍在运行，回到终端按 Ctrl+C 停止。端口占用时可加 `--port 8766`，使用 `--no-open` 可关闭自动打开浏览器。
 
+### 断网与检查历史
+
+日常启动遇到行情中断时会自动暂停和重试。重启时请继续使用相同数据目录，首次取得有效行情后恢复模拟。只读查看时使用 `--offline`，此模式不自动联网。参见[中断恢复、离线查看和备份](recovery.md)。
+
 ## 第一次运行会安装什么
 
 - 启动器先检查纽约与香港的时区数据。如系统缺少时区库，启动器用 pip 将 `tzdata` 安装到项目的 `.runtime/python`。安装失败时请检查 Python 自带的 pip 和网络。也可在项目目录执行 `python -m pip install --target .runtime/python tzdata`。
@@ -23,6 +27,7 @@
 
 ```sh
 python bootstrap.py --rules --port 8766 --no-open
+python bootstrap.py --offline
 python bootstrap.py --replay --offline
 ```
 

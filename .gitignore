@@ -5,6 +5,7 @@
 .credentials*
 .dsh/
 .runtime/
+.runtime.lock
 .venv/
 __pycache__/
 *.py[cod]
