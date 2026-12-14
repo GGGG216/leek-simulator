@@ -1,5 +1,27 @@
 # 中断恢复、暂停与记录
 
+## v0.7 升级和备份
+
+1. 退出运行中的服务，等到终端返回。复制整个数据目录到项目以外的受保护位置，保留可能存在的 WAL 和 SHM 文件。使用自定义 `--data` 的用户应备份对应目录。在 Windows 项目目录内可以用以下 PowerShell 命令生成独立副本。
+
+   ```powershell
+   $backup = Join-Path $env:USERPROFILE ("leek-backup-" + (Get-Date -Format yyyyMMdd-HHmmss))
+   Copy-Item -LiteralPath .\data -Destination $backup -Recurse -ErrorAction Stop
+   Get-ChildItem -LiteralPath $backup -Force
+   ```
+
+2. 更新源码，确认默认目录仍是项目下的 `data\local.sqlite`。正常启动时自动建表并一次性导入旧信号。无需删除、覆盖、重建旧表或执行 SQL。只读离线模式仅在内存副本上迁移。首次正常启动后检查散户档案、信号中心的旧版记录和提醒状态。
+3. 数据库保留原有 `kv`、`paper_decisions`、`signals`、`articles` 和 `public_discussion`。新增 `alert_events`、`alert_timeline`、`alert_evidence`、`alert_flags`、`alert_daily`、`alert_monitor` 和 `alert_gaps` 保存事件、证据、个人操作、日线和监控状态。通知使用 `notification_config`、`notification_queue`、`notification_log`。每个标的的已匹配复核、事件、首份快照和待发任务在同一次 SQLite 提交中生效。
+4. 恢复时先保留现状，将备份复制到另一空目录，再用 `.\start.bat --offline --data "备份副本的绝对路径"` 检查。确认后退出，改用目标目录正常启动。回退旧版时配套恢复升级前的备份。备份不会包含备份时间之后的记录，恢复旧队列可能重复投递，请先对照服务商发送日志。不要同时运行多个备份副本。
+
+备份包含账户、公开讨论、模型结果和可能仍有效的通知配置。请勿将备份放进 Git 或发送给他人。Windows 的新密钥受当前账户 DPAPI 保护，换电脑或换系统用户后可能需要重新输入。其他系统依赖本机目录权限。发现泄露时应在服务商处重置密钥。
+
+### 监控空缺与通知恢复
+
+每个标的独立记录监控心跳。行情失联或距离上次心跳超过 120 秒时，信号中心显示空缺，起点按最近一次心跳估计，恢复后记录结束时间。程序停止期间无法观察新的模拟行为。可补算的 40 日趋势单独注明历史回补。重启不会把旧缓存当作本次有效行情。
+
+已提交的待发任务在普通模式恢复。免打扰和重试期间保留原始触发时间。服务商响应不确定时暂停自动重投，在微信提醒页核实后可手动重试。详见[发送结果与恢复](serverchan.md#发送结果与恢复)。
+
 ## 关闭和重启
 
 正常使用时，双击平台启动器，或在项目目录执行 `sh start.sh`。关闭浏览器不会停止后台服务。在启动终端按 Ctrl+C 可停止服务，重新启动时使用原来的数据目录。页面顶部的运行状态可查看行情同步、记录保存时间和可运行标的数。

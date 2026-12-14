@@ -12,6 +12,8 @@
   <script src="/chart.js" defer></script>
   <link rel="stylesheet" href="/major.css">
   <script src="/major.js" defer></script>
+  <link rel="stylesheet" href="/alerts.css">
+  <script src="/alerts.js" defer></script>
   <script src="/app.js" defer></script>
 </head>
 <body>
@@ -22,6 +24,8 @@
       <div class="status">
         <button id="connection" data-act="about" type="button" title="数据状态与模拟说明">连接中</button>
         <span id="synced"></span>
+        <button type="button" id="unread-alerts" data-act="alert-unread" title="未读重大信号" aria-label="未读重大信号" aria-live="polite"></button>
+        <a id="alert-settings" class="square" href="#settings" aria-label="设置 · 微信提醒" title="设置 · 微信提醒"></a>
         <button id="refresh" type="button" class="square" aria-label="重新读取数据" title="重新读取数据" data-act="refresh"></button>
         <button id="about" type="button" class="square" aria-label="数据状态与模拟说明" title="数据状态与模拟说明" data-act="about"></button>
       </div>
@@ -31,6 +35,7 @@
     <div id="notice" role="status" hidden></div>
     <div id="loading" class="loading" role="status">正在读取行情与模拟决策…</div>
     <section id="board" aria-label="实时看板" hidden>
+      <section id="highlights" class="panel" aria-label="重大信号"></section>
       <div class="board-grid">
         <section class="panel watch" aria-label="行情列表">
           <div class="head" id="watch-head"></div>
@@ -50,12 +55,16 @@
         <section class="panel brief" aria-label="最新情报" id="brief"></section>
       </div>
     </section>
+    <section id="signals" hidden aria-label="信号中心"></section>
+    <section id="settings" hidden aria-label="微信提醒设置"></section>
     <section id="profiles" hidden aria-label="散户档案"></section>
     <section id="news" hidden aria-label="情报库"></section>
     <section id="replay" hidden aria-label="历史回放"></section>
     <footer>散户身份与交易均为模拟，研究信号不构成投资建议。</footer>
   </main>
   <dialog id="detail" aria-labelledby="detail-title"></dialog>
+  <dialog id="alert-detail" aria-labelledby="alert-title"></dialog>
+  <div id="alert-feedback" hidden role="status"></div>
   <noscript>请启用 JavaScript 以查看模拟器。</noscript>
 </body>
 </html>

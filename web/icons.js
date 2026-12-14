@@ -1,6 +1,9 @@
 // All graphic fragments are produced from static paths and palettes.
 (() => {
   const shapes = {
+    bell:'<path d="M18 9a6 6 0 0 0-12 0c0 5-2 6-2 8h16c0-2-2-3-2-8M10 20q2 2 4 0"/>',
+    settings:'<path d="m9.6 3 .6-1h3.6l.6 2.4 2.1 1.2 2.4-.6 1.9 3.2-1.7 1.9v3.8l1.7 1.9-1.9 3.2-2.4-.6-2.1 1.2-.6 2.4h-3.6l-.6-2.4-2.1-1.2-2.4.6-1.9-3.2 1.7-1.9v-3.8L3.2 8.2 5.1 5l2.4.6 2.1-1.2Z"/><circle cx="12" cy="12" r="3.2"/>',
+    archive:'<path d="M3 4h18v5H3zM5 9v11h14V9m-9 4h4"/>',
     board:'<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/>',
     people:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v1M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 4 5v1"/>',
     news:'<rect x="3" y="3" width="15" height="18" rx="2"/><path d="M18 8h3v11a2 2 0 0 1-2 2h-3M7 7h7M7 11h7M7 15h4"/>',

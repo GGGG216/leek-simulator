@@ -1,6 +1,7 @@
 """Offline signal-grade checks. Synthetic panels and archived answers only."""
 
 import json
+from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
@@ -200,9 +201,7 @@ class EvidenceGrades(TestCase):
         self.assertEqual(signal["level"], "弱")
 
     def test_focus_cannot_force_a_paused_trader_to_open(self):
-        with TemporaryDirectory() as tmp:
-            app = runtime.Runtime(Path(tmp), focus="BTC")
-            self.addCleanup(app.store.db.close)
+        with TemporaryDirectory() as tmp, closing(runtime.Runtime(Path(tmp), focus="BTC")) as app:
             app.limit = 10
             person = dict(model.people()[0], symbols=["BTC"])
             account = model.new_account(person, START)

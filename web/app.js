@@ -3,8 +3,8 @@
   'use strict';
   const $ = (selector,scope=document) => scope.querySelector(selector);
   const dialog = $('#detail');
-  const tabs = {board:'实时看板',trends:'趋势追踪',social:'市场情绪',profiles:'散户档案',news:'情报库',replay:'历史回放'};
-  const tabIcons = {board:'board',trends:'watch',social:'chat',profiles:'people',news:'news',replay:'replay'};
+  const tabs = {board:'实时看板',signals:'信号中心',trends:'趋势追踪',social:'市场情绪',profiles:'散户档案',news:'情报库',replay:'历史回放',settings:'微信提醒'};
+  const tabIcons = {board:'board',signals:'lightning',trends:'watch',social:'chat',profiles:'people',news:'news',replay:'replay'};
   const trendPage=document.createElement('section');
   trendPage.id='trends';
   trendPage.setAttribute('aria-label',tabs.trends);
@@ -1547,6 +1547,7 @@
   function draw() {
     if (!state) return;
     $('#'+page).hidden=false;
+    alerts.route(page,state.assets);
     if (page==='board') {
       watch(); market($('#board .market')); signal(); feed(); brief();
     }
@@ -1562,14 +1563,17 @@
     const name=location.hash.slice(1);
     page=Object.hasOwn(tabs,name)?name:'board';
     if(dialog.open) dialog.close();
+    $('#alert-detail').close();
     for(const key of Object.keys(tabs)) $('#'+key).hidden=page!==key||!state;
     document.title=`${tabs[page]} · 韭菜模拟器`;
-    render('#nav',html`${Object.entries(tabs).map(([id,title])=>html`<a href="#${id}" aria-current="${id===page?'page':'false'}">${icon(tabIcons[id],17)}${title}</a>`)}`);
+    $('#alert-settings').setAttribute('aria-current',page==='settings'?'page':'false');
+    render('#nav',html`${Object.entries(tabIcons).map(([id,glyph])=>html`<a href="#${id}" aria-current="${id===page?'page':'false'}">${icon(glyph,17)}${tabs[id]}</a>`)}`);
     draw();
     window.scrollTo({top:0,behavior:'instant'});
   }
   async function poll() {
     if(loading) return;
+    void alerts.refresh();
     loading=true;
     $('#refresh').disabled=true;
     if(error) $('#notice button').disabled=true;
@@ -1773,6 +1777,10 @@
     fullChart?.destroy();
     fullChart=null;
     render(dialog,'');
+  });
+  const alerts=window.SignalCenter({
+    $,html,render,link,icon,coin,face,stamp,points,price,pct,tone,decimal,weight,
+    heading,empty,detailList,gradeBreakdown,phaseMeter,opinionMeter,modeTag,badge,selfReport,article
   });
   window.addEventListener('hashchange',navigate);
   render('#refresh',icon('refresh',17)); render('#about',icon('help',19));

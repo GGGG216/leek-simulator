@@ -1,4 +1,4 @@
-"""Local service. One writer for the simulation, background feed I/O, read-only clients."""
+"""Local simulation, durable signal monitoring and background feed I/O."""
 
 from __future__ import annotations
 
@@ -14,6 +14,7 @@ from itertools import groupby
 from pathlib import Path
 
 from . import agents, crowd, flow, harness, major, market, news, social, technical, trend, watch
+from .alerts import Alerts
 from .ledger import Ledger
 from .model import (
     ASSETS,
@@ -29,6 +30,7 @@ from .model import (
     present,
     reset_if_due,
 )
+from .notify import Notifier
 
 
 def observed(bars):
@@ -253,14 +255,17 @@ class Storage:
 
     def log(self, s, signal, identity=None):
         with self.lock, self.db:
-            self.db.execute(
-                "INSERT OR REPLACE INTO signals VALUES (?,?,?)", (s, signal["ts"], agents.pack(signal))
-            )
+            self.write_signal(s, signal, identity)
 
-            if identity is not None:
-                self.db.execute(
-                    "INSERT OR REPLACE INTO kv VALUES (?,?)", ("signal:last:" + s, agents.pack(identity))
-                )
+    def write_signal(self, s, signal, identity):
+        """The caller owns the transaction and lock."""
+        self.db.execute(
+            "INSERT OR REPLACE INTO signals VALUES (?,?,?)", (s, signal["ts"], agents.pack(signal))
+        )
+        if identity is not None:
+            self.db.execute(
+                "INSERT OR REPLACE INTO kv VALUES (?,?)", ("signal:last:" + s, agents.pack(identity))
+            )
 
     def last_identity(self, s):
         identity = self.get("signal:last:" + s, None)
@@ -357,6 +362,8 @@ class Runtime:
         self.offline = offline
         self.store = Storage(folder, offline=offline)
         self.ledger = Ledger(self.store)
+        self.notifier = Notifier(self.store)
+        self.alerts = Alerts(self.store, self.notifier)
         self.discussions = social.Hub(self.store)
         self.behavior = behavior
         self.focus = focus
@@ -664,7 +671,7 @@ class Runtime:
             self.store.put("sectors", sectors)
             self.sectors = sectors
 
-    def assess(self, s, rows, now, stale=False):
+    def assess(self, s, rows, now, stale=False, *, audit=None):
         votes = live_panel(self.persons, self.accounts, s, now, self.behavior, self.limit)
         removed = (
             withdrawals(self.persons, self.accounts, s, now, "deepseek" if self.limit else "rules")
@@ -680,6 +687,7 @@ class Runtime:
             stale=stale,
             removed=removed,
             roster=size,
+            audit=audit,
         )
         return votes, signal
 
@@ -836,10 +844,25 @@ class Runtime:
                 live=True,
                 public_mood=mood,
             )
-            if review and self._current(epoch, [s], now=now):
-                reviews = {**self.reviews, s: {"key": key, "signal": review}}
-                self.store.put("reviews", reviews)
-                self.reviews = reviews
+            if review:
+                with self.lock:
+                    if not self._current(epoch, [s], now=now):
+                        continue
+                    reviews = {**self.reviews, s: {"key": key, "signal": review}}
+                    # Commit a matching verdict and its alert before starting the next
+                    # model request. A crash cannot leave only a cached approval.
+                    at = int(time.time()) if self._checked else now
+                    self._observe_asset(
+                        s,
+                        at,
+                        self.tape[s],
+                        False,
+                        self.discussions.snapshot()[s],
+                        {code: tape[-1]["close"] for code, tape in self.tape.items()},
+                        reviews=reviews,
+                    )
+                    self.reviews = reviews
+                    self._redraw.set()
 
     def price_context(self, s, rows, signal):
         # Feed snapshots are replaced as a whole. Re-use closed-bar calculations
@@ -859,6 +882,94 @@ class Runtime:
         with self.lock:
             self._render_locked()
 
+    def _evidence(self, s, now, rows, signal, votes, report, point, prices, audit=None):
+        # Materialize the inputs only on a transition. Keep the visible tape and
+        # indicators as they were, including any still-open session.
+        traders = []
+        for p in self.persons:
+            if p["id"] in self.accounts and s in p["symbols"]:
+                item = present(p, self.accounts[p["id"]], prices)
+                item.pop("history", None)
+                traders.append(item)
+        snapshot = dict(
+            bars=[r for r in rows[-260:] if r["ts"] <= now],
+            signal=signal,
+            components=audit or [],
+            votes=votes,
+            removed=withdrawals(
+                self.persons, self.accounts, s, now, "deepseek" if self.limit else "rules"
+            )
+            if self.behavior == "attention"
+            else [],
+            traders=traders,
+            major=point,
+            observedAt=now,
+            news=valid_items(self.articles, ASSETS[s][2], now, s),
+            comments=self.discussions.journal.asof(s, now),
+        )
+        if report.get("cutoff", now) <= now:
+            snapshot["social"] = report
+        if self.limit and signal["judge"] != "deepseek" and signal["direction"] != "wait":
+            snapshot["signal"] = dict(signal, direction="wait", level="无", reason="尚无有效模型复核。")
+        return snapshot
+
+    def _observe_asset(self, s, now, rows, stale, report, prices, *, reviews=None):
+        last = rows[-1] if rows else {}
+        audit = []
+        votes, signal = self.assess(s, rows, now, stale, audit=audit)
+        review = (reviews or self.reviews).get(s, {})
+        if (
+            self.limit
+            and review.get("key") == reviewed_key(signal, votes, social.public_summary(report))
+            and 0 <= now - review["signal"]["ts"] < 1800
+        ):
+            approved = review["signal"]
+            signal.update(
+                {
+                    field: approved[field]
+                    for field in (
+                        "direction",
+                        "level",
+                        "judge",
+                        "reason",
+                        "invalidation",
+                        "ts",
+                        "modelNote",
+                    )
+                    if field in approved
+                }
+            )
+        signal["flow"] = live_flow(
+            self.persons, self.accounts, s, self.behavior, now, last.get("ret5"), stale
+        )
+        if stale:
+            signal.update(direction="wait", reason="行情未同步或缓存失效，暂停方向判断。")
+        ident = signal_identity(signal)
+        log = (
+            not stale
+            and (votes or signal["crowd"]["grade"]["removed"])
+            and ident != self.last_signal.get(s)
+        )
+        price = None if stale else self.price_context(s, rows, signal)
+        major_point = (price or {}).get("major")
+        if not self.offline and (self._checked or not stale):
+            self.alerts.observe(
+                s,
+                now,
+                rows,
+                signal,
+                available=not stale,
+                model_mode=bool(self.limit),
+                evidence=partial(
+                    self._evidence, s, now, rows, signal, votes, report, major_point, prices, audit
+                ),
+                log=ident if log else None,
+                reviews=reviews,
+            )
+            if log:
+                self.last_signal[s] = ident
+        return signal, price, major_point
+
     def _render_locked(self):
         now = int(time.time())
         health = self._health(now)
@@ -873,45 +984,8 @@ class Runtime:
             rows = tape.get(s, [])
             last = rows[-1] if rows else {}
             stale = s not in available
-            votes, signal = self.assess(s, rows, now, stale)
             report = reports[s]
-            review = self.reviews.get(s, {})
-            if (
-                self.limit
-                and review.get("key") == reviewed_key(signal, votes, social.public_summary(report))
-                and 0 <= now - review["signal"]["ts"] < 1800
-            ):
-                approved = review["signal"]
-                signal.update(
-                    {
-                        field: approved[field]
-                        for field in (
-                            "direction",
-                            "level",
-                            "judge",
-                            "reason",
-                            "invalidation",
-                            "ts",
-                            "modelNote",
-                        )
-                        if field in approved
-                    }
-                )
-            signal["flow"] = live_flow(
-                self.persons, self.accounts, s, self.behavior, now, last.get("ret5"), stale
-            )
-            if stale:
-                signal.update(direction="wait", reason="行情未同步或缓存失效，暂停方向判断。")
-            ident = signal_identity(signal)
-            if (
-                not stale
-                and (votes or signal["crowd"]["grade"]["removed"])
-                and ident != self.last_signal.get(s)
-            ):
-                self.store.log(s, signal, ident)
-                self.last_signal[s] = ident
-            price = None if stale else self.price_context(s, rows, signal)
-            major_point = (price or {}).get("major")
+            signal, price, major_point = self._observe_asset(s, now, rows, stale, report, prices)
             assets.append(
                 dict(
                     symbol=s,
@@ -997,7 +1071,10 @@ class Runtime:
                     print("页面刷新失败，稍后重试", type(exc).__name__, flush=True)
                 self._redraw.wait(5)
 
-        for fn in (self.feeds, self.information, self.collect_discussion, loop, refresh):
+        def notifications():
+            self.notifier.run(self.stop)
+
+        for fn in (self.feeds, self.information, self.collect_discussion, loop, refresh, notifications):
             worker = threading.Thread(target=fn, daemon=True, name=fn.__name__)
             self._workers.append(worker)
             worker.start()

@@ -7,9 +7,11 @@ import errno
 import getpass
 import gzip
 import http.server
+import json
 import mimetypes
 import os
 import re
+import secrets
 import signal
 import sqlite3
 import sys
@@ -58,9 +60,80 @@ def directory_lock(folder):
 
 
 def handler(app):
+    csrf = secrets.token_hex(32)
+
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, fmt, *args):
             pass
+
+        def _json(self, data, status=200):
+            body = pack(data).encode()
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "private, no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+            self.end_headers()
+            try:
+                self.wfile.write(body)
+            except (ConnectionError, TimeoutError):
+                pass
+
+        def _local(self):
+            host = self.headers.get("Host")
+            port = self.server.server_port
+            return (
+                self.client_address[0] == "127.0.0.1"
+                and len(self.headers.get_all("Host", [])) == 1
+                and host in (f"127.0.0.1:{port}", f"localhost:{port}")
+                and self.headers.get("Sec-Fetch-Site", "same-origin") in ("none", "same-origin")
+                and self.headers.get("Origin", "http://" + host) == "http://" + host
+            )
+
+        def do_POST(self):
+            token = self.headers.get("X-CSRF-Token", "")
+            if (
+                not self._local()
+                or app.offline
+                or not self.headers.get("Origin")
+                or not token.isascii()
+                or not secrets.compare_digest(token, csrf)
+            ):
+                return self._json({"error": "仅限本机在线模式，请刷新页面后重试。"}, 403)
+            length = self.headers.get("Content-Length", "")
+            if (
+                self.headers.get_content_type() != "application/json"
+                or not re.fullmatch(r"[0-9]{1,5}", length)
+                or int(length) > 32768
+                or self.headers.get("Transfer-Encoding")
+            ):
+                return self._json({"error": "请求格式不正确。"}, 400)
+            try:
+                self.connection.settimeout(5)
+                data = json.loads(self.rfile.read(int(length)).decode())
+                if not isinstance(data, dict):
+                    raise ValueError
+            except (ValueError, RecursionError, OSError):
+                return self._json({"error": "请求内容无效。"}, 400)
+            try:
+                if self.path == "/api/alerts":
+                    app.alerts.mark(data.get("action"), data.get("ids"))
+                elif self.path == "/api/notify":
+                    app.notifier.configure(data)
+                elif self.path == "/api/notify/test" and not data:
+                    app.notifier.test()
+                elif self.path == "/api/notify/retry":
+                    app.notifier.retry(data.get("id"))
+                else:
+                    return self._json({"error": "无效操作。"}, 404)
+            except ValueError as exc:
+                return self._json({"error": str(exc)}, 400)
+            except (TypeError, OverflowError):
+                return self._json({"error": "参数无效。"}, 400)
+            except (sqlite3.Error, OSError):
+                return self._json({"error": "本机保存失败，请检查磁盘或稍后重试。"}, 503)
+            self._json({"ok": True})
 
         def do_GET(self):
             port = self.server.server_port
@@ -73,6 +146,23 @@ def handler(app):
                 return self.send_error(403)
             path = urlsplit(self.path).path
             encoding = None
+            if path.startswith(("/api/alerts", "/api/notify")):
+                if not self._local():
+                    return self._json({"error": "仅允许本机访问。"}, 403)
+                try:
+                    if path == "/api/notify":
+                        return self._json(app.notifier.settings())
+                    if path == "/api/alerts":
+                        data = app.alerts.query(app.snapshot["assets"])
+                        return self._json(dict(data, csrf=csrf, offline=app.offline))
+                    match = re.fullmatch(r"/api/alerts/([1-9][0-9]{0,18})", path)
+                    if match and int(match[1]) < 2**63:
+                        detail = app.alerts.query(app.snapshot["assets"], int(match[1]))
+                        if detail:
+                            return self._json(detail)
+                    return self._json({"error": "未找到记录。"}, 404)
+                except sqlite3.Error:
+                    return self._json({"error": "暂时无法读取记录。"}, 503)
             if path == "/api/state":
                 # Snapshot replacement is atomic. Reuse the compressed bytes across tabs.
                 snapshot = app.snapshot

@@ -278,7 +278,7 @@ def fallback(p, a, prices, s, x, ts, articles, *, discussion=None):
     return dict(target=target, bias=bias, mood=mood, text=phrase, plan=plan)
 
 
-def judge(votes, x, ts, *, legacy=False, rally=False, stale=False, removed=(), roster=None):
+def judge(votes, x, ts, *, legacy=False, rally=False, stale=False, removed=(), roster=None, audit=None):
     """Price regime AND distinct crowd responses. No symbol, calendar or future returns."""
     latest = {}
     for v in votes:
@@ -370,6 +370,18 @@ def judge(votes, x, ts, *, legacy=False, rally=False, stale=False, removed=(), r
         )
         score = round(100 * (market[i] * 0.55 + clip(k / max(1, n) / 0.55) * 0.45))
         ok = confirmed and conditions[i] and score >= (65 if legacy else 45)
+        if audit is not None and i < 2:
+            # Export the actual components separately. The score, reviewer
+            # input and replay fingerprints remain unchanged.
+            audit.append(
+                dict(
+                    phase=PHASES[i],
+                    market=55 * market[i],
+                    behavior=45 * clip(k / max(1, n) / 0.55),
+                    priceGate=conditions[i],
+                    crowdGate=confirmed,
+                )
+            )
         matches.append(
             dict(
                 name=PHASES[i],
